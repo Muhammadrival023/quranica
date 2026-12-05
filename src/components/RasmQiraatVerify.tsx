@@ -2,19 +2,25 @@ import { useEffect, useRef, useState } from 'react';
 import { BookText, ExternalLink, ShieldCheck, AlertTriangle, CheckCircle2, FileText, Library, BookOpen, Layers, Users, RefreshCw } from 'lucide-react';
 import { ADAD_AL_AY, CORPUS_CORANICUM_LINKS, DEEP_LINK_DASAR, FATIHAH_RASM, PEDOMAN_RUJUKAN } from '../data/rasmQiraatFatihah';
 import {
-  JUZ_INFO, TOTAL_AYAH, VARIANT_AYAH_KEYS, NO_VARIANT_FATIHAH,
+  JUZ_INFO, TOTAL_AYAH, AUDIT_SAMPLE_KEYS, NO_VARIANT_FATIHAH,
   getJuzSurahs, globalAyahNumber, getAyahVariantData,
   surahHasVariants, ayahVariantKeysForSurah, groupMatchesImam,
+  type AyahVariantData,
 } from '../data/rasmQiraat10';
+import {
+  getPortedAyahVariantData, loadPortedKeys, countPortedAyahs,
+  PORTED_AYAH_COUNT, PORTED_WORD_COUNT, PORTED_GROUP_COUNT,
+} from '../data/rasmQiraatPorted';
 import { QIRAAT_10 } from '../data/qiraat10Database';
 import { QURAN_SURAHS } from '../surahs';
 
 // Rasm–Qira'at Verify — 10 wajh Qira'at × 30 juz × 114 surah.
 // ATURAN DATA: jangan pernah mengarang varian, halaman kitab, atau syawahid.
-// Varian HANYA untuk 7 ayat yang datanya terverifikasi di repo
-// (1:4, 1:6, 1:7, 2:9, 2:85, 2:125, 2:184); ayat lain bertanda jelas
-// "belum tersedia". Teks rasm diambil runtime dari AlQuran Cloud, kecuali
-// Al-Fatihah yang memakai data bundel offline terverifikasi.
+// Data varian: 5.411 ayat — 5.408 ayat (surah 2–114) hasil port dataset
+// qiraat-data (CC BY 4.0, 99,1% draft — berlencana "Data repo — belum
+// terverifikasi silang kitab") + 3 ayat Al-Fatihah dari bundel offline
+// terverifikasi. 821 ayat sisanya "belum tersedia". Teks rasm diambil runtime
+// dari AlQuran Cloud, kecuali Al-Fatihah yang memakai data bundel offline.
 // Gaya: tema terang Tarteel (#f8faf9, kartu putih, aksen teal-700).
 
 interface AyahText { uthmani: string; id: string }
@@ -27,15 +33,45 @@ export default function RasmQiraatVerify() {
   const [teks, setTeks] = useState<AyahText | null>(null);
   const [memuat, setMemuat] = useState(false);
   const [gagalMuat, setGagalMuat] = useState(false);
+  // Data varian: Fatihah sinkron (bundel), surah 2–114 async (fetch JSON port).
+  const [varianData, setVarianData] = useState<AyahVariantData | null>(null);
+  const [memuatVarian, setMemuatVarian] = useState(false);
+  const [portedKeys, setPortedKeys] = useState<Record<string, number[]>>({});
   const cache = useRef(new Map<number, AyahText>());
 
   const surahInfo = QURAN_SURAHS.find(s => s.number === surah) || QURAN_SURAHS[0];
   const juzInfo = JUZ_INFO.find(j => j.juz === juz) || JUZ_INFO[0];
   const surahDiJuz = getJuzSurahs(juz);
-  const varianData = getAyahVariantData(surah, ayah);
   const fatihah = surah === 1 ? (FATIHAH_RASM.find(a => a.nomor === ayah) || null) : null;
   const imamAktif = imamId ? QIRAAT_10.find(q => q.id === imamId) || null : null;
-  const ayahVarianSurah = ayahVariantKeysForSurah(surah);
+  const ayahVarianSurah = ayahVariantKeysForSurah(surah, portedKeys);
+  const portedAyahCount = countPortedAyahs(portedKeys) || PORTED_AYAH_COUNT;
+  const totalVarianAyah = portedAyahCount + 3; // + 3 ayat Fatihah bervarian
+  const belumTersedia = TOTAL_AYAH - totalVarianAyah - NO_VARIANT_FATIHAH.length;
+
+  // Peta kunci ayat bervarian hasil port — dimuat sekali.
+  useEffect(() => {
+    let batal = false;
+    loadPortedKeys().then(k => { if (!batal) setPortedKeys(k); });
+    return () => { batal = true; };
+  }, []);
+
+  // Data varian ayat aktif: Fatihah dari bundel, lainnya dari JSON port.
+  useEffect(() => {
+    let batal = false;
+    if (surah === 1) {
+      setVarianData(getAyahVariantData(1, ayah));
+      setMemuatVarian(false);
+      return;
+    }
+    setMemuatVarian(true);
+    getPortedAyahVariantData(surah, ayah).then(d => {
+      if (batal) return;
+      setVarianData(d);
+      setMemuatVarian(false);
+    });
+    return () => { batal = true; };
+  }, [surah, ayah]);
 
   useEffect(() => {
     if (surah === 1) {
@@ -134,14 +170,16 @@ export default function RasmQiraatVerify() {
       <div className="bg-white p-5 md:p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div className="font-bold text-sm text-slate-900 mb-1">Cakupan data varian — angka jujur</div>
         <p className="text-xs text-slate-600 leading-relaxed">
-          Dari {TOTAL_AYAH.toLocaleString('id-ID')} ayat, baru <strong className="text-slate-900">7 ayat</strong> yang
-          memiliki data varian terverifikasi di modul ini, <strong className="text-slate-900">4 ayat</strong> Al-Fatihah
-          terverifikasi tidak memiliki varian rasm, dan <strong className="text-slate-900">6.225 ayat</strong> sisanya
-          datanya <strong className="text-slate-900">belum tersedia</strong> (bukan berarti tidak ada varian).
-          Modul ini tidak menampilkan hitungan varian agregat — hanya ayat yang datanya terverifikasi.
+          Dari {TOTAL_AYAH.toLocaleString('id-ID')} ayat, <strong className="text-slate-900">{totalVarianAyah.toLocaleString('id-ID')} ayat</strong> memiliki
+          data varian di modul ini — {portedAyahCount.toLocaleString('id-ID')} ayat (surah 2–114) dari dataset qiraat-data ({PORTED_WORD_COUNT.toLocaleString('id-ID')} kata
+          bervarian, {PORTED_GROUP_COUNT.toLocaleString('id-ID')} kelompok bacaan) + 3 ayat Al-Fatihah dari bundel offline terverifikasi;{' '}
+          <strong className="text-slate-900">4 ayat</strong> Al-Fatihah terverifikasi tidak memiliki varian rasm, dan{' '}
+          <strong className="text-slate-900">{belumTersedia.toLocaleString('id-ID')} ayat</strong> sisanya datanya{' '}
+          <strong className="text-slate-900">belum tersedia</strong> (bukan berarti tidak ada varian). Data hasil port 99,1% masih
+          berstatus draft di dataset — modul ini tidak menampilkan hitungan varian agregat sebagai "terverifikasi".
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
-          {VARIANT_AYAH_KEYS.map(k => (
+          {AUDIT_SAMPLE_KEYS.map(k => (
             <button
               key={k}
               onClick={() => lompatKeAyat(k)}
@@ -199,7 +237,7 @@ export default function RasmQiraatVerify() {
               </span>
               <span className={`block text-[11px] ${surah === s.number ? 'text-teal-100' : 'text-slate-500'}`}>
                 {s.numberOfVerses} ayat · {s.revelation}
-                {surahHasVariants(s.number) && <span className="ml-1 font-bold text-emerald-600">✓ varian</span>}
+                {surahHasVariants(s.number, portedKeys) && <span className="ml-1 font-bold text-emerald-600">✓ varian</span>}
               </span>
             </button>
           ))}
@@ -208,7 +246,7 @@ export default function RasmQiraatVerify() {
         {/* Navigasi ayat */}
         <div className="font-bold text-sm text-slate-900 mt-6 mb-3">
           3 — Pilih Ayat · {surahInfo.name.transliteration.id} ({surahInfo.numberOfVerses} ayat)
-          {ayahVarianSurah.length > 0 && <span className="ml-2 text-xs font-bold text-emerald-700">● ayat bervarian: {ayahVarianSurah.join(', ')}</span>}
+          {ayahVarianSurah.length > 0 && <span className="ml-2 text-xs font-bold text-emerald-700">● {ayahVarianSurah.length} ayat bervarian dari {surahInfo.numberOfVerses}</span>}
         </div>
         <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto pr-1">
           {Array.from({ length: surahInfo.numberOfVerses }, (_, i) => i + 1).map(n => {
@@ -335,17 +373,19 @@ export default function RasmQiraatVerify() {
           Varian 10 Qira&apos;at — {surahInfo.name.transliteration.id} {surah}:{ayah}
           {imamAktif && <span className="ml-2 text-teal-800">· disorot: {imamAktif.nameEn}</span>}
         </div>
-        {!varianData || varianData.groups.length === 0 ? (
+        {memuatVarian ? (
+          <p className="text-xs text-slate-500 py-4">Memuat data varian…</p>
+        ) : !varianData || varianData.groups.length === 0 ? (
           <div>
             {varianData?.catatanVarian ? (
               <p className="text-xs text-slate-600 leading-relaxed">{varianData.catatanVarian}</p>
             ) : (
               <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
-                <strong>Varian 10 qira&apos;at untuk ayat ini belum terverifikasi / belum tersedia dalam modul ini.</strong>
+                <strong>Varian 10 qira&apos;at untuk ayat ini belum tersedia dalam modul ini.</strong>
                 <br />
-                Rasm di atas adalah teks Uthmani standar (riwayat Hafs &apos;an &apos;Asim). Data varian lengkap
-                {` ${TOTAL_AYAH.toLocaleString('id-ID')} `}ayat membutuhkan ekspor dari kitab primer (Al-Nasyr, Kitab al-Sab&apos;ah,
-                Al-Durrah) atau basis data QUL — belum tersedia. Modul ini tidak menampilkan varian karangan.
+                Rasm di atas adalah teks Uthmani standar (riwayat Hafs &apos;an &apos;Asim). Data varian modul ini
+                berasal dari dataset qiraat-data (5.408 ayat, surah 2–114) + bundel Al-Fatihah terverifikasi;{' '}
+                {belumTersedia.toLocaleString('id-ID')} ayat belum tercakup. Modul ini tidak menampilkan varian karangan.
               </div>
             )}
             {imamAktif && (
@@ -361,7 +401,7 @@ export default function RasmQiraatVerify() {
               const redup = imamAktif ? !cocok : false;
               return (
                 <div
-                  key={v.bacaan}
+                  key={`${v.kata ?? 0}-${v.bacaan}`}
                   className={`rounded-xl p-4 border transition-all ${cocok ? 'bg-teal-50 border-teal-700 ring-2 ring-teal-700/40' : redup ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-slate-50 border-slate-200'}`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -372,6 +412,9 @@ export default function RasmQiraatVerify() {
                       <span className="shrink-0 inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300"><AlertTriangle size={11} /> Data repo — belum terverifikasi silang kitab</span>
                     )}
                   </div>
+                  {v.kata !== undefined && (
+                    <div className="text-[11px] text-slate-500 mt-1">Kata ke-{v.kata} · Hafs: <span dir="rtl" className="font-bold text-slate-700" style={{ fontFamily: "'Amiri', serif" }}>{v.kataHafs}</span></div>
+                  )}
                   {cocok && imamAktif && <div className="text-[11px] font-bold text-teal-800 mt-1">✓ Bacaan {imamAktif.nameEn}</div>}
                   <div className="text-xs text-slate-700 mt-2"><strong>Qari:</strong> {v.qari.join(', ')}</div>
                   {v.rasmDiff && <div className="text-xs text-slate-600 mt-1"><strong>Perbedaan rasm:</strong> {v.rasmDiff}</div>}
@@ -482,6 +525,19 @@ export default function RasmQiraatVerify() {
                 </a>
               ))}
             </div>
+          </div>
+          <div className="bg-slate-50 border border-teal-700/40 rounded-xl p-4 text-xs leading-relaxed">
+            <div className="font-bold text-slate-900">Atribusi data — qiraat-data (CC BY 4.0) &amp; teks Qur&apos;an (KFGQPC)</div>
+            <p className="text-slate-700 mt-1">
+              Data varian 5.408 ayat (surah 2–114) di-port dari dataset{' '}
+              <a href="https://github.com/Youssef-osama33/qiraat-data" target="_blank" rel="noreferrer" className="text-teal-800 font-bold hover:underline">qiraat-data</a>{' '}
+              (commit 861338f, 2026-12-03), dilisensikan{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="text-teal-800 font-bold hover:underline">CC BY 4.0</a> —{' '}
+              penggunaan di modul ini wajib mencantumkan atribusi ini. Teks Qur&apos;an (rasm Uthmani) adalah domain publik
+              dengan atribusi kepada King Fahd Glorious Quran Printing Complex (KFGQPC). Dataset masih 99,1% berstatus
+              draft; satu-satunya patch atas dataset adalah koreksi 2:125 (fathah Hisham; kasrah Ibn Dzakwan
+              dipertahankan) yang dicatat pada kartu variannya.
+            </p>
           </div>
         </div>
       </div>

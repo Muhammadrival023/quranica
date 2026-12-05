@@ -1,30 +1,39 @@
 // Rasm–Qira'at Verify — struktur 10 wajh × 30 juz × 114 surah.
-// ATURAN DATA (hasil audit Tahbeer 2026-12-05, tidak boleh dilanggar):
+// ATURAN DATA (hasil audit Tahbeer 2026-12-05 + audit qiraat-data 2026-12-06,
+// tidak boleh dilanggar):
 // - JANGAN PERNAH MENGARANG varian qira'at, halaman kitab, atau teks syawahid.
 // - Rentang juz di bawah ini DITURUNKAN dari indeks 604 halaman Mushaf Madani
 //   (src/data/hafizhPageIndex.ts, digenerate dari AlQuran Cloud, 604 halaman,
 //   juz 1–30 monoton) — bukan ditulis tangan.
-// - Data varian HANYA dari dua sumber repo yang sudah ada:
+// - Data varian dari dua sumber:
 //   (1) FATIHAH_RASM (rasmQiraatFatihah.ts) — Al-Fatihah 1:1–7, dengan syawahid
-//       + sitasi; pengelompokan 1:4 sudah dikoreksi audit (Hamzah مَالِكِ,
-//       Ya'qub مَلِكِ).
-//   (2) VERSE_VARIANTS (qiraatVariants.ts) — 6 entri: 1:4, 1:6, 2:9, 2:85,
-//       2:125, 2:184. Entri 2:x TIDAK punya syawahid/sitasi kitab di repo,
-//       jadi ditandai 'repo' (belum terverifikasi silang kitab).
+//       + sitasi. Pengelompokan 1:4 SUDAH DIPERBAIKI 2026-12-06: Hamzah
+//       (Khalaf+Khallad) = مَلِكِ (tanpa alif); Ya'qub (Ruways+Rauh) = مَالِكِ
+//       (dengan alif) — dibuktikan al-Bahr al-Muhit, al-Baghawi, Syarh
+//       Tayyibah, Majma' al-Bayan. Kesalahan lama: mencampur Khalaf 'an
+//       Hamzah (مَلِكِ) dengan Khalaf al-'Asyir (مَالِكِ).
+//   (2) Data PORT qiraat-data (rasmQiraatPorted.ts, public/data/qiraat-variants/)
+//       — 5.408 ayat surah 2–114, 20.403 kata, 45.993 kelompok; lisensi data
+//       CC BY 4.0 (atribusi wajib), teks Qur'an domain publik (KFGQPC).
+//       99,1% entri dataset masih draft — semua entri port berlencana 'repo'
+//       ("Data repo — belum terverifikasi silang kitab"), JANGAN dilabeli
+//       "terverifikasi". Satu-satunya patch atas dataset: 2:125 (fathah
+//       Hisham; kasrah Ibn Dzakwan dipertahankan) — dicatat di data port.
+// - VERSE_VARIANTS (qiraatVariants.ts) hanya 6 entri dan kini REFERENSI SAJA
+//   (dipakai tab Mushaf di App.tsx + skrip audit scripts/check-qiraat-samples.cjs);
+//   TIDAK lagi menggerakkan getAyahVariantData untuk 2:x (hindari grup ganda).
 // - ALL_VARIANTS (allQiraatVariants.ts) hanya 2 entri (1:4, 1:6) dan
 //   VARIANTS_STATS yang mengklaim 1450 varian / 114 surah adalah SALAH
 //   (tidak ditampilkan di mana pun; lihat laporan).
-// - Ayat yang TERISI data varian: 7 ayat — 1:4, 1:6, 1:7, 2:9, 2:85, 2:125,
-//   2:184. Ayat Fatihah 1:1, 1:2, 1:3, 1:5 terverifikasi TIDAK punya varian
-//   rasm. 6.225 ayat sisanya: data varian BELUM TERSEDIA (bukan "tidak ada
-//   varian") — butuh ekspor dari kitab primer (Al-Nasyr, Kitab al-Sab'ah,
-//   Al-Durrah) atau basis data QUL.
+// - Ayat yang TERISI data varian: 5.411 ayat — 5.408 hasil port (surah 2–114)
+//   + 3 ayat Fatihah (1:4, 1:6, 1:7). Ayat Fatihah 1:1, 1:2, 1:3, 1:5
+//   terverifikasi TIDAK punya varian rasm. 821 ayat sisanya: data varian
+//   BELUM TERSEDIA (bukan "tidak ada varian").
 // - Teks rasm per ayat diambil RUNTIME dari AlQuran Cloud
 //   (/v1/ayah/{global}/editions/quran-uthmani,id.indonesian); Al-Fatihah
 //   memakai data bundel offline yang sudah terverifikasi.
 
 import { FATIHAH_RASM } from './rasmQiraatFatihah';
-import { QIRAAT_READERS, VERSE_VARIANTS } from './qiraatVariants';
 import { QURAN_SURAHS } from '../surahs';
 
 export const TOTAL_AYAH = 6236; // Jumlah ayat standar (riwayat Hafs, 'adad Kufi).
@@ -95,6 +104,10 @@ export interface RasmVariantGroup {
   makna?: string;
   catatan?: string;
   sumber: VariantSource;
+  /** Nomor kata di ayat (1-based, dari dataset) — hanya untuk data port. */
+  kata?: number;
+  /** Kata Hafs di posisi itu — hanya untuk data port. */
+  kataHafs?: string;
 }
 
 export interface AyahVariantData {
@@ -108,71 +121,57 @@ export interface AyahVariantData {
   terjemahSu?: string;
 }
 
-function readerName(id: string): string {
-  return QIRAAT_READERS.find(r => r.id === id)?.nameEn || id;
-}
-
-function buildRepoGroups(surah: number, ayah: number): RasmVariantGroup[] {
-  const entry = VERSE_VARIANTS.find(v => v.surah === surah && v.verse === ayah);
-  if (!entry) return [];
-  const byText = new Map<string, { qari: string[]; notes: string[] }>();
-  for (const v of entry.variants) {
-    const slot = byText.get(v.text) || { qari: [], notes: [] };
-    slot.qari.push(readerName(v.readerId));
-    if (v.note && !slot.notes.includes(v.note)) slot.notes.push(v.note);
-    byText.set(v.text, slot);
-  }
-  return [...byText.entries()].map(([bacaan, g]) => ({
-    bacaan,
-    qari: g.qari,
-    catatan: g.notes.join(' — '),
-    sumber: 'repo' as VariantSource,
-  }));
-}
-
 /**
- * Data varian untuk satu ayat. Mengembalikan null bila ayat ini BELUM punya
- * data varian terverifikasi di modul (bukan berarti tidak ada varian).
- * Al-Fatihah menang atas VERSE_VARIANTS (data bundel lengkap + sitasi).
+ * Data varian untuk satu ayat — SINKRON, hanya Al-Fatihah (bundel offline).
+ * Untuk surah 2–114 kembalikan null: data port di-fetch async lewat
+ * getPortedAyahVariantData (rasmQiraatPorted.ts). Mengembalikan null bila
+ * ayat ini BELUM punya data varian terverifikasi di modul (bukan berarti
+ * tidak ada varian).
  */
 export function getAyahVariantData(surah: number, ayah: number): AyahVariantData | null {
   const key = `${surah}:${ayah}`;
-  if (surah === 1) {
-    const f = FATIHAH_RASM.find(a => a.nomor === ayah);
-    if (!f) return null;
-    return {
-      key,
-      groups: f.varian.map(v => ({ ...v, sumber: 'fatihah' as VariantSource })),
-      catatanVarian: f.catatanVarian,
-      syawahid: f.syawahid,
-      sitasi: f.sitasi,
-      terjemahId: f.terjemahId,
-      terjemahSu: f.terjemahSu,
-    };
-  }
-  const groups = buildRepoGroups(surah, ayah);
-  if (groups.length === 0) return null;
-  return { key, groups };
+  if (surah !== 1) return null;
+  const f = FATIHAH_RASM.find(a => a.nomor === ayah);
+  if (!f) return null;
+  return {
+    key,
+    groups: f.varian.map(v => ({ ...v, sumber: 'fatihah' as VariantSource })),
+    catatanVarian: f.catatanVarian,
+    syawahid: f.syawahid,
+    sitasi: f.sitasi,
+    terjemahId: f.terjemahId,
+    terjemahSu: f.terjemahSu,
+  };
 }
 
-/** Ayat yang punya data varian (7 ayat). */
-export const VARIANT_AYAH_KEYS = ['1:4', '1:6', '1:7', '2:9', '2:85', '2:125', '2:184'];
+/**
+ * 7 ayat sampel audit (lolos audit ulang 19/19, scripts/check-qiraat-samples.cjs)
+ * — dipakai tombol lompat cepat. BUKAN daftar lengkap ayat bervarian
+ * (lengkapnya 5.411 ayat; lihat _keys.json hasil port).
+ */
+export const AUDIT_SAMPLE_KEYS = ['1:4', '1:6', '1:7', '2:9', '2:85', '2:125', '2:184'];
 
 /** Ayat Al-Fatihah yang terverifikasi TIDAK punya varian rasm (4 ayat). */
 export const NO_VARIANT_FATIHAH = ['1:1', '1:2', '1:3', '1:5'];
 
-export function surahHasVariants(surah: number): boolean {
-  return VARIANT_AYAH_KEYS.some(k => Number(k.split(':')[0]) === surah);
+export function surahHasVariants(surah: number, portedKeys?: Record<string, number[]>): boolean {
+  if (surah === 1) return true;
+  return (portedKeys?.[String(surah)]?.length ?? 0) > 0;
 }
 
-export function ayahVariantKeysForSurah(surah: number): number[] {
-  return VARIANT_AYAH_KEYS.filter(k => Number(k.split(':')[0]) === surah).map(k => Number(k.split(':')[1]));
+export function ayahVariantKeysForSurah(surah: number, portedKeys?: Record<string, number[]>): number[] {
+  if (surah === 1) return [4, 6, 7];
+  return portedKeys?.[String(surah)] ?? [];
 }
 
 /**
- * Kunci pencocokan nama qari (string di FATIHAH_RASM) ke imam.
+ * Kunci pencocokan nama qari (string di FATIHAH_RASM / data port) ke imam.
  * 'Khalaf' tanpa embel-embel = riwayah Khalaf dari Hamzah (konteks Fatihah);
  * Khalaf al-'Asyir hanya cocok dengan 'Khalaf al-'Asyir' / "al-'Asyir".
+ * PERINGATAN: pencocokan substring mentah SALAH di sini — "Khalaf al-'Asyir"
+ * mengandung "Khalaf", jadi Hamzah akan ikut tersorot. Karena itu pencocokan
+ * utama memakai peta nama EKSAK (imam + 20 rawi); substring hanya fallback
+ * untuk nama lama di bundel Fatihah, dengan kunci 'Khalaf' dikecualikan.
  */
 export const IMAM_MATCH_KEYS: Record<string, string[]> = {
   nafi: ["Nafi'"],
@@ -187,7 +186,28 @@ export const IMAM_MATCH_KEYS: Record<string, string[]> = {
   khalaf_ashir: ["Khalaf al-'Asyir", "al-'Asyir"],
 };
 
+/** Nama qari (imam / rawi) -> id imam. Nama di luar peta = bukan qari kanonik. */
+export const QARI_TO_IMAM: Record<string, string> = {
+  "Nafi'": 'nafi', Qalun: 'nafi', Warsh: 'nafi',
+  'Ibn Kathir': 'ibn_kathir', 'Al-Bazzi': 'ibn_kathir', Qunbul: 'ibn_kathir',
+  "Abu 'Amr": 'abu_amr', "Ad-Duri 'an Abi 'Amr": 'abu_amr', 'As-Susi': 'abu_amr',
+  "Ibn 'Amir": 'ibn_amir', Hisyam: 'ibn_amir', 'Ibn Dzakwan': 'ibn_amir',
+  "'Asim": 'asim', "Syu'bah": 'asim', Hafs: 'asim',
+  Hamzah: 'hamzah', Khalaf: 'hamzah', Khallad: 'hamzah',
+  "Al-Kisa'i": 'al_kisai', 'Abu al-Harits': 'al_kisai', "Ad-Duri 'an Al-Kisa'i": 'al_kisai',
+  "Abu Ja'far": 'abu_jafar', 'Ibnu Wardan': 'abu_jafar', 'Ibnu Jamaz': 'abu_jafar',
+  "Ya'qub": 'yaqub', Ruways: 'yaqub', Rawh: 'yaqub',
+  "Khalaf al-'Asyir": 'khalaf_ashir', Ishaq: 'khalaf_ashir', Idris: 'khalaf_ashir',
+};
+
 export function groupMatchesImam(group: RasmVariantGroup, imamId: string): boolean {
-  const keys = IMAM_MATCH_KEYS[imamId] || [];
-  return group.qari.some(q => q !== 'Mayoritas' && keys.some(k => q.includes(k)));
+  return group.qari.some(q => {
+    if (q === 'Mayoritas') return false;
+    const exact = QARI_TO_IMAM[q];
+    if (exact) return exact === imamId;
+    // Fallback substring untuk nama lama di bundel Fatihah (mis. 'Hamzah al-Kufi'):
+    // kunci 'Khalaf' dikecualikan agar "Khalaf al-'Asyir" tidak ikut cocok Hamzah.
+    const keys = IMAM_MATCH_KEYS[imamId] || [];
+    return keys.some(k => k !== 'Khalaf' && q.includes(k));
+  });
 }

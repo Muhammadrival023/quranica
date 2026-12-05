@@ -24,7 +24,7 @@ export const ALL_VARIANTS: SurahVariant[] = [
     word: "مَـٰلِكِ",
     hafs: "مَـٰلِكِ",
     variants: [
-      { reader: "Nafi', Ibn Kathir, Abu 'Amr, Ibn 'Amir, Abu Ja'far, Ya'qub", reading: "مَلِكِ", category: "Hazf Alif" }
+      { reader: "Nafi', Ibn Kathir, Abu 'Amr, Ibn 'Amir, Hamzah, Abu Ja'far", reading: "مَلِكِ", category: "Hazf Alif" }
     ]
   },
   {

@@ -2,7 +2,12 @@
 // Modul ekosistem Quranica AI untuk Tahbeer AI Competition 2027, Cabang 1.
 // ATURAN DATA (hasil audit 2026-12-05):
 // - Pengelompokan varian mengikuti data repo yang sudah ada (qiraatVariants.ts /
-//   allQiraatVariants.ts): 1:4 Hamzah membaca مَالِكِ (dengan alif), Ya'qub membaca مَلِكِ.
+//   allQiraatVariants.ts), DIKOREKSI 2026-12-06 berdasarkan dataset qiraat-data
+//   (Youssef-osama33/qiraat-data) + 4 kitab klasik (al-Bahr al-Muhit, al-Baghawi,
+//   Syarh Tayyibah, Majma' al-Bayan): 1:4 Hamzah membaca مَلِكِ (TANPA alif),
+//   Ya'qub membaca مَالِكِ (dengan alif). Koreksi audit 2026-12-05 yang lalu
+//   justru terbalik karena mencampur Khalaf 'an Hamzah (مَلِكِ) dengan
+//   Khalaf al-'Asyir (مَالِكِ, ikhtiyarnya).
 // - Entri bertanda terverifikasi:false BELUM boleh dikutip di dokumen lomba sebelum
 //   diperiksa kata-per-kata (teks syawahid, halaman kitab, path deep-link per kitab).
 // - Terjemah Sunda berstatus draf sampai divalidasi Prof. Jajang A. Rohmana.
@@ -152,8 +157,8 @@ export const FATIHAH_RASM: AyatRasm[] = [
     nomor: 4,
     rasmUthmani: 'مَـٰلِكِ يَوْمِ ٱلدِّينِ',
     varian: [
-      { bacaan: 'مَالِكِ', qari: ["'Asim", "Al-Kisa'i", 'Hamzah', 'Khalaf'], rasmDiff: 'alif setelah mim', makna: 'Pemilik / Yang Menguasai hari pembalasan' },
-      { bacaan: 'مَلِكِ', qari: ["Nafi'", 'Ibn Kathir', "Abu 'Amr", "Ibn 'Amir", "Abu Ja'far", "Ya'qub"], rasmDiff: 'tanpa alif', makna: 'Raja hari pembalasan' },
+      { bacaan: 'مَالِكِ', qari: ["'Asim", "Al-Kisa'i", "Khalaf al-'Asyir", "Ya'qub"], rasmDiff: 'alif setelah mim', makna: 'Pemilik / Yang Menguasai hari pembalasan' },
+      { bacaan: 'مَلِكِ', qari: ["Nafi'", 'Ibn Kathir', "Abu 'Amr", "Ibn 'Amir", 'Hamzah', "Abu Ja'far"], rasmDiff: 'tanpa alif', makna: 'Raja hari pembalasan' },
     ],
     syawahid: [
       { sumber: "Al-Syatibiyyah", teks: 'ومالكِ يومِ الدينِ راويه ناصرٌ', menunjuk: "Bacaan مَالِكِ untuk 'Asim dan Al-Kisa'i", terverifikasi: false },

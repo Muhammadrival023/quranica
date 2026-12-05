@@ -57,8 +57,12 @@ export const VERSE_VARIANTS: VerseVariant[] = [
       { readerId: "ibn_kathir", text: "مَلِكِ", note: "Tanpa alif" },
       { readerId: "abu_amr", text: "مَلِكِ", note: "Tanpa alif" },
       { readerId: "ibn_amir", text: "مَلِكِ", note: "Tanpa alif" },
-      { readerId: "hamzah", text: "مَـٰلِكِ", note: "Dengan alif (Pemilik Hari Pembalasan)" },
-      { readerId: "asim", text: "مَـٰلِكِ", note: "Dengan alif (Standar Hafs)" }
+      { readerId: "hamzah", text: "مَلِكِ", note: "Tanpa alif (Khalaf 'an Hamzah + Khallad)" },
+      { readerId: "abu_jafar", text: "مَلِكِ", note: "Tanpa alif" },
+      { readerId: "asim", text: "مَـٰلِكِ", note: "Dengan alif (Standar Hafs)" },
+      { readerId: "al_kisai", text: "مَـٰلِكِ", note: "Dengan alif" },
+      { readerId: "yaqub", text: "مَـٰلِكِ", note: "Dengan alif (Ruways + Rauh)" },
+      { readerId: "khalaf", text: "مَـٰلِكِ", note: "Dengan alif (Khalaf al-'Asyir, ikhtiyarnya)" }
     ]
   },
   {
@@ -75,19 +79,25 @@ export const VERSE_VARIANTS: VerseVariant[] = [
   {
     surah: 2,
     verse: 9,
-    wordIndex: 2,
-    canonicalText: "يُخَـٰدِعُونَ",
+    wordIndex: 6,
+    canonicalText: "يَخْدَعُونَ",
     variants: [
-      { readerId: "nafi", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (tanpa alif)" },
-      { readerId: "ibn_kathir", text: "يَخْدَعُونَ", note: "Wazan yakhda'un" },
-      { readerId: "abu_amr", text: "يَخْدَعُونَ", note: "Wazan yakhda'un" },
-      { readerId: "asim", text: "يُخَـٰدِعُونَ", note: "Wazan yukhadi'un (dengan alif)" }
+      { readerId: "nafi", text: "يُخَـٰدِعُونَ", note: "Wazan yukhadi'un (dengan alif) — kata ke-6, bukan kata ke-1" },
+      { readerId: "ibn_kathir", text: "يُخَـٰدِعُونَ", note: "Wazan yukhadi'un (dengan alif)" },
+      { readerId: "abu_amr", text: "يُخَـٰدِعُونَ", note: "Wazan yukhadi'un (dengan alif)" },
+      { readerId: "ibn_amir", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (tanpa alif)" },
+      { readerId: "asim", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (Standar Hafs)" },
+      { readerId: "hamzah", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (tanpa alif)" },
+      { readerId: "al_kisai", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (tanpa alif)" },
+      { readerId: "abu_jafar", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (tanpa alif)" },
+      { readerId: "yaqub", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (tanpa alif)" },
+      { readerId: "khalaf", text: "يَخْدَعُونَ", note: "Wazan yakhda'un (tanpa alif)" }
     ]
   },
   {
     surah: 2,
     verse: 85,
-    wordIndex: 12,
+    wordIndex: 49,
     canonicalText: "تَعْمَلُونَ",
     variants: [
       { readerId: "nafi", text: "يَعْمَلُونَ", note: "Ghaibah (Ya') menggantikan Khithab (Ta')" },
@@ -98,7 +108,7 @@ export const VERSE_VARIANTS: VerseVariant[] = [
   {
     surah: 2,
     verse: 125,
-    wordIndex: 6,
+    wordIndex: 7,
     canonicalText: "وَٱتَّخِذُوا۟",
     variants: [
       { readerId: "nafi", text: "وَٱتَّخَذُوا۟", note: "Fi'il Madhi (Kha' dibaca fathah: 'Dan mereka telah mengambil')" },
@@ -109,7 +119,7 @@ export const VERSE_VARIANTS: VerseVariant[] = [
   {
     surah: 2,
     verse: 184,
-    wordIndex: 9,
+    wordIndex: 17,
     canonicalText: "فِدْيَةٌ طَعَامُ",
     variants: [
       { readerId: "nafi", text: "فِدْيَةُ طَعَامِ", note: "Idhafah fid-yatu tha'ami masakin" },
