@@ -19,6 +19,7 @@ import {
 } from '../data/ulumQiraatBooks';
 import { QURAN_SURAHS } from '../surahs';
 import { apiClient } from '../services/apiClient';
+import DataVersionBadge from './DataVersionBadge';
 
 type SubView = 'mutasyabihat' | 'durrah' | 'kitab' | 'banding' | 'irab';
 
@@ -299,6 +300,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
             Pilih juz, lalu klik satu ayat sumber untuk melihat teksnya beserta ayat-ayat paralelnya.
             Teks ayat dimuat langsung dari AlQuran Cloud (quran-uthmani + terjemahan Indonesia).
           </p>
+          <DataVersionBadge versionKey="mutashabihat" />
           <div className="flex items-center gap-2">
             <Search size={14} className="text-stone-500 shrink-0" />
             <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5">
@@ -367,6 +369,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
               ))}
             </div>
           </div>
+          <DataVersionBadge versionKey="durrah" />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {DURRAH_SECTIONS.map((s, i) => (
               <button

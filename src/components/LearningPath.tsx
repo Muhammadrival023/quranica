@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { HIJAIYAH_MAP } from '../data/hijaiyahMap';
 import UlumulQuran from './UlumulQuran';
+import ProgressBackupCard from './ProgressBackupCard';
+import DataVersionBadge from './DataVersionBadge';
 
 const PATH_KEY = 'quranica_learning_path';
 const HIJAIYAH_KEY = 'quranica_hijaiyah_progress';
@@ -350,6 +352,10 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
           );
         })}
       </div>
+
+      {/* ── Cadangan progres (QUL: Export/Import Data) ── */}
+      <ProgressBackupCard />
+      <DataVersionBadge versionKey="learningPath" />
     </div>
   );
 }

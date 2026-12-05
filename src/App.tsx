@@ -16,6 +16,9 @@ import RasmQiraatVerify from './components/RasmQiraatVerify';
 import HafizhPanel from './components/HafizhPanel';
 import LearningPath from './components/LearningPath';
 import { QURAN_RECITERS, getAudioUrl, type Reciter } from './data/quranReciters';
+import ArabicScriptPicker from './components/ArabicScriptPicker';
+import SurahInfoPanel from './components/SurahInfoPanel';
+import { ARABIC_SCRIPTS, type ArabicScriptId } from './data/arabicScripts';
 import { QIRAAT_READERS, SHADHDH_SOURCES, VERSE_VARIANTS, type VerseVariant } from './data/qiraatVariants';
 import { MANUSCRIPTS, MANUSCRIPT_ARCHIVES, MANUSCRIPT_STATS, getManuscriptUrl, type Manuscript } from './data/manuscriptCoranica';
 import { getVerseVariants, getCommonRules, ALL_VARIANTS, VARIANTS_STATS, type SurahVariant } from './data/allQiraatVariants';
@@ -393,6 +396,8 @@ function App() {
   // Qira'at Panel State
   const [quranRegionalLang, setQuranRegionalLang] = useState<string>(''); // '' = Indonesia (default)
   const [quranShowQiraat, setQuranShowQiraat] = useState(false);
+  const [quranScript, setQuranScript] = useState<ArabicScriptId>('uthmani');
+  const [quranScriptTexts, setQuranScriptTexts] = useState<string[]>([]);
   const [quranSelectedVariantAyah, setQuranSelectedVariantAyah] = useState<number | null>(null);
 
   // Tahsin Qira'at Engine State
@@ -435,6 +440,18 @@ function App() {
   };
 
   useEffect(() => { if (activeTab === 'quran') fetchQuranSurahs(); }, [activeTab]);
+
+  /* Skrip Arab alternatif (QUL: Arabic Scripts) — AlQuran Cloud, per surah */
+  useEffect(() => {
+    if (!quranSelectedSurah || quranScript === 'uthmani') { setQuranScriptTexts([]); return; }
+    let cancelled = false;
+    const edition = ARABIC_SCRIPTS.find((s) => s.id === quranScript)?.edition || 'quran-uthmani';
+    fetch(`https://api.alquran.cloud/v1/surah/${quranSelectedSurah}/${edition}`)
+      .then((r) => r.json())
+      .then((j) => { if (!cancelled) setQuranScriptTexts((j?.data?.ayahs || []).map((a: any) => a.text || '')); })
+      .catch(() => { if (!cancelled) setQuranScriptTexts([]); });
+    return () => { cancelled = true; };
+  }, [quranSelectedSurah, quranScript]);
 
   // Smooth scroll to top on tab change
   useEffect(() => {
@@ -5891,6 +5908,13 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                   ))}
                 </select>
               </div>
+              {/* Skrip Arab + Info Surah (QUL: Arabic Scripts / Surah info) */}
+              <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-3">
+                <ArabicScriptPicker value={quranScript} onChange={setQuranScript} tone="dark" />
+                {quranSelectedSurah !== null && (
+                  <SurahInfoPanel surahNumber={quranSelectedSurah} tone="dark" />
+                )}
+              </div>
               {/* UIN SGD Partner Badge */}
               <details className="bg-gradient-to-r from-teal-500/5 to-emerald-500/5 border border-teal-500/20 rounded-xl overflow-hidden">
                 <summary className="p-2 cursor-pointer flex items-center gap-2">
@@ -5982,7 +6006,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
               {quranLoading ? <p className="text-slate-500 text-sm">Memuat ayat...</p> : (
                 <div className="space-y-3 ">
                   {quranAyahs.map((ayah: any, idx: number) => {
-                    const arabicText = ayah.arabic || ayah.text?.arab || "";
+                    const arabicText = quranScript === 'uthmani' ? (ayah.arabic || ayah.text?.arab || "") : (quranScriptTexts[idx] || ayah.arabic || ayah.text?.arab || "");
                     const firstWord = arabicText.trim().split(/\s+/)[0] || "";
                     const isRevealed = quranRevealedAyahs.has(idx);
                     const showFull = !quranMurajaahMode || isRevealed;

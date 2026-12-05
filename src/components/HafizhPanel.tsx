@@ -19,6 +19,10 @@ import {
 import { QURAN_SURAHS } from '../surahs';
 import { HAFIZH_PAGES, getPage, getJuzRange, type HafizhPage } from '../data/hafizhPageIndex';
 import RealTimeTracker from './RealTimeTracker';
+import ArabicScriptPicker from './ArabicScriptPicker';
+import SurahInfoPanel from './SurahInfoPanel';
+import DataVersionBadge from './DataVersionBadge';
+import { ARABIC_SCRIPTS, SCRIPT_STORAGE_KEY, type ArabicScriptId } from '../data/arabicScripts';
 
 type PickerMode = 'surah' | 'page' | 'juz';
 type SubView = 'hafal' | 'uji' | 'progres';
@@ -68,6 +72,37 @@ function everyAyahUrl(surah: number, ayah: number): string {
   return `https://everyayah.com/data/Alafasy_128kbps/${String(surah).padStart(3, '0')}${String(ayah).padStart(3, '0')}.mp3`;
 }
 
+/** Audio surah penuh tanpa jeda (QUL: Audio Management — gapless). */
+function gaplessSurahUrl(surah: number): string {
+  return `https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${surah}.mp3`;
+}
+
+interface WordGloss {
+  arabic: string;
+  gloss: string;
+}
+
+/** Format edisi quran-wordbyword: `arab|gloss|x|y|i$...` per ayat. */
+function parseWordByWord(text: string): WordGloss[] {
+  return text
+    .split('$')
+    .map((chunk) => {
+      const parts = chunk.split('|');
+      return { arabic: (parts[0] || '').trim(), gloss: (parts[1] || '').trim() };
+    })
+    .filter((w) => w.arabic);
+}
+
+function downloadTextFile(filename: string, content: string, mime = 'text/plain') {
+  const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function surahName(surah: number): string {
   const m = QURAN_SURAHS[surah - 1];
   return m ? `${m.englishName} (${m.arab})` : `Surah ${surah}`;
@@ -103,6 +138,18 @@ export default function HafizhPanel() {
   const [visibleCount, setVisibleCount] = useState(10);
   const [showTranslation, setShowTranslation] = useState(true);
 
+  /* ── Skrip Arab (QUL: Arabic Scripts) ── */
+  const [script, setScript] = useState<ArabicScriptId>(() => {
+    try {
+      const saved = localStorage.getItem(SCRIPT_STORAGE_KEY);
+      return ARABIC_SCRIPTS.some((s) => s.id === saved) ? (saved as ArabicScriptId) : 'uthmani';
+    } catch {
+      return 'uthmani';
+    }
+  });
+  const [showWordByWord, setShowWordByWord] = useState(false);
+  const [wordTexts, setWordTexts] = useState<Record<string, WordGloss[]>>({});
+
   /* ── Sembunyi-ingat ── */
   // kunci ayat → set indeks kata yang masih tersembunyi
   const [hidden, setHidden] = useState<Record<string, Set<number>>>({});
@@ -113,6 +160,10 @@ export default function HafizhPanel() {
   const [repeatLeft, setRepeatLeft] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  /* ── Audio gapless (QUL: Audio Management — gapless) ── */
+  const [gaplessSurah, setGaplessSurah] = useState<number | null>(null);
+  const gaplessRef = useRef<HTMLAudioElement | null>(null);
 
   /* ── Uji hafalan ── */
   const [testIdx, setTestIdx] = useState(0);
@@ -154,6 +205,49 @@ export default function HafizhPanel() {
     }
   };
 
+  const changeScript = (id: ArabicScriptId) => {
+    setScript(id);
+    try {
+      localStorage.setItem(SCRIPT_STORAGE_KEY, id);
+    } catch {
+      /* abaikan */
+    }
+    setTexts({});
+    setWordTexts({});
+  };
+
+  /* ── Ekspor halaman aktif (QUL: Mushaf Layouts / Export Data) ── */
+  const exportSelection = (format: 'json' | 'txt') => {
+    const slug = activeLabel.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase();
+    const rows = loadedKeys.map((k) => {
+      const [s, a] = parseKey(k);
+      return { surah: s, ayah: a, key: k, arabic: texts[k]?.arabic || '', translation: texts[k]?.translation || '' };
+    });
+    if (format === 'json') {
+      downloadTextFile(
+        `quranica-hafizh-${slug}.json`,
+        JSON.stringify(
+          {
+            app: 'quranica',
+            feature: 'hafizh',
+            layout: 'Mushaf Madani (604 halaman)',
+            script,
+            exportedAt: new Date().toISOString(),
+            label: activeLabel,
+            ayahs: rows,
+          },
+          null,
+          2,
+        ),
+        'application/json',
+      );
+    } else {
+      const lines = [`Quranica — Hafizh · ${activeLabel}`, `Layout: Mushaf Madani · Skrip: ${script}`, ''];
+      for (const r of rows) lines.push(`QS ${r.surah}:${r.ayah}`, r.arabic, r.translation, '');
+      downloadTextFile(`quranica-hafizh-${slug}.txt`, lines.join('\n'));
+    }
+  };
+
   /* ── Ambil teks ayat (AlQuran Cloud, per ayat, cache per sesi) ── */
   useEffect(() => {
     const missing = loadedKeys.filter((k) => !texts[k]);
@@ -163,7 +257,8 @@ export default function HafizhPanel() {
     setLoadError(null);
     Promise.all(missing.map(async (k) => {
       try {
-        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${k}/editions/quran-uthmani,id.indonesian`);
+        const edition = ARABIC_SCRIPTS.find((s) => s.id === script)?.edition || 'quran-uthmani';
+        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${k}/editions/${edition},id.indonesian`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         return [k, { arabic: json?.data?.[0]?.text || '', translation: json?.data?.[1]?.text || '' }] as const;
@@ -184,7 +279,32 @@ export default function HafizhPanel() {
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadedKeys.join(',')]);
+  }, [loadedKeys.join(','), script]);
+
+  /* ── Kata per kata (QUL: Arabic Scripts — word by word) ── */
+  useEffect(() => {
+    if (!showWordByWord) return;
+    const missing = loadedKeys.filter((k) => !wordTexts[k] && texts[k]);
+    if (missing.length === 0) return;
+    let cancelled = false;
+    Promise.all(missing.map(async (k) => {
+      try {
+        const res = await fetch(`https://api.alquran.cloud/v1/ayah/${k}/editions/quran-wordbyword`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        return [k, parseWordByWord(json?.data?.[0]?.text || '')] as const;
+      } catch {
+        return [k, [] as WordGloss[]] as const;
+      }
+    })).then((rows) => {
+      if (cancelled) return;
+      const next: Record<string, WordGloss[]> = {};
+      for (const [k, v] of rows) if (v.length > 0) next[k] = v;
+      if (Object.keys(next).length > 0) setWordTexts((p) => ({ ...p, ...next }));
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadedKeys.join(','), showWordByWord, texts]);
 
   /* ── Putar dengar ── */
   function stopAudio() {
@@ -192,7 +312,31 @@ export default function HafizhPanel() {
     audioRef.current = null;
     setPlayingIdx(null);
     setRepeatLeft(0);
+    stopGapless();
   }
+
+  function stopGapless() {
+    try { gaplessRef.current?.pause(); } catch { /* abaikan */ }
+    gaplessRef.current = null;
+    setGaplessSurah(null);
+  }
+
+  const playGapless = () => {
+    const firstKey = activeKeys[0];
+    if (!firstKey) return;
+    const [s] = parseKey(firstKey);
+    stopAudio();
+    setAudioError(null);
+    const audio = new Audio(gaplessSurahUrl(s));
+    gaplessRef.current = audio;
+    setGaplessSurah(s);
+    audio.onerror = () => {
+      setAudioError(`Audio gapless surah ${s} gagal dimuat (cdn.islamic.network). Coba lagi atau periksa koneksi.`);
+      setGaplessSurah(null);
+    };
+    audio.onended = () => setGaplessSurah(null);
+    void audio.play().catch(() => setAudioError('Pemutaran audio diblokir browser — tekan tombol putar sekali lagi.'));
+  };
 
   const repeatLeftRef = useRef(0);
   const playAyah = useCallback((idx: number, repeats?: number) => {
@@ -224,7 +368,7 @@ export default function HafizhPanel() {
     void audio.play().catch(() => setAudioError('Pemutaran audio diblokir browser — tekan tombol putar sekali lagi.'));
   }, [loadedKeys, repeatMode]);
 
-  useEffect(() => () => { try { audioRef.current?.pause(); } catch { /* abaikan */ } }, []);
+  useEffect(() => () => { try { audioRef.current?.pause(); } catch { /* abaikan */ } try { gaplessRef.current?.pause(); } catch { /* abaikan */ } }, []);
 
   /* ── Progres ── */
   const saveProgress = (next: Record<string, ProgressEntry>) => {
@@ -477,6 +621,29 @@ export default function HafizhPanel() {
               Sedang aktif: <span className="text-stone-700 font-bold">{activeLabel}</span> · {activeKeys.length} ayat
               {activeKeys.length > visibleCount ? ` · menampilkan ${visibleCount} pertama` : ''}
             </p>
+            <ArabicScriptPicker value={script} onChange={changeScript} tone="light" />
+            <SurahInfoPanel surahNumber={parseKey(activeKeys[0] || '1:1')[0]} tone="light" />
+            {/* ── Layout Mushaf + ekspor (QUL: Mushaf Layouts / Export Data) ── */}
+            <div className="bg-[#f8faf9] border border-stone-200/70 rounded-xl p-3 space-y-2">
+              <p className="text-[11px] text-stone-600 leading-relaxed">
+                <span className="font-bold text-stone-800">Layout Mushaf:</span> Madani · 604 halaman ·
+                15 baris/halaman · Indeks halaman v1.0.0 (AlQuran Cloud, 2026-12-06).
+              </p>
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  onClick={() => exportSelection('json')}
+                  className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-stone-700 hover:text-stone-900 font-bold text-[11px] transition-all min-h-[44px]"
+                >
+                  Ekspor halaman ini (JSON)
+                </button>
+                <button
+                  onClick={() => exportSelection('txt')}
+                  className="px-3 py-2 rounded-lg bg-white border border-stone-200 text-stone-700 hover:text-stone-900 font-bold text-[11px] transition-all min-h-[44px]"
+                >
+                  Ekspor (Teks)
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* ── Putar dengar ── */}
@@ -503,6 +670,33 @@ export default function HafizhPanel() {
                 <Square size={13} /> Berhenti
               </button>
             </div>
+            {/* ── Audio gapless: satu file surah penuh ── */}
+            <div className="flex gap-2">
+              <button
+                onClick={playGapless}
+                className="flex-1 bg-white border border-stone-200 text-stone-700 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 hover:border-green-500 min-h-[44px]"
+              >
+                <Play size={14} /> Putar Gapless — surah penuh {surahName(parseKey(activeKeys[0] || '1:1')[0])}
+              </button>
+              {gaplessSurah !== null && (
+                <button
+                  onClick={stopGapless}
+                  className="bg-white border border-stone-200 text-stone-700 px-4 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 min-h-[44px]"
+                >
+                  <Square size={13} /> Berhenti
+                </button>
+              )}
+            </div>
+            {gaplessSurah !== null && (
+              <p className="text-xs text-green-700 text-center">
+                Memutar gapless QS {gaplessSurah} (audio surah penuh, tanpa jeda antar ayat).
+              </p>
+            )}
+            <p className="text-[10px] text-stone-500 leading-relaxed">
+              Mode gapless memutar satu file audio surah penuh (cdn.islamic.network, Mishary
+              Alafasy) — sorotan per ayat tidak tersedia dalam mode ini; gunakan mode loop
+              per ayat untuk mengikuti ayat demi ayat.
+            </p>
             {playingIdx !== null && (
               <p className="text-xs text-green-700 text-center">
                 Memutar {loadedKeys[playingIdx]} · {repeatMode === 'loop' ? 'loop tanpa henti' : `sisa pengulangan: ${repeatLeft}×`}
@@ -566,6 +760,12 @@ export default function HafizhPanel() {
                   className="flex items-center gap-1.5 bg-white border border-stone-200 text-stone-700 px-3 py-1.5 rounded-lg font-bold text-[11px]">
                   {showTranslation ? <Eye size={13} /> : <EyeOff size={13} />} Terjemahan {showTranslation ? 'tampil' : 'tersembunyi'}
                 </button>
+                <button onClick={() => setShowWordByWord((v) => !v)}
+                  className="flex items-center gap-1.5 bg-white border border-stone-200 text-stone-700 px-3 py-1.5 rounded-lg font-bold text-[11px] min-h-[44px]"
+                  aria-pressed={showWordByWord}
+                >
+                  <BookMarked size={13} /> Kata per kata {showWordByWord ? 'aktif' : 'nonaktif'}
+                </button>
               </div>
               {loading && loadedKeys.some((k) => !texts[k]) && (
                 <p className="text-xs text-stone-600 text-center py-2 flex items-center justify-center gap-2">
@@ -625,6 +825,24 @@ export default function HafizhPanel() {
                             )
                           ))}
                         </div>
+                        {showWordByWord && wordTexts[key] && wordTexts[key].length > 0 && (
+                          <div className="mt-3 pt-3 border-t border-stone-200">
+                            <p className="text-[10px] font-bold text-stone-500 mb-2">
+                              Kata per kata (edisi word-by-word, AlQuran Cloud):
+                            </p>
+                            <div className="flex flex-wrap justify-center gap-1.5" dir="rtl">
+                              {wordTexts[key].map((w, i) => (
+                                <span key={i} className="inline-flex flex-col items-center bg-white border border-stone-200 rounded-lg px-2 py-1">
+                                  <span className="text-lg text-stone-900 leading-snug" style={{ fontFamily: "'Amiri', 'Traditional Arabic', serif" }}>{w.arabic}</span>
+                                  <span className="text-[9px] text-stone-500 leading-tight text-center max-w-[76px]">{w.gloss || '—'}</span>
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {showWordByWord && !wordTexts[key] && (
+                          <p className="text-center text-[11px] text-stone-500 mt-3">Memuat kata per kata…</p>
+                        )}
                         {hid.size > 0 && (
                           <p className="text-center text-[11px] text-green-700 mt-3">
                             {hid.size} dari {words.length} kata tersembunyi — ketuk kata yang tersembunyi untuk menampilkan, atau baca dari ingatan.
@@ -669,6 +887,7 @@ export default function HafizhPanel() {
           )}
         </>
       )}
+      <DataVersionBadge versionKey="hafizhPages" />
     </div>
   );
 }
