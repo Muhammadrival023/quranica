@@ -6759,10 +6759,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
           UNIVERSAL BOTTOM NAVIGATION BAR — MENAMPILKAN SEMUA FITUR
           ══════════════════════════════════════════════════════════════════ */}
       <div className="fixed bottom-0 left-0 right-0 z-[95] safe-area-inset-bottom">
-        {/* Glow ambient bar */}
-        <div className="absolute -top-6 left-1/2 -translate-x-1/2 w-3/4 max-w-xl h-6 bg-gradient-to-r from-emerald-500/20 via-teal-400/20 to-amber-500/20 blur-xl pointer-events-none"></div>
-
-        <div className="bg-slate-950/95 backdrop-blur-2xl border-t border-slate-800/90 shadow-[0_-12px_40px_rgba(0,0,0,0.6)]">
+        <div className="bg-slate-950  border-t-2 border-emerald-500/40 shadow-[0_-12px_40px_rgba(0,0,0,0.6)]">
           <div className="max-w-6xl mx-auto px-2 sm:px-4 py-2 flex items-center justify-between gap-1">
             {/* Quick Feature Tabs */}
             <div className="flex items-center justify-around flex-1 gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar">
@@ -6796,7 +6793,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                     {isActive && (
                       <motion.div 
                         layoutId="activeBottomTab"
-                        className="absolute inset-0 bg-gradient-to-b from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 rounded-xl -z-10 shadow-inner"
+                        className="absolute inset-0 bg-emerald-500/15 border border-emerald-500/30 rounded-xl -z-10 shadow-inner"
                         transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                       />
                     )}
@@ -6820,7 +6817,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
             {/* TOMBOL "SEMUA FITUR" (GRID DOCK LAUNCHER) */}
             <button
               onClick={() => setShowAllFeaturesModal(true)}
-              className="flex flex-col items-center justify-center py-1.5 px-3 sm:px-4 rounded-xl bg-gradient-to-r from-emerald-600/30 via-teal-600/30 to-amber-600/30 hover:from-emerald-500/40 hover:to-amber-500/40 border border-emerald-500/40 text-slate-100 transition-all shadow-lg active:scale-95 shrink-0 group"
+              className="flex flex-col items-center justify-center py-1.5 px-3 sm:px-4 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/60 border border-emerald-500/40 text-slate-100 transition-all shadow-lg active:scale-95 shrink-0 group"
               title="Buka menu lengkap seluruh fitur Quranica AI"
             >
               <div className="flex items-center gap-1.5">

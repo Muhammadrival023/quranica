@@ -2,7 +2,7 @@
 // Zero new dependencies: React + CSS only. Pointer effects write straight
 // to element styles (no re-render per mousemove) and honor reduced motion.
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronRight, Mic, MessageSquare, RotateCcw, Search, Sparkles, Trophy } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Mic, MessageSquare, RotateCcw, Search, Sparkles, Trophy, X } from 'lucide-react';
 import { QURAN_SURAHS } from '../surahs';
 
 type NavTab = 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh';
@@ -41,11 +41,12 @@ function Counter({ value, label, suffix = '' }: { value: number; label: string; 
 }
 
 // --- Tajwid mini-quiz: tap the right rule, instant feedback, score ---
+// Kata kuis sengaja berbeda dari inspector hero (1:1-1:2): pakai 1:3-1:6.
 const QUIZ = [
-  { word: 'بِسْمِ', latin: 'Bismi', options: ['Kasrah Khofadliyah', 'Idgham Syamsiyah', 'Mad Aridh Lissukun'], answer: 0 },
-  { word: 'ٱللَّهِ', latin: 'Allāh', options: ['Idzhar Qamariyah', 'Tafkhim Ra', 'Tarqiq (Lafzhul Jalalah)'], answer: 2 },
-  { word: 'ٱلرَّحْمَـٰنِ', latin: 'Ar-Raḥmāni', options: ['Mad Thabii saja', 'Idgham Syamsiyah & Mad Thabii', 'Ikhfa Syafawi'], answer: 1 },
-  { word: 'ٱلْحَمْدُ', latin: 'Al-Ḥamdu', options: ['Idzhar Qamariyah', 'Idgham Bilaghunnah', 'Qalqalah Kubra'], answer: 0 },
+  { word: 'ٱلرَّحِيمِ', latin: 'Ar-Raḥīmi', options: ['Idgham Syamsiyah', "Mad 'Aridh Lissukun", 'Qalqalah Kubra'], answer: 1 },
+  { word: 'مَٰلِكِ', latin: 'Māliki', options: ['Mad Wajib Muttashil', 'Mad Thabii', 'Idzhar Halqi'], answer: 1 },
+  { word: 'إِيَّاكَ', latin: 'Iyyāka', options: ['Ikhfa Haqiqi', 'Idgham Mimi', 'Tasyddid Ya + Mad Thabii'], answer: 2 },
+  { word: 'ٱلصِّرَٰطَ', latin: 'Aṣ-Ṣirāṭa', options: ['Tafkhim Ṣād + Mad Thabii', 'Tarqiq Lam', 'Idzhar Qamariyah'], answer: 0 },
 ];
 
 function TajwidQuiz() {
@@ -71,7 +72,7 @@ function TajwidQuiz() {
         <Trophy size={40} className="mx-auto text-amber-400" />
         <p className="text-2xl font-black text-white mt-3">Skor: {score}/{QUIZ.length}</p>
         <p className="text-sm text-slate-400 mt-1">{score === QUIZ.length ? 'Sempurna! Tajwidmu sudah kuat.' : score >= 2 ? 'Bagus! Sedikit lagi sempurna.' : 'Terus latihan, coba lagi!'}</p>
-        <button onClick={retry} className="mt-4 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all active:scale-95 inline-flex items-center gap-2 cursor-pointer">
+        <button onClick={retry} className="q-btn q-btn-primary mt-4">
           <RotateCcw size={16} /> Main Lagi
         </button>
       </div>
@@ -91,7 +92,7 @@ function TajwidQuiz() {
               key={opt}
               onClick={() => pick(i)}
               disabled={picked !== null}
-              className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer ${
+              className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-semibold transition-all active:scale-[0.98] cursor-pointer flex items-center gap-2 ${
                 picked === null
                   ? 'border-slate-800 bg-slate-900 hover:border-emerald-500/60 hover:bg-slate-800'
                   : isAnswer
@@ -101,13 +102,15 @@ function TajwidQuiz() {
                       : 'border-slate-800 bg-slate-900 opacity-50'
               }`}
             >
-              {opt}{picked !== null && isAnswer ? ' ✓' : picked !== null && isPicked ? ' ✕' : ''}
+              <span className="flex-1">{opt}</span>
+              {picked !== null && isAnswer && <Check size={16} className="text-emerald-400 shrink-0" aria-label="Jawaban benar" />}
+              {picked !== null && isPicked && !isAnswer && <X size={16} className="text-rose-400 shrink-0" aria-label="Jawaban salah" />}
             </button>
           );
         })}
       </div>
       {picked !== null && (
-        <button onClick={next} className="mt-4 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all active:scale-95 cursor-pointer">
+        <button onClick={next} className="q-btn q-btn-primary mt-4 w-full">
           {qi + 1 >= QUIZ.length ? 'Lihat Skor' : 'Soal Berikutnya'}
         </button>
       )}
@@ -140,7 +143,7 @@ export default function InteractiveShowcase({ onNavigate }: { onNavigate: (tab: 
     <section className="py-16 sm:py-24 border-b border-slate-900 bg-slate-950">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="q-section-badge mb-3">
             <Sparkles size={14} /><span>Coba Langsung — Interaktif</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">Sentuh, Cari, Mainkan</h2>
@@ -162,7 +165,7 @@ export default function InteractiveShowcase({ onNavigate }: { onNavigate: (tab: 
           <div
             ref={spotRef}
             onPointerMove={onSpotMove}
-            className="spotlight-card relative overflow-hidden rounded-3xl border border-slate-800 bg-slate-900/80 p-6"
+            className="spotlight-card q-card relative overflow-hidden p-6"
           >
             <h3 className="text-xl font-bold text-white flex items-center gap-2"><BookOpen size={20} className="text-emerald-400" /> Cari Surah</h3>
             <p className="text-sm text-slate-400 mt-1 mb-4">Ketik nama, nomor, atau arti. Klik surah untuk buka Mushaf.</p>
@@ -182,7 +185,7 @@ export default function InteractiveShowcase({ onNavigate }: { onNavigate: (tab: 
                   key={f}
                   onClick={() => setFilter(f)}
                   aria-pressed={filter === f}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95 cursor-pointer ${filter === f ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+                  className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-bold transition-all active:scale-95 cursor-pointer ${filter === f ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
                 >
                   {f}
                 </button>
@@ -209,13 +212,13 @@ export default function InteractiveShowcase({ onNavigate }: { onNavigate: (tab: 
           </div>
 
           {/* Tajwid quiz */}
-          <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-6">
+          <div className="q-card p-6">
             <h3 className="text-xl font-bold text-white flex items-center gap-2"><Mic size={20} className="text-amber-400" /> Kuis Tajwid Kilat</h3>
             <p className="text-sm text-slate-400 mt-1 mb-5">4 soal, jawaban langsung dinilai. Tanpa login, tanpa loading.</p>
             <TajwidQuiz />
             <button
               onClick={() => onNavigate('tahsin')}
-              className="mt-6 w-full py-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-sm font-bold transition-all active:scale-[0.98] inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="q-btn q-btn-ghost mt-6 w-full border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20"
             >
               <MessageSquare size={16} /> Lanjut Uji Suara Tahsin
             </button>
