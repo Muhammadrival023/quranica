@@ -631,7 +631,7 @@ function buildYouTubeSearchCtx(videos, query) {
     const year = (v.publishedAt || "").slice(0, 4) || "tanpa tahun";
     s += (i + 1) + ". \"" + v.title + "\" — " + v.channel + " (" + year + ") — " + v.url + "\n";
   });
-  s += "WAJIB: bila video di atas relevan dengan pertanyaan, SITASI video itu di jawaban dengan format inline (Nama Channel, Tahun) dan cantumkan judul + link-nya di Daftar Pustaka. Video YouTube dihitung sebagai rujukan — total Daftar Pustaka tetap minimal 10.";
+  s += "RUJUKAN UTAMA: video di atas adalah rujukan bodynote UTAMA (search engine MCP YouTube). Bila relevan dengan pertanyaan, SITASI video itu di jawaban dengan format inline (Nama Channel, Tahun) dan cantumkan judul + link-nya di Daftar Pustaka dan bodynote. Video YouTube dihitung sebagai rujukan — total Daftar Pustaka tetap minimal 10.";
   return s;
 }
 
@@ -687,7 +687,7 @@ function buildWebSearchCtx(results, query) {
   results.forEach((r, i) => {
     s += (i + 1) + ". \"" + r.title + "\" — " + r.domain + " — " + r.url + (r.snippet ? "\n   Ringkasan: " + r.snippet.slice(0, 200) : "") + "\n";
   });
-  s += "WAJIB: bila hasil di atas relevan, SITASI dengan link-nya di jawaban (format inline: Judul/Situs, Tahun bila diketahui) dan cantumkan judul + link di Daftar Pustaka. Hasil web ini dihitung sebagai rujukan kontemporer — total Daftar Pustaka tetap minimal 10. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
+  s += "RUJUKAN UTAMA: hasil di atas adalah rujukan bodynote UTAMA (search engine MCP web). Bila relevan, SITASI dengan link-nya di jawaban (format inline: Judul/Situs, Tahun bila diketahui) dan cantumkan judul + link di Daftar Pustaka dan bodynote. Hasil web ini dihitung sebagai rujukan kontemporer — total Daftar Pustaka tetap minimal 10. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
   return s;
 }
 
