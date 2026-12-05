@@ -8,6 +8,7 @@ import { initAuth, googleSignIn, logout, getAccessToken } from './services/fireb
 import Markdown from 'react-markdown';
 import HijaiyahPanel from './components/HijaiyahPanel';
 import MakharijulHuruf from './components/MakharijulHuruf';
+import RealTimeTracker from './components/RealTimeTracker';
 import LandingPage from './components/LandingPage';
 import CarouselGenerator from './components/CarouselGenerator';
 import BidayatulMutafaqqihViewer from './components/BidayatulMutafaqqihViewer';
@@ -75,6 +76,8 @@ function App() {
   const [logs, setLogs] = useState<string[]>([]);
   const [evaluation, setEvaluation] = useState<any>(null);
   const [mcpData, setMcpData] = useState<any>(null);
+  // Mode Tab Tahsin: 'evaluasi' (rekam → /api/evaluate) atau 'pelacak' (real-time tracker)
+  const [tahsinMode, setTahsinMode] = useState<'evaluasi' | 'pelacak'>('evaluasi');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isFetchingMcp, setIsFetchingMcp] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
@@ -2298,6 +2301,38 @@ function App() {
               </button>
             </div>
 
+            {/* Mode switch: Evaluasi Rekaman vs Pelacak Real-Time */}
+            <div className="flex gap-2 mb-4">
+              <button
+                onClick={() => setTahsinMode('evaluasi')}
+                className={`flex-1 py-2.5 rounded-xl font-bold text-xs transition-all ${
+                  tahsinMode === 'evaluasi'
+                    ? 'bg-emerald-600 text-white shadow-lg'
+                    : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                🎙️ Evaluasi Rekaman
+              </button>
+              <button
+                onClick={() => setTahsinMode('pelacak')}
+                className={`flex-1 py-2.5 rounded-xl font-bold text-xs transition-all ${
+                  tahsinMode === 'pelacak'
+                    ? 'bg-emerald-600 text-white shadow-lg'
+                    : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                📖 Pelacak Real-Time
+              </button>
+            </div>
+
+            {tahsinMode === 'pelacak' ? (
+              <RealTimeTracker
+                verseText={mcpData?.verifiedText || tahsinVerseArabic}
+                verseLabel={`Surah ${surahs.find(s => s.number.toString() === confirmedSurah)?.englishName || confirmedSurah} · Ayat ${confirmedAyah}`}
+                onLog={addLog}
+              />
+            ) : (
+            <>
             {/* Verse Card — Tarteel style: large Arabic, clean background */}
             <div className="text-center py-8 md:py-10 bg-slate-950/60 rounded-2xl mb-6 border border-slate-800/60 relative">
                {/* Streak/badge indicator */}
@@ -2368,6 +2403,8 @@ function App() {
                   <span className="text-amber-400 text-xs font-bold">Memproses Tahsin...</span>
                 </div>
               </div>
+            )}
+            </>
             )}
           </div>
 
