@@ -14,6 +14,7 @@ import { MANUSCRIPTS, MANUSCRIPT_STATS } from '../data/manuscriptCoranica';
 import { UIN_SGD_PROFILE } from '../data/uinSgdProfile';
 import { rujukanLinks, portalJurnalLinks } from '../data/rujukanLinks';
 import TanyaTafsirSection from './TanyaTafsirSection';
+import InteractiveShowcase from './InteractiveShowcase';
 import PaymentGatewayModal, { PAYMENT_GATEWAY_LINKS } from './PaymentGatewayModal';
 
 interface LandingPageProps {
@@ -561,6 +562,9 @@ export default function LandingPage({ onNavigate, isDark = true, onToggleTheme, 
 
         </div>
       </section>
+
+      {/* Interactive showcase: spotlight, counters, surah search, tajwid quiz */}
+      <InteractiveShowcase onNavigate={onNavigate} />
 
       {/* ========================================================= */}
       {/* 3. PAIN POINTS & AGITATION SECTION (CRO Conversion Driver) */}

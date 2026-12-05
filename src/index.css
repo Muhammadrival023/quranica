@@ -72,3 +72,23 @@ html, body, #root {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Interactive showcase ────────────────────────────────────────
+   Spotlight follows the pointer via --mx/--my set from JS.
+   Tilt cards lift on hover and press down on tap. */
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.14), transparent 65%);
+}
+.tilt-card {
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.tilt-card:hover {
+  transform: translateY(-2px);
+}
+.tilt-card:active {
+  transform: translateY(0) scale(0.98);
+}
