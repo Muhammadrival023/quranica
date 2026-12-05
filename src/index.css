@@ -23,3 +23,52 @@ html, body, #root {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(16, 185, 129, 0.6);
 }
+
+/* ── Quranica UI/UX fixes ──────────────────────────────────────────
+   Root-cause fixes, one place. See ui-ux-pro-max skill priorities:
+   1 Accessibility, 2 Touch, 5 Layout, 6 Typography & Color, 7 Motion. */
+
+/* Keyboard focus must stay visible. Several controls use outline-none
+   with only a faint ring, or no ring at all. */
+:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+/* Muted slate-500 text on near-black fails 4.5:1 for small text.
+   Raise it to slate-400 (#94a3b8, ~7:1 on #020617). */
+.text-slate-500 {
+  color: #94a3b8;
+}
+
+/* 10px labels are below the readable minimum. Floor them at 11px. */
+.text-\[10px\] {
+  font-size: 11px;
+}
+
+/* .no-scrollbar is used 7x but was never defined. Hide scrollbars
+   on horizontal tab strips while keeping them scrollable. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* .safe-area-inset-bottom is used on the fixed bottom nav but was
+   never defined, so content sat under the gesture bar. */
+.safe-area-inset-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Respect reduced motion: no spin/pulse/bounce, no smooth scroll. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

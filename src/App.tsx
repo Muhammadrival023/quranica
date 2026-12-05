@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink } from 'lucide-react';
+import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
 import { apiClient } from './services/apiClient';
@@ -892,11 +892,15 @@ function App() {
   const mediaRecorder = useRef<MediaRecorder | null>(null);
   const audioChunks = useRef<Blob[]>([]);
 
+  // Sesi login: 30 hari, sliding. Kembali sebelum expiry -> tanggal
+  // diperbarui. Lewat expiry walau 1 detik -> sesi hangus, wajib login ulang.
+  const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+
   // Helper: simpan user dengan expiry 30 hari
   const saveUserWithExpiry = (user: UserProfile) => {
     try {
       localStorage.setItem("quranica_current_user", JSON.stringify(user));
-      localStorage.setItem("quranica_login_expiry", String(Date.now() + 30 * 24 * 60 * 60 * 1000));
+      localStorage.setItem("quranica_login_expiry", String(Date.now() + SESSION_DURATION_MS));
     } catch {
       // ignore
     }
@@ -910,17 +914,38 @@ function App() {
     }
   };
 
-  // 1. Inisialisasi: Auto-login (30 hari), Autentikasi Quran Foundation, Load Data, & MCP Servers
-  useEffect(() => {
-    // Auto-login: cek local user atau gunakan profil riset bawaan
+  // Kembalikan sesi tersimpan hanya bila masih berlaku. Bila berlaku,
+  // perbarui expiry ke sekarang + 30 hari. Bila kedaluwarsa, hapus sesi.
+  // Return: "valid" | "expired" | "none".
+  const restoreSession = (): { status: "valid" | "expired" | "none"; user: UserProfile | null } => {
     try {
       const storedUser = localStorage.getItem("quranica_current_user");
-      if (storedUser) {
-        setUserProfile(JSON.parse(storedUser));
-      } else {
-        setUserProfile(defaultScholarProfile);
+      if (!storedUser) return { status: "none", user: null };
+      const expiry = Number(localStorage.getItem("quranica_login_expiry"));
+      if (!expiry || Date.now() > expiry) {
+        clearUserLogin();
+        return { status: "expired", user: null };
       }
+      const user = JSON.parse(storedUser) as UserProfile;
+      saveUserWithExpiry(user);
+      return { status: "valid", user };
     } catch {
+      clearUserLogin();
+      return { status: "expired", user: null };
+    }
+  };
+
+  // 1. Inisialisasi: Auto-login (30 hari), Autentikasi Quran Foundation, Load Data, & MCP Servers
+  useEffect(() => {
+    // Auto-login: sesi tersimpan yang masih berlaku dipulihkan dan
+    // expiry-nya diperbarui. Sesi kedaluwarsa -> hapus, paksa login ulang.
+    const session = restoreSession();
+    if (session.status === "valid" && session.user) {
+      setUserProfile(session.user);
+    } else if (session.status === "expired") {
+      setUserProfile(null);
+      setShowLoginModal(true);
+    } else {
       setUserProfile(defaultScholarProfile);
     }
 
@@ -940,6 +965,21 @@ function App() {
     initApp();
     fetchMcpServers();
     fetchPrimaryLibraries();
+  }, []);
+
+  // Kembali ke tab setelah lama ditinggal: cek ulang expiry. Bila sesi
+  // sudah lewat 30 hari, kembalikan ke menu login.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const session = restoreSession();
+      if (session.status === "expired") {
+        setUserProfile(null);
+        setShowLoginModal(true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
   // Google Drive & Firebase Auth Initialization
@@ -1925,7 +1965,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-950 text-slate-100 font-sans selection:bg-emerald-500/30 overflow-x-hidden">
+    <div className="min-h-screen w-full bg-slate-950 text-slate-100 font-sans selection:bg-emerald-500/30 overflow-x-hidden pb-24">
       <div 
         className={
           isPhonePreview 
@@ -2025,12 +2065,13 @@ function App() {
           {/* Theme Toggle */}
           <button
             onClick={() => setIsDark(!isDark)}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all active:scale-90 ${
+            className={`w-11 h-11 rounded-full flex items-center justify-center transition-all active:scale-90 ${
               isDark ? 'bg-slate-800 text-amber-400 hover:bg-slate-700' : 'bg-amber-100 text-slate-700 hover:bg-amber-200'
             }`}
             title={isDark ? "Mode Terang" : "Mode Gelap"}
+            aria-label={isDark ? "Mode Terang" : "Mode Gelap"}
           >
-            {isDark ? '☀️' : '🌙'}
+            {isDark ? <Sun size={20} /> : <Moon size={20} />}
           </button>
           <div className="flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-500/30 rounded-full px-3 py-1 text-emerald-300">
             <Sparkles size={12} className="text-emerald-400" />
@@ -5618,8 +5659,8 @@ function App() {
       </motion.main>
       </AnimatePresence>
 
-      {/* Modal Login & Registrasi Berlangganan — Dimatikan (Semua Fitur Terbuka Tanpa Login) */}
-      {false && showLoginModal && (
+      {/* Modal Login & Registrasi — wajib login bila sesi kedaluwarsa */}
+      {showLoginModal && (
         <motion.div 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -5641,15 +5682,18 @@ function App() {
                   {loginMode === "login" ? "Masuk ke Akun" : "Daftar Akun Baru"}
                 </h3>
               </div>
-              <button
-                onClick={() => {
-                  setShowLoginModal(false);
-                  setLoginError(null);
-                }}
-                className="text-slate-500 hover:text-slate-300 font-bold font-mono text-sm p-1.5"
-              >
-                ✕
-              </button>
+              {userProfile && (
+                <button
+                  onClick={() => {
+                    setShowLoginModal(false);
+                    setLoginError(null);
+                  }}
+                  aria-label="Tutup menu login"
+                  className="text-slate-500 hover:text-slate-300 font-bold font-mono text-sm p-1.5"
+                >
+                  ✕
+                </button>
+              )}
             </div>
 
             {/* Toggle Login/Register */}
