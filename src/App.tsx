@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon } from 'lucide-react';
+import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
-import { apiClient } from './services/apiClient';
+import { apiClient, type YouTubeVideo } from './services/apiClient';
 import { initAuth, googleSignIn, logout, getAccessToken } from './services/firebaseAuth';
 import Markdown from 'react-markdown';
 import HijaiyahPanel from './components/HijaiyahPanel';
@@ -115,7 +115,7 @@ function App() {
 
   // Q&A, Research, & MCP Client State
   const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm'>('landing');
-  const [chatMessages, setChatMessages] = useState<{role: string, content: string}[]>([]);
+  const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[]}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isChatStreaming, setIsChatStreaming] = useState(false);
@@ -257,7 +257,7 @@ function App() {
   };
 
   // Riwayat Chat
-  interface ChatHistory { id: string; title: string; messages: {role:string;content:string}[]; createdAt: string; }
+  interface ChatHistory { id: string; title: string; messages: {role:string;content:string;videos?: YouTubeVideo[]}[]; createdAt: string; }
   const [chatHistories, setChatHistories] = useState<ChatHistory[]>([]);
   const [showHistoryPanel, setShowHistoryPanel] = useState(false);
   const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null);
@@ -1859,6 +1859,8 @@ function App() {
 
     const userMsg = textToSend;
     const updatedMessages = [...chatMessages, { role: 'user', content: userMsg }];
+    // Kirim ke API hanya role+content (videos hanya untuk tampilan, bukan konteks model)
+    const apiMessages = updatedMessages.map(({ role, content }) => ({ role, content }));
     
     // Siapkan placeholder pesan bot yang akan terisi secara real-time streaming
     setChatMessages([...updatedMessages, { role: 'model', content: '' }]);
@@ -1871,7 +1873,7 @@ function App() {
 
     try {
       await apiClient.streamChatMessage(
-        updatedMessages,
+        apiMessages,
         qaMode,
         userProfile?.tier || 'Berbayar',
         selectedChatModel,
@@ -1899,14 +1901,24 @@ function App() {
         (errMsg) => {
           console.warn("[Stream Chat] Peringatan stream:", errMsg);
         },
-        userProfile?.uid
+        userProfile?.uid,
+        (videos) => {
+          setChatMessages(prev => {
+            const next = [...prev];
+            const lastIdx = next.length - 1;
+            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+              next[lastIdx] = { ...next[lastIdx], videos };
+            }
+            return next;
+          });
+        }
       );
     } catch (error: any) {
       console.warn("[Stream Chat] Gagal streaming, mencoba fallback standard...", error);
       if (!streamHadContent) {
         try {
           const data = await apiClient.sendChatMessage(
-            updatedMessages,
+            apiMessages,
             qaMode,
             userProfile?.tier || 'Berbayar',
             selectedChatModel
@@ -1915,7 +1927,11 @@ function App() {
             const next = [...prev];
             const lastIdx = next.length - 1;
             if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], content: data.reply };
+              next[lastIdx] = {
+                ...next[lastIdx],
+                content: data.reply,
+                ...(data.videos && data.videos.length > 0 ? { videos: data.videos } : {}),
+              };
             }
             return next;
           });
@@ -2894,6 +2910,41 @@ function App() {
                       )}
                     </div>
 
+                    {msg.role !== 'user' && msg.videos && msg.videos.length > 0 && (
+                      <div className="mt-4 pt-3 border-t border-slate-700/50">
+                        <p className="text-[11px] font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                          <Youtube size={13} className="text-red-400" /> Video Kajian YouTube
+                        </p>
+                        <div className="space-y-2">
+                          {msg.videos.map((video) => {
+                            const year = video.publishedAt ? new Date(video.publishedAt).getFullYear() : NaN;
+                            return (
+                              <a
+                                key={video.videoId}
+                                href={video.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="flex gap-2.5 items-start rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-teal-500/40 p-2 transition-all group"
+                              >
+                                <img
+                                  src={`https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`}
+                                  alt={video.title}
+                                  loading="lazy"
+                                  className="w-24 h-[68px] object-cover rounded-lg shrink-0"
+                                />
+                                <span className="min-w-0">
+                                  <span className="block text-xs font-semibold text-slate-100 group-hover:text-teal-300 leading-snug line-clamp-2">{video.title}</span>
+                                  <span className="block text-[11px] text-slate-400 mt-1">
+                                    {video.channel}{Number.isFinite(year) ? ` • ${year}` : ''}
+                                  </span>
+                                </span>
+                              </a>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     {msg.role !== 'user' && msg.content && !(isChatStreaming && i === chatMessages.length - 1) && (
                       <div className="mt-4 pt-3 border-t border-slate-700/50 flex flex-col gap-3">
                         <div className="flex flex-wrap gap-2">
@@ -3376,7 +3427,7 @@ function App() {
 let prompt = build_system_instruction(
     ChatMode::Tafsir, "gemini-3.1-flash-lite",
     Some("[Sumber #1] Tafsir Ibnu Katsir ..."),
-    None, None,
+    None, None, None,
 );`}</pre>
                 <a href="https://github.com/Muhammadrival023/quranica/tree/main/rust/quranica-ai" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-bold text-orange-300 hover:text-orange-200">Lihat kode di GitHub ↗</a>
               </div>

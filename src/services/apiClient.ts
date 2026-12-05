@@ -38,6 +38,20 @@ export interface ResearchTask {
   result: string;
 }
 
+/**
+ * Video kajian YouTube yang dikembalikan backend bersama jawaban chat
+ * (POST /api/chat: field `videos`; SSE /api/chat/stream: event `{"videos": [...]}`).
+ */
+export interface YouTubeVideo {
+  videoId: string;
+  title: string;
+  channel: string;
+  channelId?: string;
+  publishedAt?: string;
+  url: string;
+  description?: string;
+}
+
 export class QuranicaApiClient {
   private baseUrl: string;
 
@@ -160,7 +174,7 @@ export class QuranicaApiClient {
     mode: 'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research' = 'tafsir',
     userTier?: string,
     model: string = 'gemini-3.8-flash'
-  ): Promise<{ reply: string; usedModel?: string }> {
+  ): Promise<{ reply: string; usedModel?: string; videos?: YouTubeVideo[] }> {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -185,7 +199,8 @@ export class QuranicaApiClient {
     onChunk?: (chunk: string, activeModel?: string) => void,
     onDone?: (activeModel?: string) => void,
     onError?: (errorMsg: string) => void,
-    uid?: string
+    uid?: string,
+    onVideos?: (videos: YouTubeVideo[]) => void
   ): Promise<string> {
     const res = await fetch(`${this.baseUrl}/api/chat/stream`, {
       method: "POST",
@@ -244,6 +259,9 @@ export class QuranicaApiClient {
                 // Stream connection handshake established
                 if (payload.model) detectedModel = payload.model;
               }
+              if (Array.isArray(payload.videos) && payload.videos.length > 0) {
+                onVideos?.(payload.videos);
+              }
               const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
               if (chunkText) {
                 accumulatedText += chunkText;
@@ -271,6 +289,9 @@ export class QuranicaApiClient {
           if (rawJson) {
             try {
               const payload = JSON.parse(rawJson);
+              if (Array.isArray(payload.videos) && payload.videos.length > 0) {
+                onVideos?.(payload.videos);
+              }
               const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
               if (chunkText) {
                 accumulatedText += chunkText;

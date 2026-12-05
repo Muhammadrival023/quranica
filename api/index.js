@@ -538,6 +538,57 @@ app.get("/api/dauroh", (req, res) => {
 // kaidah Pedoman Penulisan Skripsi & Tugas Akhir Fak. Ushuluddin UIN SGD 2022).
 // Model: pilihan UI (Gemini) diutamakan; bila Gemini gagal/tanpa key, fallback
 // ke Sumopod deepseek dengan system prompt yang sama.
+// ===== YOUTUBE LIVE SEARCH (kajian tafsir) =====
+// Mencari video kajian relevan di YouTube lewat YouTube Data API v3.
+// Butuh env YOUTUBE_API_KEY (API key Google Cloud dengan YouTube Data API v3
+// aktif — key Gemini TIDAK bisa dipakai karena hanya untuk Generative Language API).
+// Tanpa key / gagal / kuota habis -> kembalikan [] (fallback ke daftar channel statis).
+const YT_SEARCH_CACHE = new Map();
+async function searchYouTubeVideos(query, maxResults = 6) {
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey || !query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  const cached = YT_SEARCH_CACHE.get(q);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.videos;
+  try {
+    const url = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=relevance&maxResults=" + maxResults + "&q=" + encodeURIComponent(q) + "&key=" + encodeURIComponent(apiKey);
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) { console.log("[YouTube] search gagal HTTP", res.status); return []; }
+    const data = await res.json();
+    const videos = (data.items || []).map((it) => {
+      const id = it.id && it.id.videoId;
+      const sn = it.snippet || {};
+      if (!id) return null;
+      return {
+        videoId: id,
+        title: sn.title || "",
+        channel: sn.channelTitle || "",
+        channelId: sn.channelId || "",
+        publishedAt: sn.publishedAt || "",
+        description: (sn.description || "").slice(0, 200),
+        url: "https://www.youtube.com/watch?v=" + id,
+      };
+    }).filter(Boolean);
+    if (YT_SEARCH_CACHE.size > 50) YT_SEARCH_CACHE.clear();
+    YT_SEARCH_CACHE.set(q, { at: Date.now(), videos });
+    return videos;
+  } catch (e) {
+    console.log("[YouTube] search gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+}
+
+function buildYouTubeSearchCtx(videos, query) {
+  if (!videos || !videos.length) return "";
+  let s = "\n\n=== HASIL PENCARIAN YOUTUBE — VIDEO KAJIAN TERKAIT (live, topik: " + String(query).slice(0, 80) + ") ===\n";
+  videos.forEach((v, i) => {
+    const year = (v.publishedAt || "").slice(0, 4) || "tanpa tahun";
+    s += (i + 1) + ". \"" + v.title + "\" — " + v.channel + " (" + year + ") — " + v.url + "\n";
+  });
+  s += "WAJIB: bila video di atas relevan dengan pertanyaan, SITASI video itu di jawaban dengan format inline (Nama Channel, Tahun) dan cantumkan judul + link-nya di Daftar Pustaka. Video YouTube dihitung sebagai rujukan — total Daftar Pustaka tetap minimal 10.";
+  return s;
+}
+
 function buildChatContexts(lastMsg) {
   const keywords = (lastMsg || "").toLowerCase().split(/\s+/).filter(w => w.length > 3);
   const refs = quranicaLibrary.filter(item => keywords.some(kw => (item.title || "").toLowerCase().includes(kw) || (item.content || "").toLowerCase().includes(kw)));
@@ -763,13 +814,15 @@ app.post("/api/chat", async (req, res) => {
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
     const ctx = buildChatContexts(lastMsg);
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx });
+    const ytVideos = await searchYouTubeVideos(lastMsg);
+    const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx });
 
     // 1) OpenAI dulu
     if (process.env.OPENAI_API_KEY) {
       try {
         const out = await runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
       } catch (e) {
         console.log("[Chat] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
       }
@@ -778,7 +831,7 @@ app.post("/api/chat", async (req, res) => {
     if (process.env.GEMINI_API_KEY) {
       try {
         const out = await withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false }), 30000, "Gemini timeout 30 dtk");
-        return res.json({ reply: out.reply, usedModel: out.usedModel });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
       } catch (e) {
         console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
       }
@@ -786,9 +839,9 @@ app.post("/api/chat", async (req, res) => {
     // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN)
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext });
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx });
         const out = await runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
       } catch (e) {
         console.log("[Chat] GitHub Models gagal, fallback Sumopod:", e?.message || e);
       }
@@ -796,7 +849,7 @@ app.post("/api/chat", async (req, res) => {
     // 4) Fallback Sumopod
     if (!process.env.SUMOPOD_API_KEY) return res.status(500).json({ error: "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" });
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
-    res.json({ reply: out.reply, usedModel: out.usedModel });
+    res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
   } catch(e) {
     res.status(500).json({ error: e.message });
   }
@@ -822,9 +875,12 @@ app.post("/api/chat/stream", async (req, res) => {
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
     const ctx = buildChatContexts(lastMsg);
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx });
     const profile = tafsirSpec.resolveChatModel(requestedModel);
     send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0] });
+    const ytVideos = await searchYouTubeVideos(lastMsg);
+    const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx });
+    if (ytVideos.length) send({ videos: ytVideos });
 
     // Penjaga chunk: bila satu percobaan kehabisan waktu lalu tetap mengirim
     // potongan terlambat, potongan itu dibuang supaya tidak tercampur dengan
@@ -857,7 +913,7 @@ app.post("/api/chat/stream", async (req, res) => {
     }
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext });
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx });
         const out = await runGithubModelsChat({
           apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: true,
           onChunk: guardedChunk(),

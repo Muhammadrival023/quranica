@@ -17,6 +17,6 @@ fn main() {
         .unwrap_or("gemini-3.1-flash-lite");
     print!(
         "{}",
-        build_system_instruction(mode, model, Some("[Sumber #1] Test"), None, None)
+        build_system_instruction(mode, model, Some("[Sumber #1] Test"), None, None, None)
     );
 }
