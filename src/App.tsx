@@ -4908,7 +4908,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
               </div>
             )}
           </div>
-        ) : (
+        ) : activeTab === 'mcp' ? (
           <div className="space-y-6 animate-in fade-in duration-300">
             {/* Header Deskripsi Reference Network */}
             <div className="bg-slate-900 p-6 md:p-8 rounded-2xl border border-slate-800 shadow-2xl relative overflow-hidden">
@@ -5768,7 +5768,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
             </div>
 
           </div>
-        )}
+        ) : null}
       {activeTab === 'quran' && (
         <div className="space-y-4">
           <h2 className="text-lg font-bold text-emerald-400">

@@ -137,31 +137,31 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
     return (
       <div
         key={globalAyah}
-        className={`bg-slate-950/70 border rounded-xl p-4 ${highlight ? 'border-emerald-500/40' : 'border-slate-800'}`}
+        className={`bg-white border rounded-xl p-4 ${highlight ? 'border-green-300' : 'border-stone-200'}`}
       >
         <div className="flex items-center justify-between gap-2 mb-2">
-          <span className={`text-xs font-bold ${highlight ? 'text-emerald-300' : 'text-slate-300'}`}>
+          <span className={`text-xs font-bold ${highlight ? 'text-green-800' : 'text-stone-700'}`}>
             {badge} · {surahAyahLabel(globalAyah)}
           </span>
           {loc && (
-            <span className="text-[11px] text-slate-500">
+            <span className="text-[11px] text-stone-500">
               {QURAN_SURAHS[loc.surah - 1].englishName} · {loc.surah}:{loc.ayah}
             </span>
           )}
         </div>
         {loading && !cached && (
-          <p className="text-xs text-slate-400 flex items-center gap-2">
-            <Loader2 size={14} className="animate-spin text-emerald-400" /> Memuat teks ayat dari AlQuran Cloud…
+          <p className="text-xs text-stone-600 flex items-center gap-2">
+            <Loader2 size={14} className="animate-spin text-green-700" /> Memuat teks ayat dari AlQuran Cloud…
           </p>
         )}
         {failed && !cached && (
-          <div className="text-xs text-slate-400">
-            <p className="flex items-center gap-1.5 text-amber-300">
+          <div className="text-xs text-stone-600">
+            <p className="flex items-center gap-1.5 text-amber-800">
               <AlertTriangle size={13} /> Teks ayat gagal dimuat (periksa koneksi).
             </p>
             <button
               onClick={() => { setAyahFailed((p) => ({ ...p, [globalAyah]: false })); void fetchAyah(globalAyah); }}
-              className="mt-2 text-emerald-400 hover:text-emerald-300 font-bold"
+              className="mt-2 text-green-700 hover:text-green-800 font-bold"
             >
               Coba lagi
             </button>
@@ -169,10 +169,10 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
         )}
         {cached && (
           <>
-            <p className="text-right text-xl font-arabic text-white leading-loose" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>
+            <p className="text-right text-xl font-arabic text-stone-900 leading-loose" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>
               {cached.arabic}
             </p>
-            {cached.translation && <p className="text-xs text-slate-400 mt-2 leading-relaxed">{cached.translation}</p>}
+            {cached.translation && <p className="text-xs text-stone-600 mt-2 leading-relaxed">{cached.translation}</p>}
           </>
         )}
       </div>
@@ -180,9 +180,9 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
   };
 
   const ayahPicker = (
-    <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-end gap-3">
+    <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-end gap-3">
       <div className="flex-1">
-        <label className="text-[11px] font-bold text-slate-400 block mb-1.5">Surah</label>
+        <label className="text-[11px] font-bold text-stone-600 block mb-1.5">Surah</label>
         <select
           value={pickedSurah}
           onChange={(e) => {
@@ -190,7 +190,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
             setPickedSurah(n);
             if (pickedAyah > QURAN_SURAHS[n - 1].numberOfVerses) setPickedAyah(1);
           }}
-          className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-emerald-500 outline-none"
+          className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm text-stone-900 focus:border-green-600 outline-none"
         >
           {QURAN_SURAHS.map((s) => (
             <option key={s.number} value={s.number}>
@@ -200,7 +200,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
         </select>
       </div>
       <div className="w-full sm:w-32">
-        <label className="text-[11px] font-bold text-slate-400 block mb-1.5">
+        <label className="text-[11px] font-bold text-stone-600 block mb-1.5">
           Ayat (1–{pickedSurahMeta.numberOfVerses})
         </label>
         <input
@@ -213,40 +213,40 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
             if (Number.isNaN(n)) return;
             setPickedAyah(Math.max(1, Math.min(pickedSurahMeta.numberOfVerses, n)));
           }}
-          className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-emerald-500 outline-none"
+          className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2.5 text-sm text-stone-900 focus:border-green-600 outline-none"
         />
       </div>
-      <div className="text-sm font-bold text-emerald-300 whitespace-nowrap pb-2.5">{ayahRef}</div>
+      <div className="text-sm font-bold text-green-800 whitespace-nowrap pb-2.5">{ayahRef}</div>
     </div>
   );
 
   const aiPanel = aiTitle && (
-    <div className="bg-slate-950/70 border border-emerald-500/20 rounded-xl p-5">
+    <div className="bg-white border border-green-200 rounded-xl p-5">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h4 className="text-sm font-bold text-white flex items-center gap-2">
-          <Sparkles size={15} className="text-emerald-400" /> {aiTitle}
+        <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2">
+          <Sparkles size={15} className="text-green-700" /> {aiTitle}
         </h4>
-        <span className="text-[11px] text-slate-500">Jawaban dari Tafsir AI Quranica</span>
+        <span className="text-[11px] text-stone-500">Jawaban dari Tafsir AI Quranica</span>
       </div>
       {aiLoading && !aiResult && (
-        <p className="text-xs text-slate-400 flex items-center gap-2">
-          <Loader2 size={14} className="animate-spin text-emerald-400" /> Tafsir AI sedang menulis…
+        <p className="text-xs text-stone-600 flex items-center gap-2">
+          <Loader2 size={14} className="animate-spin text-green-700" /> Tafsir AI sedang menulis…
         </p>
       )}
       {aiError && (
-        <p className="text-xs text-amber-300 flex items-center gap-1.5">
+        <p className="text-xs text-amber-800 flex items-center gap-1.5">
           <AlertTriangle size={13} /> {aiError}
         </p>
       )}
       {aiResult && (
         <div className="max-h-96 overflow-y-auto custom-scrollbar">
-          <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{aiResult}</p>
+          <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap">{aiResult}</p>
         </div>
       )}
-      <div className="mt-4 pt-3 border-t border-slate-800">
+      <div className="mt-4 pt-3 border-t border-stone-200">
         <button
           onClick={() => onNavigateToTab('qa')}
-          className="flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300"
+          className="flex items-center gap-2 text-xs font-bold text-green-700 hover:text-green-800"
         >
           Buka di Tab Tafsir untuk kajian lanjutan <ArrowRight size={13} />
         </button>
@@ -255,20 +255,21 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
   );
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6">
+    <div className="bg-[#f8faf9] rounded-3xl p-4 sm:p-6 space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-200 pb-4">
         <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <BookOpen className="text-emerald-400" size={20} />
+          <p className="text-2xl font-bold text-green-800 leading-tight" dir="rtl" style={{ fontFamily: "'Amiri', 'Traditional Arabic', serif" }}>علوم القرآن</p>
+          <h2 className="text-xl font-bold text-stone-900 flex items-center gap-2">
+            <BookOpen className="text-green-700" size={20} />
             Ulumul Qur’an
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-stone-600 mt-1">
             Mutasyabihat, matn Durrah, kitab rujukan Qira’at, banding tafsir, serta i’rab &amp; asbabun nuzul.
           </p>
         </div>
-        <div className="flex items-center gap-2 bg-slate-950/60 border border-slate-800 px-3 py-1.5 rounded-lg text-xs text-slate-300">
-          <BookMarked size={14} className="text-emerald-400" />
+        <div className="flex items-center gap-2 bg-green-50 border border-stone-200 px-3 py-1.5 rounded-lg text-xs text-stone-700">
+          <BookMarked size={14} className="text-green-700" />
           <span>Data statis dari uloom-quran · AI dari Quranica</span>
         </div>
       </div>
@@ -281,8 +282,8 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
             onClick={() => setView(t.id)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
               view === t.id
-                ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                : 'bg-slate-950/40 border-slate-800 text-slate-300 hover:border-slate-700 hover:bg-slate-800/40'
+                ? 'bg-green-100 border-green-600 text-green-800'
+                : 'bg-white border-stone-200 text-stone-700 hover:border-stone-300 hover:bg-stone-200/40'
             }`}
           >
             {t.icon} {t.label}
@@ -293,22 +294,22 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
       {/* ── 1. Mutasyabihat ── */}
       {view === 'mutasyabihat' && (
         <div className="space-y-4">
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-stone-600 leading-relaxed">
             Mutasyabihat: ayat-ayat yang lafaznya serupa atau paralel di tempat lain dalam mushaf.
             Pilih juz, lalu klik satu ayat sumber untuk melihat teksnya beserta ayat-ayat paralelnya.
             Teks ayat dimuat langsung dari AlQuran Cloud (quran-uthmani + terjemahan Indonesia).
           </p>
           <div className="flex items-center gap-2">
-            <Search size={14} className="text-slate-500 shrink-0" />
-            <div className="flex flex-wrap gap-1.5">
+            <Search size={14} className="text-stone-500 shrink-0" />
+            <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5">
               {Array.from({ length: 30 }, (_, i) => i + 1).map((n) => (
                 <button
                   key={n}
                   onClick={() => { setJuz(n); setSelectedEntry(null); }}
-                  className={`w-9 h-9 rounded-lg border text-xs font-bold transition-all ${
+                  className={`h-11 w-full rounded-lg border text-xs font-bold transition-all ${
                     juz === n
-                      ? 'bg-emerald-500 text-slate-950 border-emerald-500'
-                      : 'bg-slate-950/40 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-green-700 text-white border-green-700'
+                      : 'bg-white border-stone-200 text-stone-700 hover:border-stone-300'
                   }`}
                 >
                   {n}
@@ -316,7 +317,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
               ))}
             </div>
           </div>
-          <p className="text-[11px] text-slate-500">Juz {juz} · {entries.length} ayat sumber dengan paralel</p>
+          <p className="text-[11px] text-stone-500">Juz {juz} · {entries.length} ayat sumber dengan paralel</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-80 overflow-y-auto custom-scrollbar pr-1">
             {entries.map((e, idx) => (
               <button
@@ -324,12 +325,12 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
                 onClick={() => openMutashabihatEntry(idx)}
                 className={`flex items-center justify-between gap-2 text-left px-3 py-2.5 rounded-xl border text-xs transition-all ${
                   selectedEntry === idx
-                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                    : 'bg-slate-950/40 border-slate-800 text-slate-300 hover:border-slate-700'
+                    ? 'bg-green-100 border-green-600 text-green-800'
+                    : 'bg-white border-stone-200 text-stone-700 hover:border-stone-300'
                 }`}
               >
                 <span className="font-bold">{surahAyahLabel(e.src.ayah)}</span>
-                <span className="flex items-center gap-1 text-slate-400">
+                <span className="flex items-center gap-1 text-stone-600">
                   {e.muts.length} paralel <ChevronRight size={13} />
                 </span>
               </button>
@@ -338,7 +339,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
           {selected && (
             <div className="space-y-3">
               {renderAyahCard(selected.src.ayah, 'Ayat sumber', true)}
-              <p className="text-xs font-bold text-slate-300">Ayat-ayat paralel ({selected.muts.length})</p>
+              <p className="text-xs font-bold text-stone-700">Ayat-ayat paralel ({selected.muts.length})</p>
               <div className="space-y-3">
                 {selected.muts.map((m, i) => renderAyahCard(m.ayah, `Paralel ${i + 1}`, false))}
               </div>
@@ -350,17 +351,17 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
       {/* ── 2. Durrah ── */}
       {view === 'durrah' && (
         <div className="space-y-4">
-          <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-5 text-center">
-            <p className="text-2xl font-arabic text-emerald-400 leading-relaxed" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>
+          <div className="bg-white border border-stone-200 rounded-xl p-5 text-center">
+            <p className="text-2xl font-arabic text-green-700 leading-loose" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>
               {DURRAH_META.title_arabic}
             </p>
-            <p className="text-sm font-bold text-white mt-2">{DURRAH_META.title_english}</p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-sm font-bold text-stone-900 mt-2">{DURRAH_META.title_english}</p>
+            <p className="text-xs text-stone-600 mt-1">
               {DURRAH_META.author} · {DURRAH_META.author_english} (w. {DURRAH_META.death_year}) · {DURRAH_VERSES.length} bait tersedia dari {DURRAH_META.total_verses} bait
             </p>
             <div className="flex flex-wrap justify-center gap-2 mt-3">
               {DURRAH_META.qiraat_covered.map((q) => (
-                <span key={q.id} className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold px-2.5 py-1 rounded-full">
+                <span key={q.id} className="bg-green-50 border border-green-200 text-green-800 text-[11px] font-bold px-2.5 py-1 rounded-full">
                   {q.name_en} · {q.name}
                 </span>
               ))}
@@ -373,35 +374,35 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
                 onClick={() => setDurrahSection(i)}
                 className={`text-left px-3 py-2.5 rounded-xl border transition-all ${
                   durrahSection === i
-                    ? 'bg-emerald-500/20 border-emerald-400'
-                    : 'bg-slate-950/40 border-slate-800 hover:border-slate-700'
+                    ? 'bg-green-100 border-green-600'
+                    : 'bg-white border-stone-200 hover:border-stone-300'
                 }`}
               >
-                <span className="block text-sm font-arabic text-white" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{s.name}</span>
-                <span className="block text-[11px] text-slate-400 mt-0.5">{s.name_en} · bait {s.start}–{Math.min(s.end, DURRAH_VERSES.length)}</span>
+                <span className="block text-sm font-arabic text-stone-900" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{s.name}</span>
+                <span className="block text-[11px] text-stone-600 mt-0.5">{s.name_en} · bait {s.start}–{Math.min(s.end, DURRAH_VERSES.length)}</span>
               </button>
             ))}
           </div>
           <div className="space-y-3">
             {durrahVerses.map((v) => (
-              <div key={v.number} className="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+              <div key={v.number} className="bg-white border border-stone-200 rounded-xl p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold text-emerald-300">Bait {v.number}</span>
-                  <span className="text-[11px] text-slate-500">{v.section_en}</span>
+                  <span className="text-[11px] font-bold text-green-800">Bait {v.number}</span>
+                  <span className="text-[11px] text-stone-500">{v.section_en}</span>
                 </div>
-                <p className="text-right text-xl font-arabic text-white leading-loose" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>
+                <p className="text-right text-xl font-arabic text-stone-900 leading-loose" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>
                   {v.full_verse}
                 </p>
               </div>
             ))}
           </div>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-[11px] text-stone-500 leading-relaxed">
             Catatan data: ekspor upstream memuat 211 dari 241 bait — bait 212–241 belum tersedia di data ekspor,
             sehingga bab terakhir berhenti di bait 211. Untuk perbandingan bacaan per ayat, lihat tab Rasm–Qira’at Verify.
           </p>
           <button
             onClick={() => onNavigateToTab('rasm')}
-            className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95"
+            className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95"
           >
             Lihat varian qira’at di Tab Rasm <ArrowRight size={14} />
           </button>
@@ -412,15 +413,15 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
       {view === 'kitab' && (
         <div className="space-y-5">
           <div>
-            <h3 className="text-sm font-bold text-white mb-1">Lima Matn Klasik Rujukan Qira’at</h3>
-            <p className="text-[11px] text-slate-500 mb-3">Matn induk ilmu qira’at beserta syarah utamanya.</p>
+            <h3 className="text-sm font-bold text-stone-900 mb-1">Lima Matn Klasik Rujukan Qira’at</h3>
+            <p className="text-[11px] text-stone-500 mb-3">Matn induk ilmu qira’at beserta syarah utamanya.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {MATN_REFERENCES.map((m) => (
-                <div key={m.key} className="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
-                  <p className="text-base font-arabic text-emerald-300" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{m.full_title}</p>
-                  <p className="text-xs text-slate-300 mt-2">{m.author} · w. {m.death_year} H</p>
-                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">{m.description}</p>
-                  <p className="text-[11px] text-slate-500 mt-2">
+                <div key={m.key} className="bg-white border border-stone-200 rounded-xl p-4">
+                  <p className="text-base font-arabic text-green-800" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{m.full_title}</p>
+                  <p className="text-xs text-stone-700 mt-2">{m.author} · w. {m.death_year} H</p>
+                  <p className="text-xs text-stone-600 mt-1 leading-relaxed">{m.description}</p>
+                  <p className="text-[11px] text-stone-500 mt-2">
                     {m.verses_count ? `${m.verses_count} bait · ` : ''}{m.volumes ? `${m.volumes} jilid · ` : ''}
                     {m.qurra_covered ? `Qurra’: ${m.qurra_covered.join(', ')}` : ''}
                   </p>
@@ -428,7 +429,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
                     href={`https://shamela.ws/book/${m.shamela_id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 mt-2"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-green-700 hover:text-green-800 mt-2"
                   >
                     Baca di Shamela <ExternalLink size={12} />
                   </a>
@@ -437,26 +438,26 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
             </div>
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white mb-1">10 Kitab Tajwid &amp; Qira’at dari Shamela</h3>
-            <p className="text-[11px] text-slate-500 mb-3">Dikumpulkan dari shamela.ws, kategori التجويد والقراءات (12 Jan 2026).</p>
+            <h3 className="text-sm font-bold text-stone-900 mb-1">10 Kitab Tajwid &amp; Qira’at dari Shamela</h3>
+            <p className="text-[11px] text-stone-500 mb-3">Dikumpulkan dari shamela.ws, kategori التجويد والقراءات (12 Jan 2026).</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {SHAMELA_QIRAAT_BOOKS.map((b) => (
-                <div key={b.shamela_id} className="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+                <div key={b.shamela_id} className="bg-white border border-stone-200 rounded-xl p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-arabic text-white leading-relaxed" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{b.title_arabic}</p>
-                    <span className="shrink-0 bg-slate-800 text-slate-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    <p className="text-sm font-arabic text-stone-900 leading-relaxed" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{b.title_arabic}</p>
+                    <span className="shrink-0 bg-stone-200 text-stone-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
                       {BOOK_TYPE_LABEL[b.book_type] || b.book_type}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-2">{b.author_arabic}</p>
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-xs text-stone-600 mt-2">{b.author_arabic}</p>
+                  <p className="text-[11px] text-stone-500 mt-1">
                     {b.author_death_hijri ? `w. ${b.author_death_hijri} H · ` : ''}{b.subcategory || ''}
                   </p>
                   <a
                     href={`https://shamela.ws/book/${b.shamela_id}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 hover:text-emerald-300 mt-2"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-green-700 hover:text-green-800 mt-2"
                   >
                     shamela.ws/book/{b.shamela_id} <ExternalLink size={12} />
                   </a>
@@ -470,21 +471,21 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
       {/* ── 4. Banding Tafsir ── */}
       {view === 'banding' && (
         <div className="space-y-4">
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-stone-600 leading-relaxed">
             Pilih satu ayat, lalu minta Tafsir AI Quranica membandingkan pandangan tujuh mufassir klasik atas ayat itu.
             Yang ditampilkan di bawah ini hanya pengenalan tiap tafsir — isi perbandingannya selalu dihasilkan
             langsung oleh AI saat Anda meminta, bukan teks tafsir yang tersimpan di aplikasi.
           </p>
           {ayahPicker}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {MUFASSIR_CARDS.map((m) => (
-              <div key={m.name} className="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+              <div key={m.name} className="bg-white border border-stone-200 rounded-xl p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-white">{m.name}</span>
-                  <span className="text-sm font-arabic text-emerald-300" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{m.name_arabic}</span>
+                  <span className="text-sm font-bold text-stone-900">{m.name}</span>
+                  <span className="text-sm font-arabic text-green-800" dir="rtl" style={{ fontFamily: 'Traditional Arabic, serif' }}>{m.name_arabic}</span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-0.5">{m.work} · w. {m.death_hijri} H</p>
-                <p className="text-xs text-slate-400 mt-2 leading-relaxed">{m.knownFor}</p>
+                <p className="text-[11px] text-stone-500 mt-0.5">{m.work} · w. {m.death_hijri} H</p>
+                <p className="text-xs text-stone-600 mt-2 leading-relaxed">{m.knownFor}</p>
               </div>
             ))}
           </div>
@@ -494,7 +495,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
               `Banding Tafsir — ${ayahRef}`,
             )}
             disabled={aiLoading}
-            className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95 disabled:opacity-50"
           >
             {aiLoading ? <Loader2 size={14} className="animate-spin" /> : <Scale size={14} />}
             {aiLoading ? 'Tafsir AI sedang menulis…' : 'Minta perbandingan via Tafsir AI'}
@@ -503,7 +504,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
           {!aiTitle && (
             <button
               onClick={() => onNavigateToTab('qa')}
-              className="flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300"
+              className="flex items-center gap-2 text-xs font-bold text-green-700 hover:text-green-800"
             >
               Buka di Tab Tafsir <ArrowRight size={13} />
             </button>
@@ -514,7 +515,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
       {/* ── 5. I'rab & Asbab ── */}
       {view === 'irab' && (
         <div className="space-y-4">
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-stone-600 leading-relaxed">
             Penjelasan i’rab dan asbabun nuzul di sini dihasilkan oleh Tafsir AI Quranica pada saat Anda meminta —
             bukan dari database uloom-quran (database SQLite upstream tidak dapat dipindahkan ke Vercel serverless).
             Pilih ayat, lalu pilih salah satu analisis.
@@ -527,7 +528,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
                 `I'rab — ${ayahRef}`,
               )}
               disabled={aiLoading}
-              className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95 disabled:opacity-50"
             >
               {aiLoading ? <Loader2 size={14} className="animate-spin" /> : <Languages size={14} />}
               Jelaskan I’rab
@@ -538,7 +539,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
                 `Asbabun Nuzul — ${ayahRef}`,
               )}
               disabled={aiLoading}
-              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-2 bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95 disabled:opacity-50"
             >
               {aiLoading ? <Loader2 size={14} className="animate-spin" /> : <BookOpen size={14} />}
               Jelaskan Asbabun Nuzul
@@ -549,7 +550,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
       )}
 
       {/* Footer credit */}
-      <p className="text-[11px] text-slate-500 border-t border-slate-800 pt-4 leading-relaxed">
+      <p className="text-[11px] text-stone-500 border-t border-stone-200 pt-4 leading-relaxed">
         Didukung oleh h9-tec/uloom-quran (MIT) — data Mutasyabihat &amp; Durrah dari repo upstream;
         I’rab/Asbab via Tafsir AI Quranica. Teks Qur’an domain publik.
       </p>

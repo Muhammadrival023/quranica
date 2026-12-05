@@ -43,7 +43,7 @@ const STAGES: Stage[] = [
     targetLabel: 'Tab Belajar Ngaji',
     tab: 'hijaiyah',
     icon: <Activity size={20} />,
-    accent: 'text-cyan-400',
+    accent: 'text-cyan-700',
     completion: 'derived',
     rule: 'Selesai bila ke-28 huruf sudah ditandai "dikuasai" di tab Belajar Ngaji.',
   },
@@ -54,7 +54,7 @@ const STAGES: Stage[] = [
     targetLabel: 'Tab Tahsin · Panduan Makharijul Huruf',
     tab: 'tahsin',
     icon: <BookOpen size={20} />,
-    accent: 'text-amber-400',
+    accent: 'text-amber-800',
     completion: 'manual',
     rule: 'Tandai selesai bila sudah membaca panduan 5 makhraj utama dan memahami letak artikulasi huruf.',
   },
@@ -65,7 +65,7 @@ const STAGES: Stage[] = [
     targetLabel: 'Tab Tahsin',
     tab: 'tahsin',
     icon: <Mic size={20} />,
-    accent: 'text-emerald-400',
+    accent: 'text-green-700',
     completion: 'manual',
     rule: 'Tandai selesai bila sudah merekam 1 ayat di Mode Evaluasi dan melatihnya sampai memuaskan, lalu mencoba Pelacak Real-Time.',
   },
@@ -76,7 +76,7 @@ const STAGES: Stage[] = [
     targetLabel: 'Tab Mushaf',
     tab: 'quran',
     icon: <BookMarked size={20} />,
-    accent: 'text-teal-400',
+    accent: 'text-teal-700',
     completion: 'manual',
     rule: 'Tandai selesai bila sudah membaca 1 halaman Mushaf sampai selesai dengan tartil.',
   },
@@ -87,7 +87,7 @@ const STAGES: Stage[] = [
     targetLabel: 'Tab Hafizh',
     tab: 'hafizh',
     icon: <Brain size={20} />,
-    accent: 'text-lime-400',
+    accent: 'text-lime-700',
     completion: 'derived',
     rule: 'Selesai bila 7 ayat sudah berstatus Lancar atau Mutqin di tab Hafizh (mulai dari Al-Fatihah 1–7).',
   },
@@ -98,7 +98,7 @@ const STAGES: Stage[] = [
     targetLabel: 'Bagian Ulumul Qur\u2019an (di dalam jalur ini)',
     tab: 'ulum',
     icon: <GraduationCap size={20} />,
-    accent: 'text-violet-400',
+    accent: 'text-violet-700',
     completion: 'manual',
     rule: 'Tandai selesai bila sudah menjelajahi satu sub-bagian sampai tuntas (mis. 1 juz Mutasyabihat atau 1 seksi Durrah).',
   },
@@ -189,10 +189,10 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
 
   if (showUlum) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4 bg-[#f8faf9] rounded-3xl p-4 sm:p-6">
         <button
           onClick={() => setShowUlum(false)}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 hover:text-white text-sm font-bold transition-all"
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-stone-200 text-stone-700 hover:text-stone-900 text-sm font-bold transition-all"
         >
           ← Kembali ke Jalur Belajar
         </button>
@@ -202,28 +202,29 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-[#f8faf9] rounded-3xl p-4 sm:p-6">
       {/* ── Header + progres keseluruhan ── */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-2">
-          <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
-            <Route size={22} className="text-sky-400" />
+          <div className="p-2.5 rounded-xl bg-green-50 border border-green-200">
+            <Route size={22} className="text-green-700" />
           </div>
           <div>
-            <h2 className="font-bold text-lg text-slate-100">Belajar Terstruktur</h2>
-            <p className="text-sm text-slate-400">
+            <p className="text-2xl font-bold text-green-800 leading-tight" dir="rtl" style={{ fontFamily: "'Amiri', 'Traditional Arabic', serif" }}>التَّعَلُّم المُنَظَّم</p>
+            <h2 className="font-bold text-lg text-stone-900">Belajar Terstruktur</h2>
+            <p className="text-sm text-stone-600">
               Ikuti tahap demi tahap — dari mengenal huruf sampai memahami ilmu Al-Qur&apos;an.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-3 mt-4">
-          <div className="flex-1 h-3 rounded-full bg-slate-800 overflow-hidden">
+          <div className="flex-1 h-3 rounded-full bg-stone-200 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 transition-all"
               style={{ width: `${pct}%` }}
             />
           </div>
-          <span className="text-sm font-bold text-slate-200 whitespace-nowrap">
+          <span className="text-sm font-bold text-stone-800 whitespace-nowrap">
             {doneCount}/{STAGES.length} tahap · {pct}%
           </span>
         </div>
@@ -231,23 +232,23 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
           {nextStage && (
             <button
               onClick={() => goToStage(nextStage)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-sm font-bold transition-all"
             >
               Lanjutkan: Tahap {STAGES.indexOf(nextStage) + 1} — {nextStage.title.split(' — ')[0]}
               <ChevronRight size={16} />
             </button>
           )}
           {doneCount === STAGES.length && (
-            <span className="text-sm font-bold text-emerald-300">🎉 Jalur selesai — barakallahu fiik!</span>
+            <span className="text-sm font-bold text-green-800">🎉 Jalur selesai — barakallahu fiik!</span>
           )}
           <button
             onClick={resetPath}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200 text-xs font-bold transition-all"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-stone-200 text-stone-600 hover:text-stone-800 text-xs font-bold transition-all"
           >
             <RotateCcw size={14} /> Atur ulang tanda selesai
           </button>
         </div>
-        <p className="text-xs text-slate-500 mt-3">
+        <p className="text-xs text-stone-500 mt-3">
           Progres tersimpan lokal di perangkat ini (localStorage). Tahap Hijaiyah &amp; Hafizh dibaca langsung dari
           progres fiturnya — menghapus tanda jalur tidak menghapus progres kedua fitur itu.
         </p>
@@ -262,19 +263,19 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
           return (
             <div key={stage.id} className="relative">
               {idx < STAGES.length - 1 && (
-                <div className="absolute left-[27px] top-[68px] bottom-[-16px] w-px bg-slate-800" aria-hidden />
+                <div className="absolute left-[27px] top-[68px] bottom-[-16px] w-px bg-stone-200" aria-hidden />
               )}
               <div
-                className={`relative bg-slate-900 border rounded-2xl p-5 shadow-xl ${
-                  done ? 'border-emerald-500/40' : locked ? 'border-slate-800 opacity-90' : 'border-slate-800'
+                className={`relative bg-white border rounded-2xl p-5 shadow-sm ${
+                  done ? 'border-green-300' : locked ? 'border-stone-200 opacity-90' : 'border-stone-200'
                 }`}
               >
                 <div className="flex gap-4">
                   <div
                     className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center font-bold border ${
                       done
-                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                        : 'bg-slate-950 border-slate-700 text-slate-300'
+                        ? 'bg-green-100 border-green-300 text-green-800'
+                        : 'bg-white border-stone-300 text-stone-700'
                     }`}
                   >
                     {done ? <CheckCircle2 size={22} /> : <span className="text-base">{idx + 1}</span>}
@@ -282,37 +283,37 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={stage.accent}>{stage.icon}</span>
-                      <h3 className="font-bold text-slate-100">{stage.title}</h3>
+                      <h3 className="font-bold text-stone-900">{stage.title}</h3>
                       {done && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-green-100 text-green-800 border border-green-200 font-bold">
                           Selesai
                         </span>
                       )}
                       {!done && locked && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-bold flex items-center gap-1">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-stone-200 text-stone-600 border border-stone-300 font-bold flex items-center gap-1">
                           <Lock size={10} /> Terkunci — selesaikan tahap {idx} dulu
                         </span>
                       )}
                       {!done && isNext && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-green-100 text-green-800 border border-green-200 font-bold">
                           Tahap berikutnya
                         </span>
                       )}
                     </div>
-                    <p className="text-sm text-slate-400 mt-1">{stage.desc}</p>
-                    <p className="text-xs text-slate-500 mt-2">
-                      <span className="font-bold text-slate-300">{stage.targetLabel}</span>
+                    <p className="text-sm text-stone-600 mt-1">{stage.desc}</p>
+                    <p className="text-xs text-stone-500 mt-2">
+                      <span className="font-bold text-stone-700">{stage.targetLabel}</span>
                       {' · '}
                       {progressText(stage)}
                     </p>
-                    <p className="text-xs text-slate-500 mt-1">
-                      <span className="font-bold text-slate-400">Aturan selesai: </span>
+                    <p className="text-xs text-stone-500 mt-1">
+                      <span className="font-bold text-stone-600">Aturan selesai: </span>
                       {stage.rule}
                       {stage.completion === 'derived' && (
-                        <span className="text-emerald-400/90"> (Otomatis dari progres fitur.)</span>
+                        <span className="text-green-700"> (Otomatis dari progres fitur.)</span>
                       )}
                       {stage.completion === 'manual' && (
-                        <span className="text-amber-400/90"> (Penilaian mandiri.)</span>
+                        <span className="text-amber-800"> (Penilaian mandiri.)</span>
                       )}
                     </p>
                     <div className="flex flex-wrap gap-2 mt-3">
@@ -320,10 +321,10 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
                         onClick={() => goToStage(stage)}
                         className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                           done
-                            ? 'bg-slate-950 border border-slate-700 text-slate-300 hover:text-white'
+                            ? 'bg-white border border-stone-300 text-stone-700 hover:text-stone-900'
                             : locked
-                              ? 'bg-slate-950 border border-slate-700 text-slate-400 hover:text-slate-200'
-                              : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg'
+                              ? 'bg-white border border-stone-300 text-stone-600 hover:text-stone-800'
+                              : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-md'
                         }`}
                       >
                         {done ? 'Buka lagi' : locked ? 'Buka (prasyarat belum selesai)' : 'Mulai'}
@@ -334,8 +335,8 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
                           onClick={() => toggleManual(stage.id)}
                           className={`px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
                             manual[stage.id]
-                              ? 'bg-slate-950 border-slate-700 text-slate-400 hover:text-slate-200'
-                              : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/20'
+                              ? 'bg-white border-stone-300 text-stone-600 hover:text-stone-800'
+                              : 'bg-green-50 border-green-300 text-green-800 hover:bg-green-100'
                           }`}
                         >
                           {manual[stage.id] ? 'Batalkan tanda selesai' : 'Tandai selesai'}

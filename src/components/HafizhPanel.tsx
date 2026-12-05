@@ -34,10 +34,10 @@ const STATUS_LABEL: Record<HafizhStatus, string> = {
   baru: 'Baru', latihan: 'Latihan', lancar: 'Lancar', mutqin: 'Mutqin',
 };
 const STATUS_STYLE: Record<HafizhStatus, string> = {
-  baru: 'bg-slate-800 text-slate-300 border-slate-700',
-  latihan: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  lancar: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
-  mutqin: 'bg-lime-500/15 text-lime-300 border-lime-500/40',
+  baru: 'bg-stone-200 text-stone-700 border-stone-300',
+  latihan: 'bg-amber-100 text-amber-800 border-amber-300',
+  lancar: 'bg-sky-100 text-sky-800 border-sky-300',
+  mutqin: 'bg-green-100 text-green-800 border-green-300',
 };
 
 function parseKey(key: string): [number, number] {
@@ -299,20 +299,21 @@ export default function HafizhPanel() {
   const testText = testKey ? texts[testKey]?.arabic || '' : '';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 bg-[#f8faf9] rounded-3xl p-4 sm:p-6">
       {/* Header */}
-      <div className="bg-slate-900 p-4 md:p-6 rounded-2xl border border-slate-800 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lime-600 to-emerald-400 opacity-50" />
-        <h3 className="text-lg font-bold text-lime-400 flex items-center gap-2">
+      <div className="bg-white p-4 md:p-6 rounded-2xl border border-stone-200 shadow-sm relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-600 to-teal-500 opacity-50" />
+        <p className="text-2xl font-bold text-green-800 leading-tight" dir="rtl" style={{ fontFamily: "'Amiri', 'Traditional Arabic', serif" }}>الحِفْظ</p>
+        <h3 className="text-lg font-bold text-green-700 flex items-center gap-2">
           <Brain size={20} /> Hafizh — Hafalan Qur'an
         </h3>
-        <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+        <p className="text-xs text-stone-600 mt-1 leading-relaxed">
           Hafal per ayat, per halaman Mushaf Madani, atau per juz. Sembunyikan kata, dengarkan berulang,
           lalu uji hafalan dengan pelacak suara — progres tersimpan di perangkat ini.
         </p>
-        <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
+        <p className="text-[10px] text-stone-500 mt-2 leading-relaxed">
           Didukung oleh{' '}
-          <a href="https://github.com/TarteelAI/quranic-universal-library" target="_blank" rel="noreferrer" className="text-lime-500/80 hover:text-lime-400 underline">
+          <a href="https://github.com/TarteelAI/quranic-universal-library" target="_blank" rel="noreferrer" className="text-green-700 hover:text-green-700 underline">
             TarteelAI/quranic-universal-library
           </a>{' '}
           (MIT) — data halaman Mushaf Madani mengikuti model Mushaf Layout QUL; teks via AlQuran Cloud.
@@ -326,8 +327,8 @@ export default function HafizhPanel() {
               onClick={() => setView(t.id)}
               className={`flex-1 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5 ${
                 view === t.id
-                  ? 'bg-lime-600 text-white shadow-lg'
-                  : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md'
+                  : 'bg-white border border-stone-200 text-stone-600 hover:text-stone-800'
               }`}
             >
               {t.icon} {t.label}
@@ -338,75 +339,75 @@ export default function HafizhPanel() {
 
       {view === 'progres' ? (
         /* ── Dashboard progres ── */
-        <div className="bg-slate-900 p-4 md:p-6 rounded-2xl border border-slate-800 space-y-4">
+        <div className="bg-white p-4 md:p-6 rounded-2xl border border-stone-200 space-y-4">
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-lime-400 flex items-center gap-2"><TrendingUp size={16} /> Progres Hafalan</h4>
+            <h4 className="text-sm font-bold text-green-700 flex items-center gap-2"><TrendingUp size={16} /> Progres Hafalan</h4>
             {stats.total > 0 && (
-              <button onClick={resetProgress} className="text-[11px] text-rose-400 hover:text-rose-300 font-bold">Hapus semua progres</button>
+              <button onClick={resetProgress} className="text-[11px] text-rose-700 hover:text-rose-800 font-bold">Hapus semua progres</button>
             )}
           </div>
           <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div className="text-2xl font-bold text-white">{stats.total}</div>
-              <div className="text-[10px] text-slate-500">Ayat dilatih</div>
+            <div className="bg-white border border-stone-200 rounded-xl p-3">
+              <div className="text-2xl font-bold text-stone-900">{stats.total}</div>
+              <div className="text-[10px] text-stone-500">Ayat dilatih</div>
             </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div className="text-2xl font-bold text-sky-300">{stats.lancar}</div>
-              <div className="text-[10px] text-slate-500">Lancar</div>
+            <div className="bg-white border border-stone-200 rounded-xl p-3">
+              <div className="text-2xl font-bold text-sky-700">{stats.lancar}</div>
+              <div className="text-[10px] text-stone-500">Lancar</div>
             </div>
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div className="text-2xl font-bold text-lime-300">{stats.mutqin}</div>
-              <div className="text-[10px] text-slate-500">Mutqin</div>
+            <div className="bg-white border border-stone-200 rounded-xl p-3">
+              <div className="text-2xl font-bold text-green-700">{stats.mutqin}</div>
+              <div className="text-[10px] text-stone-500">Mutqin</div>
             </div>
           </div>
           {stats.total === 0 ? (
-            <p className="text-xs text-slate-400 text-center py-4">
+            <p className="text-xs text-stone-600 text-center py-4">
               Belum ada progres. Pilih ayat di tab Hafal, lalu tandai statusnya (Latihan / Lancar / Mutqin).
             </p>
           ) : (
             <>
               <div>
-                <span className="text-[11px] uppercase tracking-wider text-slate-500 block mb-2">Per juz (ayat mutqin / dilatih)</span>
+                <span className="text-[11px] uppercase tracking-wider text-stone-500 block mb-2">Per juz (ayat mutqin / dilatih)</span>
                 <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
                   {Array.from({ length: 30 }, (_, i) => i + 1).map((j) => {
                     const row = stats.perJuz[j];
                     return (
-                      <div key={j} className={`rounded-lg border p-2 text-center ${row ? 'bg-slate-950 border-slate-800' : 'bg-slate-950/40 border-slate-800/50 opacity-50'}`}>
-                        <div className="text-[10px] text-slate-500">Juz {j}</div>
-                        <div className="text-xs font-bold text-white">{row ? `${row.mutqin}/${row.total}` : '–'}</div>
+                      <div key={j} className={`rounded-lg border p-2 text-center ${row ? 'bg-white border-stone-200' : 'bg-stone-100 border-stone-200 opacity-50'}`}>
+                        <div className="text-[10px] text-stone-500">Juz {j}</div>
+                        <div className="text-xs font-bold text-stone-900">{row ? `${row.mutqin}/${row.total}` : '–'}</div>
                       </div>
                     );
                   })}
                 </div>
               </div>
               <div>
-                <span className="text-[11px] uppercase tracking-wider text-slate-500 block mb-2">Terakhir dilatih</span>
+                <span className="text-[11px] uppercase tracking-wider text-stone-500 block mb-2">Terakhir dilatih</span>
                 <div className="space-y-1.5">
                   {stats.recent.map(([k, e]) => (
-                    <div key={k} className="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs">
-                      <span className="text-slate-200 font-bold">QS {k.replace(':', ':')} · {surahName(parseKey(k)[0])}</span>
-                      <span className="text-slate-400">{STATUS_LABEL[e.status]} · {e.reps}× · {e.lastPracticed}</span>
+                    <div key={k} className="flex items-center justify-between bg-white border border-stone-200 rounded-lg px-3 py-2 text-xs">
+                      <span className="text-stone-800 font-bold">QS {k.replace(':', ':')} · {surahName(parseKey(k)[0])}</span>
+                      <span className="text-stone-600">{STATUS_LABEL[e.status]} · {e.reps}× · {e.lastPracticed}</span>
                     </div>
                   ))}
                 </div>
               </div>
             </>
           )}
-          <p className="text-[10px] text-slate-600 leading-relaxed">
+          <p className="text-[10px] text-stone-500 leading-relaxed">
             Progres tersimpan lokal di kunci <span className="font-mono">quranica_hafizh_progress</span> — tidak tersinkron ke akun dan hilang bila data browser dihapus.
           </p>
         </div>
       ) : (
         <>
           {/* ── Picker ── */}
-          <div className="bg-slate-900 p-4 md:p-6 rounded-2xl border border-slate-800 space-y-3">
+          <div className="bg-white p-4 md:p-6 rounded-2xl border border-stone-200 space-y-3">
             <div className="flex gap-2">
               {(['surah', 'page', 'juz'] as PickerMode[]).map((m) => (
                 <button
                   key={m}
                   onClick={() => setPicker(m)}
                   className={`flex-1 py-2 rounded-xl font-bold text-xs transition-all ${
-                    picker === m ? 'bg-lime-600 text-white' : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200'
+                    picker === m ? 'bg-green-700 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:text-stone-800'
                   }`}
                 >
                   {m === 'surah' ? 'Surah + Ayat' : m === 'page' ? 'Halaman Mushaf' : 'Juz'}
@@ -419,36 +420,36 @@ export default function HafizhPanel() {
                 <select
                   value={surah}
                   onChange={(e) => { const s = Number(e.target.value); setSurah(s); setAyahFrom(1); setAyahTo(Math.min(7, QURAN_SURAHS[s - 1].numberOfVerses)); }}
-                  className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex-1 min-w-0 outline-none text-slate-200 text-sm"
+                  className="bg-stone-100 border border-stone-200 rounded-xl p-2.5 flex-1 min-w-0 outline-none text-stone-800 text-sm"
                 >
                   {QURAN_SURAHS.map((s) => <option key={s.number} value={s.number}>{s.number}. {s.englishName} ({s.arab})</option>)}
                 </select>
-                <label className="flex items-center gap-1 text-xs text-slate-400">
+                <label className="flex items-center gap-1 text-xs text-stone-600">
                   Ayat
                   <input type="number" min={1} max={surahMeta.numberOfVerses} value={ayahFrom}
                     onChange={(e) => setAyahFrom(Number(e.target.value) || 1)}
-                    className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 w-16 text-center outline-none text-slate-200 text-sm" />
+                    className="bg-stone-100 border border-stone-200 rounded-xl p-2.5 w-16 text-center outline-none text-stone-800 text-sm" />
                   –
                   <input type="number" min={1} max={surahMeta.numberOfVerses} value={ayahTo}
                     onChange={(e) => setAyahTo(Number(e.target.value) || 1)}
-                    className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 w-16 text-center outline-none text-slate-200 text-sm" />
+                    className="bg-stone-100 border border-stone-200 rounded-xl p-2.5 w-16 text-center outline-none text-stone-800 text-sm" />
                 </label>
               </div>
             )}
 
             {picker === 'page' && (
               <div className="flex gap-2 items-center flex-wrap">
-                <label className="flex items-center gap-2 text-xs text-slate-400 flex-1">
+                <label className="flex items-center gap-2 text-xs text-stone-600 flex-1">
                   Halaman Mushaf Madani
                   <input type="number" min={1} max={604} value={page}
                     onChange={(e) => setPage(Math.max(1, Math.min(604, Number(e.target.value) || 1)))}
-                    className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 w-20 text-center outline-none text-slate-200 text-sm" />
-                  <span className="text-slate-500">/ 604</span>
+                    className="bg-stone-100 border border-stone-200 rounded-xl p-2.5 w-20 text-center outline-none text-stone-800 text-sm" />
+                  <span className="text-stone-500">/ 604</span>
                 </label>
                 <input type="range" min={1} max={604} value={page} onChange={(e) => setPage(Number(e.target.value))}
-                  className="flex-1 min-w-[140px] accent-lime-500" aria-label="Geser halaman" />
+                  className="flex-1 min-w-[140px] accent-emerald-600" aria-label="Geser halaman" />
                 {pageMeta && (
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-stone-600">
                     Juz {pageMeta.juz} · {pageMeta.start} – {pageMeta.end}
                   </span>
                 )}
@@ -457,36 +458,36 @@ export default function HafizhPanel() {
 
             {picker === 'juz' && (
               <div className="flex gap-2 items-center flex-wrap">
-                <label className="flex items-center gap-2 text-xs text-slate-400">
+                <label className="flex items-center gap-2 text-xs text-stone-600">
                   Juz
                   <select value={juz} onChange={(e) => setJuz(Number(e.target.value))}
-                    className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 outline-none text-slate-200 text-sm">
+                    className="bg-stone-100 border border-stone-200 rounded-xl p-2.5 outline-none text-stone-800 text-sm">
                     {Array.from({ length: 30 }, (_, i) => i + 1).map((j) => <option key={j} value={j}>{j}</option>)}
                   </select>
                 </label>
-                {juzRange && <span className="text-[11px] text-slate-400">Ayat {juzRange.start} – {juzRange.end} · {expandRange(juzRange.start, juzRange.end).length} ayat (dimuat 10 per halaman)</span>}
+                {juzRange && <span className="text-[11px] text-stone-600">Ayat {juzRange.start} – {juzRange.end} · {expandRange(juzRange.start, juzRange.end).length} ayat (dimuat 10 per halaman)</span>}
               </div>
             )}
 
             <button onClick={applyPicker}
-              className="w-full bg-lime-600 hover:bg-lime-500 text-white py-2.5 rounded-xl font-bold text-xs transition-all shadow-lg hover:shadow-lime-500/25 active:scale-[0.99]">
+              className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white py-2.5 rounded-xl font-bold text-xs transition-all shadow-md hover:shadow-md active:scale-[0.99]">
               Muat ayat untuk dihafal
             </button>
-            <p className="text-[11px] text-slate-500">
-              Sedang aktif: <span className="text-slate-300 font-bold">{activeLabel}</span> · {activeKeys.length} ayat
+            <p className="text-[11px] text-stone-500">
+              Sedang aktif: <span className="text-stone-700 font-bold">{activeLabel}</span> · {activeKeys.length} ayat
               {activeKeys.length > visibleCount ? ` · menampilkan ${visibleCount} pertama` : ''}
             </p>
           </div>
 
           {/* ── Putar dengar ── */}
-          <div className="bg-slate-900 p-4 md:p-6 rounded-2xl border border-slate-800 space-y-3">
+          <div className="bg-white p-4 md:p-6 rounded-2xl border border-stone-200 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <h4 className="text-sm font-bold text-lime-400 flex items-center gap-2"><Headphones size={16} /> Putar Dengar (Loop)</h4>
+              <h4 className="text-sm font-bold text-green-700 flex items-center gap-2"><Headphones size={16} /> Putar Dengar (Loop)</h4>
               <div className="flex gap-1.5 items-center">
-                <span className="text-[11px] text-slate-500">Ulangi tiap ayat:</span>
+                <span className="text-[11px] text-stone-500">Ulangi tiap ayat:</span>
                 {(['1', '3', '5', 'loop'] as RepeatMode[]).map((r) => (
                   <button key={r} onClick={() => setRepeatMode(r)}
-                    className={`px-2.5 py-1.5 rounded-lg font-bold text-xs transition-all ${repeatMode === r ? 'bg-lime-600 text-white' : 'bg-slate-950 border border-slate-800 text-slate-400 hover:text-slate-200'}`}>
+                    className={`px-2.5 py-1.5 rounded-lg font-bold text-xs transition-all ${repeatMode === r ? 'bg-green-700 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:text-stone-800'}`}>
                     {r === 'loop' ? 'Loop ∞' : `${r}×`}
                   </button>
                 ))}
@@ -494,25 +495,25 @@ export default function HafizhPanel() {
             </div>
             <div className="flex gap-2">
               <button onClick={() => playAyah(playingIdx ?? 0)}
-                className="flex-1 bg-lime-600 hover:bg-lime-500 text-white py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+                className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1.5">
                 <Play size={14} /> Putar dari ayat {playingIdx !== null ? loadedKeys[playingIdx] : loadedKeys[0] || '–'}
               </button>
               <button onClick={stopAudio} disabled={playingIdx === null}
-                className="bg-slate-950 border border-slate-800 text-slate-300 px-4 rounded-xl font-bold text-xs transition-all disabled:opacity-50 flex items-center gap-1.5">
+                className="bg-white border border-stone-200 text-stone-700 px-4 rounded-xl font-bold text-xs transition-all disabled:opacity-50 flex items-center gap-1.5">
                 <Square size={13} /> Berhenti
               </button>
             </div>
             {playingIdx !== null && (
-              <p className="text-xs text-lime-300 text-center">
+              <p className="text-xs text-green-700 text-center">
                 Memutar {loadedKeys[playingIdx]} · {repeatMode === 'loop' ? 'loop tanpa henti' : `sisa pengulangan: ${repeatLeft}×`}
               </p>
             )}
             {audioError && (
-              <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2 flex items-start gap-2">
+              <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 flex items-start gap-2">
                 <AlertTriangle size={14} className="flex-shrink-0 mt-0.5" /> {audioError}
               </p>
             )}
-            <p className="text-[10px] text-slate-600 leading-relaxed">
+            <p className="text-[10px] text-stone-500 leading-relaxed">
               Audio per ayat: Mishary Alafasy via EveryAyah (streaming saat runtime, bukan bundel repo).
               Ikuti panduan QUL: audio CDN Tarteel tidak dipakai langsung.
             </p>
@@ -520,16 +521,16 @@ export default function HafizhPanel() {
 
           {view === 'uji' ? (
             /* ── Uji hafalan ── */
-            <div className="bg-slate-900 p-4 md:p-6 rounded-2xl border border-slate-800 space-y-4">
+            <div className="bg-white p-4 md:p-6 rounded-2xl border border-stone-200 space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h4 className="text-sm font-bold text-lime-400 flex items-center gap-2"><Mic size={16} /> Uji Hafalan — Baca dari Ingatan</h4>
+                <h4 className="text-sm font-bold text-green-700 flex items-center gap-2"><Mic size={16} /> Uji Hafalan — Baca dari Ingatan</h4>
                 <select value={testIdx} onChange={(e) => setTestIdx(Number(e.target.value))}
-                  className="bg-slate-950 border border-slate-800 rounded-xl p-2 outline-none text-slate-200 text-xs max-w-full">
+                  className="bg-stone-100 border border-stone-200 rounded-xl p-2 outline-none text-stone-800 text-xs max-w-full">
                   {loadedKeys.map((k, i) => <option key={k} value={i}>Ayat {k} · {surahName(parseKey(k)[0])}</option>)}
                 </select>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Tutup teks di bawah, bacakan ayat <b className="text-slate-200">{testKey}</b> dari hafalan,
+              <p className="text-xs text-stone-600 leading-relaxed">
+                Tutup teks di bawah, bacakan ayat <b className="text-stone-800">{testKey}</b> dari hafalan,
                 dan pelacak akan menilai kata demi kata. Ayat target tetap ditampilkan di panel pelacak
                 sebagai kunci jawaban — sembunyikan dengan tombol di bawah bila ingin uji murni.
               </p>
@@ -540,12 +541,12 @@ export default function HafizhPanel() {
                   verseLabel={`Surah ${surahName(parseKey(testKey!)[0])} · Ayat ${parseKey(testKey!)[1]}`}
                 />
               ) : (
-                <p className="text-xs text-slate-400 text-center py-4 flex items-center justify-center gap-2">
+                <p className="text-xs text-stone-600 text-center py-4 flex items-center justify-center gap-2">
                   <Loader2 size={14} className="animate-spin" /> Memuat teks ayat…
                 </p>
               )}
-              <div className="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5">
-                <span className="text-xs text-slate-400">Selesai menguji ayat ini?</span>
+              <div className="flex items-center justify-between bg-white border border-stone-200 rounded-xl px-3 py-2.5">
+                <span className="text-xs text-stone-600">Selesai menguji ayat ini?</span>
                 <div className="flex gap-1.5">
                   {STATUS_ORDER.slice(1).map((st) => (
                     <button key={st} onClick={() => testKey && setStatus(testKey, st)}
@@ -560,19 +561,19 @@ export default function HafizhPanel() {
             /* ── Daftar ayat: sembunyi-ingat ── */
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <h4 className="text-sm font-bold text-lime-400 flex items-center gap-2"><EyeOff size={16} /> Sembunyi &amp; Ingat</h4>
+                <h4 className="text-sm font-bold text-green-700 flex items-center gap-2"><EyeOff size={16} /> Sembunyi &amp; Ingat</h4>
                 <button onClick={() => setShowTranslation((v) => !v)}
-                  className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 text-slate-300 px-3 py-1.5 rounded-lg font-bold text-[11px]">
+                  className="flex items-center gap-1.5 bg-white border border-stone-200 text-stone-700 px-3 py-1.5 rounded-lg font-bold text-[11px]">
                   {showTranslation ? <Eye size={13} /> : <EyeOff size={13} />} Terjemahan {showTranslation ? 'tampil' : 'tersembunyi'}
                 </button>
               </div>
               {loading && loadedKeys.some((k) => !texts[k]) && (
-                <p className="text-xs text-slate-400 text-center py-2 flex items-center justify-center gap-2">
+                <p className="text-xs text-stone-600 text-center py-2 flex items-center justify-center gap-2">
                   <Loader2 size={14} className="animate-spin" /> Memuat teks ayat dari AlQuran Cloud…
                 </p>
               )}
               {loadError && (
-                <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">{loadError}</p>
+                <p className="text-xs text-amber-300 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{loadError}</p>
               )}
               {loadedKeys.map((key, idx) => {
                 const t = texts[key];
@@ -580,34 +581,34 @@ export default function HafizhPanel() {
                 const hid = hidden[key] || new Set<number>();
                 const prog = progress[key];
                 return (
-                  <div key={key} className="bg-slate-900 p-4 md:p-5 rounded-2xl border border-slate-800 space-y-3">
+                  <div key={key} className="bg-white p-4 md:p-5 rounded-2xl border border-stone-200 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-slate-200">
+                      <span className="text-xs font-bold text-stone-800">
                         {surahName(parseKey(key)[0])} · Ayat {parseKey(key)[1]}
                         {prog && <span className={`ml-2 px-2 py-0.5 rounded-full border text-[10px] font-bold ${STATUS_STYLE[prog.status]}`}>{STATUS_LABEL[prog.status]} · {prog.reps}×</span>}
                       </span>
                       <div className="flex gap-1.5">
                         <button onClick={() => playAyah(idx)} title="Dengarkan ayat ini"
-                          className="flex items-center gap-1 bg-slate-950 border border-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg font-bold text-[11px] hover:text-white">
+                          className="flex items-center gap-1 bg-white border border-stone-200 text-stone-700 px-2.5 py-1.5 rounded-lg font-bold text-[11px] hover:text-stone-900">
                           <Volume2 size={13} /> {playingIdx === idx ? 'Memutar…' : 'Dengar'}
                         </button>
                         <button onClick={() => hideAll(key)}
-                          className="flex items-center gap-1 bg-slate-950 border border-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg font-bold text-[11px] hover:text-white">
+                          className="flex items-center gap-1 bg-white border border-stone-200 text-stone-700 px-2.5 py-1.5 rounded-lg font-bold text-[11px] hover:text-stone-900">
                           <EyeOff size={13} /> Sembunyikan semua
                         </button>
                         <button onClick={() => revealAll(key)}
-                          className="flex items-center gap-1 bg-slate-950 border border-slate-800 text-slate-300 px-2.5 py-1.5 rounded-lg font-bold text-[11px] hover:text-white">
+                          className="flex items-center gap-1 bg-white border border-stone-200 text-stone-700 px-2.5 py-1.5 rounded-lg font-bold text-[11px] hover:text-stone-900">
                           <Eye size={13} /> Tampilkan
                         </button>
                       </div>
                     </div>
                     {t ? (
-                      <div className="bg-slate-950/60 border border-slate-800/60 rounded-xl p-4">
+                      <div className="bg-[#f8faf9] border border-stone-200/70 rounded-xl p-4">
                         <div className="flex flex-wrap justify-center gap-2" dir="rtl">
                           {words.map((w, i) => (
                             hid.has(i) ? (
                               <button key={i} onClick={() => revealWord(key, i)} title="Ketuk untuk menampilkan kata ini"
-                                className="px-3 py-1.5 rounded-lg border border-dashed border-lime-500/40 bg-lime-500/5 text-lime-400/70 text-2xl md:text-3xl font-serif leading-relaxed hover:bg-lime-500/15 transition-all"
+                                className="px-3 py-1.5 rounded-lg border border-dashed border-green-300 bg-green-50 text-green-600 text-3xl md:text-4xl font-serif leading-loose hover:bg-green-100 transition-all"
                                 style={{ fontFamily: "'Amiri', 'Traditional Arabic', serif" }}>
                                 •••
                               </button>
@@ -617,7 +618,7 @@ export default function HafizhPanel() {
                                 next.add(i);
                                 return { ...p, [key]: next };
                               })} title="Ketuk untuk menyembunyikan kata ini"
-                                className="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/60 text-slate-100 text-2xl md:text-3xl font-serif leading-relaxed hover:border-lime-500/50 transition-all"
+                                className="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-900 text-3xl md:text-4xl font-serif leading-loose hover:border-green-500 transition-all"
                                 style={{ fontFamily: "'Amiri', 'Traditional Arabic', serif" }}>
                                 {w}
                               </button>
@@ -625,24 +626,24 @@ export default function HafizhPanel() {
                           ))}
                         </div>
                         {hid.size > 0 && (
-                          <p className="text-center text-[11px] text-lime-400/80 mt-3">
+                          <p className="text-center text-[11px] text-green-700 mt-3">
                             {hid.size} dari {words.length} kata tersembunyi — ketuk kata yang tersembunyi untuk menampilkan, atau baca dari ingatan.
                           </p>
                         )}
                         {showTranslation && t.translation && (
-                          <p className="text-center text-xs text-slate-400 mt-3 leading-relaxed">{t.translation}</p>
+                          <p className="text-center text-xs text-stone-600 mt-3 leading-relaxed">{t.translation}</p>
                         )}
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500 text-center py-3">Teks ayat belum termuat.</p>
+                      <p className="text-xs text-stone-500 text-center py-3">Teks ayat belum termuat.</p>
                     )}
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-[11px] text-slate-500">Tandai hafalan ayat ini:</span>
+                      <span className="text-[11px] text-stone-500">Tandai hafalan ayat ini:</span>
                       <div className="flex gap-1.5">
                         {STATUS_ORDER.map((st) => (
                           <button key={st} onClick={() => setStatus(key, st)}
                             className={`px-2.5 py-1.5 rounded-lg border font-bold text-[11px] transition-all ${
-                              prog?.status === st ? STATUS_STYLE[st] + ' ring-1 ring-offset-0 ring-lime-400/40' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                              prog?.status === st ? STATUS_STYLE[st] + ' ring-1 ring-offset-0 ring-green-500/40' : 'bg-white border-stone-200 text-stone-600 hover:text-stone-800'
                             }`}>
                             {st === 'mutqin' && <CheckCircle2 size={11} className="inline mr-1" />}{STATUS_LABEL[st]}
                           </button>
@@ -654,13 +655,13 @@ export default function HafizhPanel() {
               })}
               {activeKeys.length > visibleCount && (
                 <button onClick={() => setVisibleCount((c) => c + 10)}
-                  className="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1">
+                  className="w-full bg-white hover:bg-stone-200 border border-stone-200 text-stone-800 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1">
                   Muat 10 ayat berikutnya ({activeKeys.length - visibleCount} tersisa) <ChevronDown size={14} />
                 </button>
               )}
               {activeKeys.length > 10 && visibleCount > 10 && (
                 <button onClick={() => setVisibleCount(10)}
-                  className="w-full text-slate-500 hover:text-slate-300 py-1.5 rounded-xl font-bold text-[11px] transition-all flex items-center justify-center gap-1">
+                  className="w-full text-stone-500 hover:text-stone-700 py-1.5 rounded-xl font-bold text-[11px] transition-all flex items-center justify-center gap-1">
                   <RotateCcw size={12} /> Ciutkan ke 10 ayat pertama
                 </button>
               )}
