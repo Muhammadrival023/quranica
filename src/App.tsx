@@ -2794,7 +2794,7 @@ function App() {
                         ? 'bg-indigo-600 text-white shadow-sm' 
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
-                    title="Maqashid Syariah: 5 Bodynotes per Argumen (Penulis, Kitab, Bab, Hal, Cetakan & Link Verifikasi Langsung)"
+                    title="Maqashid Syariah: 5 Bodynotes per Argumen (Penulis, Judul, Judul Bab, Nomor Bab, Nomor Halaman, Edisi Cetakan, Penerbit, Tahun Terbit & Link Verifikasi + Cadangan)"
                   >
                     🌍 Maqashid (5 Bodynotes & Link)
                   </button>
