@@ -1,0 +1,2586 @@
+{
+  "surahs": [
+    {
+      "surah": 78,
+      "name": "An-Naba'",
+      "ayahs": [
+        {
+          "ayah": 1,
+          "arab": "عَمَّ يَتَسَآءَلُونَ",
+          "translations": {
+            "sunda": "Ngeunaan naon maranéhna silih tanya-tanya?",
+            "minangkabau": "Tantang apokoh urang tu saliang batanyo-tanyo?",
+            "jawa": "Para tiyang sami takon-tinakon prakawis menapa?",
+            "madura": "Parkara apa orèng-orèng jârèya salèng tatanya?",
+            "bali": "Para jadma sami mataken-taken punapi?",
+            "bugis": "Aga iya tau-taué massitanya-tanya?"
+          }
+        },
+        {
+          "ayah": 2,
+          "arab": "عَنِ ٱلنَّبَإِ ٱلْعَظِيمِ",
+          "translations": {
+            "sunda": "Ngeunaan bérita anu gedé (poé hudang deui).",
+            "minangkabau": "Tantang barito nan gadang (ari babangkik).",
+            "jawa": "Prakawis pawarta ingkang ageng (dinten tangi malih).",
+            "madura": "Parkara beritta sè rajâ (arè odhi' polè).",
+            "bali": "Punapi pawarta sane ageng (rahina matangi malih).",
+            "bugis": "Aga barita iya lompoé (esso ripabattu)."
+          }
+        },
+        {
+          "ayah": 3,
+          "arab": "ٱلَّذِى هُمْ فِيهِ مُخْتَلِفُونَ",
+          "translations": {
+            "sunda": "Anu ku maranéhna dipapaséakeun.",
+            "minangkabau": "nan dalam hal tu urang tu basalisiah",
+            "jawa": "Ingkang para tiyang sami pasulayan prakawis menika.",
+            "madura": "Sè orèng-orèng jârèya pasalisih parkara jârèya.",
+            "bali": "Sane para jadma sami paselisih punika.",
+            "bugis": "Iya tau-taué massalisihié."
+          }
+        },
+        {
+          "ayah": 4,
+          "arab": "كَلَّا سَيَعْلَمُونَ",
+          "translations": {
+            "sunda": "Moal! Engké maranéhna baris nyaho,",
+            "minangkabau": "Indak! Isuak urang tu ka tau,",
+            "jawa": "Boten! Ing tembe para tiyang badhe sumerep,",
+            "madura": "Ta'! Bhâkal orèng-orèng jârèya ngataoè,",
+            "bali": "Tan! Para jadma jagi uning,",
+            "bugis": "Dé'! Tau-taué maelo' missengngi,"
+          }
+        },
+        {
+          "ayah": 5,
+          "arab": "ثُمَّ كَلَّا سَيَعْلَمُونَ",
+          "translations": {
+            "sunda": "Tuluy, moal! Engké maranéhna nyaho.",
+            "minangkabau": "Sakali lai indak! Isuak urang tu ka tau",
+            "jawa": "Sasampunipun menika, boten! Ing tembe para tiyang sumerep.",
+            "madura": "Saellana jârèya, ta'! Bhâkal orèng-orèng jârèya ngataoè.",
+            "bali": "Sasampun punika, tan! Para jadma jagi uning.",
+            "bugis": "Nappa dé'! Tau-taué maelo' missengngi."
+          }
+        },
+        {
+          "ayah": 6,
+          "arab": "أَلَمْ نَجْعَلِ ٱلْأَرْضَ مِهَٰدًۭا",
+          "translations": {
+            "sunda": "Naha Kami henteu ngajadikeun bumi minangka amparan?",
+            "minangkabau": "Indakkoh alah Kami jadian bumi sabagai amparan,",
+            "jawa": "Punapa Ingsun boten sampun damel bumi minangka amparan?",
+            "madura": "Ponapa Kami ta' ampon ajhâdhi bhumi dhâddhi amparan?",
+            "bali": "Punapike Tiang tan sampun ngaryanin gumine dados amparan?",
+            "bugis": "Aga dé'na Iddi pajjama tanaé selaku amparang?"
+          }
+        },
+        {
+          "ayah": 7,
+          "arab": "وَٱلْجِبَالَ أَوْتَادًۭا",
+          "translations": {
+            "sunda": "sareng gunung-gunung minangka pancang?",
+            "minangkabau": "dan gunuang-gunuang sabagai pasak?",
+            "jawa": "lan gunung-gunung minangka pancang?",
+            "madura": "bân ghunong-ghunong dhâddhi pancang?",
+            "bali": "miwah gunung-gunung dados pancang?",
+            "bugis": "nennia bulu-bulué selaku pacce?"
+          }
+        },
+        {
+          "ayah": 8,
+          "arab": "وَخَلَقْنَٰكُمْ أَزْوَٰجًۭا",
+          "translations": {
+            "sunda": "sareng Kami ngajadikeun aranjeun papasangan,",
+            "minangkabau": "Dan Kami manjadian kalian bapasang-pasangan.",
+            "jawa": "lan Ingsun sampun damel Panjenengan sami papasangan,",
+            "madura": "bân Kami ajhâdhi bâ'na papasangan,",
+            "bali": "miwah Tiang sampun ngaryanin semeton papasangan,",
+            "bugis": "nennia Iddi pajjama iko massipasang-pasangan,"
+          }
+        },
+        {
+          "ayah": 9,
+          "arab": "وَجَعَلْنَا نَوْمَكُمْ سُبَاتًۭا",
+          "translations": {
+            "sunda": "sareng Kami ngajadikeun sare anjeun pikeun istirahat,",
+            "minangkabau": "dan Kami manjadian lalok kalian untuak istirahat",
+            "jawa": "lan Ingsun sampun damel sare Panjenengan sami kangge istirahat,",
+            "madura": "bân Kami ajhâdhi tédhung bâ'na ka'angghuy istirahat,",
+            "bali": "miwah Tiang sampun ngaryanin sirep semetone kangge istirahat,",
+            "bugis": "nennia Iddi pajjama matinro iko untu' massau,"
+          }
+        },
+        {
+          "ayah": 10,
+          "arab": "وَجَعَلْنَا ٱلَّيْلَ لِبَاسًۭا",
+          "translations": {
+            "sunda": "sareng Kami ngajadikeun peuting minangka pakean,",
+            "minangkabau": "dan Kami manjadian malam sabagai pakaian",
+            "jawa": "lan Ingsun sampun damel dalu minangka busana,",
+            "madura": "bân Kami ajhâdhi malem dhâddhi pakèyan,",
+            "bali": "miwah Tiang sampun ngaryanin wengi dados busana,",
+            "bugis": "nennia Iddi pajjama wenni selaku pakeang,"
+          }
+        },
+        {
+          "ayah": 11,
+          "arab": "وَجَعَلْنَا ٱلنَّهَارَ مَعَاشًۭا",
+          "translations": {
+            "sunda": "sareng Kami ngajadikeun beurang pikeun néangan panghirupan,",
+            "minangkabau": "dan Kami manjadian siang untuak mancari iduik",
+            "jawa": "lan Ingsun sampun damel rina kangge pados panguripan,",
+            "madura": "bân Kami ajhâdhi sèyang ka'angghuy nyarè pangodhi'ân,",
+            "bali": "miwah Tiang sampun ngaryanin rahina kangge ngalih panguripan,",
+            "bugis": "nennia Iddi pajjama esso untu' sappai atuo,"
+          }
+        },
+        {
+          "ayah": 12,
+          "arab": "وَبَنَيْنَا فَوْقَكُمْ سَبْعًۭا شِدَادًۭا",
+          "translations": {
+            "sunda": "sareng Kami ngawangun di luhur aranjeun tujuh (langit) anu kokoh,",
+            "minangkabau": "dan Kami mambangun di ateh kalian tujuah (langik) nan kukuah",
+            "jawa": "lan Ingsun sampun yasa ing nginggil Panjenengan sami pitu (langit) ingkang kiyat,",
+            "madura": "bân Kami mabângun è attas bâ'na pètto' (langngè') sè kokoh,",
+            "bali": "miwah Tiang sampun ngwangun ring duur semetone pitu (langit) sane kukuh,",
+            "bugis": "nennia Iddi patedong ri yasé'na iko pitu (langi') iya makkuasa,"
+          }
+        },
+        {
+          "ayah": 13,
+          "arab": "وَجَعَلْنَا سِرَاجًۭا وَهَّاجًۭا",
+          "translations": {
+            "sunda": "sareng Kami ngajadikeun lampu anu caang pisan (panonpoé),",
+            "minangkabau": "dan Kami manjadian palito tarang-bandarang (matoari),",
+            "jawa": "lan Ingsun sampun damel damar ingkang padhang sanget (srengenge),",
+            "madura": "bân Kami ajhâdhi lampu sè terrang (mata'arè),",
+            "bali": "miwah Tiang sampun ngaryanin damar sane galang pisan (matari),",
+            "bugis": "nennia Iddi pajjama pallawa iya macca sanna (mata esso),"
+          }
+        },
+        {
+          "ayah": 14,
+          "arab": "وَأَنزَلْنَا مِنَ ٱلْمُعْصِرَٰتِ مَآءًۭ ثَجَّاجًۭا",
+          "translations": {
+            "sunda": "sareng Kami nurunkeun ti mega cai anu loba pisan ngocor,",
+            "minangkabau": "Dan Kami turunan dari awan, aia ujan nan tacucua sacaro ebaik",
+            "jawa": "lan Ingsun sampun nurunaken saking mendhung toya ingkang kathah kumocor,",
+            "madura": "bân Kami noronaghi dâri ondem aèng ojhân sè bânnya' ngocor,",
+            "bali": "miwah Tiang sampun nurunang saking mega toya sabeh sane akeh ngocor,",
+            "bugis": "nennia Iddi palurungngi polé awang uwai urang iya maéga massolo,"
+          }
+        },
+        {
+          "ayah": 15,
+          "arab": "لِّنُخْرِجَ بِهِۦ حَبًّۭا وَنَبَاتًۭا",
+          "translations": {
+            "sunda": "supaya Kami numbuhkeun ku cai éta siki-siki jeung tutuwuhan,",
+            "minangkabau": "untuak Kami tumbuahan jo aia tu bijo-bijoan jo tanam-tanaman,",
+            "jawa": "supados Ingsun nuwuhaken kanthi toya menika wiji-wiji lan tetuwuhan,",
+            "madura": "sopajâ Kami nombuwâghi kalabân aèng jârèya bhibhit bân taneman,",
+            "bali": "mangda Tiang nuwuhang antuk toya punika wiji-wiji miwah tetanduran,",
+            "bugis": "kullé Iddi patuwai sibawa uwaiéro ase'-ase'é nennia tanet-tanettang,"
+          }
+        },
+        {
+          "ayah": 16,
+          "arab": "وَجَنَّٰتٍ أَلْفَافًا",
+          "translations": {
+            "sunda": "sareng kebon-kebon anu ngarimbun?",
+            "minangkabau": "dan kabun-kabun nan rimbun",
+            "jawa": "lan kebon-kebon ingkang rimbun?",
+            "madura": "bân kebon-kebon sè rimbun?",
+            "bali": "miwah kebon-kebon sane rimbun?",
+            "bugis": "nennia kokko-kokkoé iya marimbo'?"
+          }
+        },
+        {
+          "ayah": 17,
+          "arab": "إِنَّ يَوْمَ ٱلْفَصْلِ كَانَ مِيقَٰتًۭا",
+          "translations": {
+            "sunda": "Saéstuna poé kaputusan téh hiji waktu anu geus ditangtukeun,",
+            "minangkabau": "Sungguah, ari kaputusan adolah suatu wakatu nan alah ditatapan,",
+            "jawa": "Saèstu dinten kaputusan punika satunggal wekdal ingkang sampun dipun-tetapkan,",
+            "madura": "Saongghuna arè kapotosan jârèya sèttong bâkto sè ampon èteteppaghi,",
+            "bali": "Sujati rahina kaputusan punika satunggal galah sane sampun katetepang,",
+            "bugis": "Sitonganna, esso kaputusangngé séddi wakuttu iya purani ripattentu,"
+          }
+        },
+        {
+          "ayah": 18,
+          "arab": "يَوْمَ يُنفَخُ فِى ٱلصُّورِ فَتَأْتُونَ أَفْوَاجًۭا",
+          "translations": {
+            "sunda": "nyaéta poé (nalika) sangkakala ditiup, tuluy aranjeun daratang barombongan,",
+            "minangkabau": "(yaitu) pado ari (kutiko) sangkokalo diambuih. lalu kalian tibo babondong-bondong",
+            "jawa": "inggih punika dinten (nalika) sangkakala dipun-sebul, lajeng Panjenengan sami rawuh kanthi rombongan,",
+            "madura": "jârèya arè (nalèka) sangkakala èsèbbul, tuluy bâ'na dâteng barombongan,",
+            "bali": "punika rahina (rikala) sangkakala katiup, raris semeton rauh saha rombongan,",
+            "bugis": "iyami esso (réttona) tarompé ripariyolo, nappa iko polé massirompong,"
+          }
+        },
+        {
+          "ayah": 19,
+          "arab": "وَفُتِحَتِ ٱلسَّمَآءُ فَكَانَتْ أَبْوَٰبًۭا",
+          "translations": {
+            "sunda": "sareng langit dibuka, mangka aya sababaraha panto,",
+            "minangkabau": "dan langik juo dibukakan, mako tadapeklah babarapo pintu.",
+            "jawa": "lan langit dipun-bikak, mangka wonten sawatawis lawang,",
+            "madura": "bân langngè' èbukka', mangka bâdâ bârâmpa labâng,",
+            "bali": "miwah langite kabikak, raris wenten makudang-kudang lawang,",
+            "bugis": "nennia langi'é ripakkai, nappa engka sipirang-pirang tange,"
+          }
+        },
+        {
+          "ayah": 20,
+          "arab": "وَسُيِّرَتِ ٱلْجِبَالُ فَكَانَتْ سَرَابًا",
+          "translations": {
+            "sunda": "sareng gunung-gunung digerakkeun, tuluy jadi siga fatamorgana (leungit).",
+            "minangkabau": "dan gunuang-gunuang digarakkan, lalu manjadi sarupo fatamorgana (langsuang).",
+            "jawa": "lan redi-redi dipun-gerakaken, lajeng dados kados fatamorgana (musna).",
+            "madura": "bân ghunong-ghunong èghâli, pas dhâddhi akaḍi' fatamorgana (èlèng).",
+            "bali": "miwah gunung-gunung kagerakang, raris dados sakadi fatamorgana (ical).",
+            "bugis": "nennia bulu-bulué ripaléccé, nappa mancaji pada fatamorgana (mallinrung)."
+          }
+        },
+        {
+          "ayah": 21,
+          "arab": "إِنَّ جَهَنَّمَ كَانَتْ مِرْصَادًۭا",
+          "translations": {
+            "sunda": "Saéstuna naraka Jahannam téh (di dinya) aya tempat ngintip,",
+            "minangkabau": "Sungguah, (narako) Jahanam tu (sabagai) tampek mangintai (dek panjago nan maawasi isi norako),",
+            "jawa": "Saèstu neraka Jahannam punika (ing ngriku) wonten papan pangintip,",
+            "madura": "Saongghuna naraka Jahannam jârèya (è dhissa') bâdâ kennengngan ngintèp,",
+            "bali": "Sujati neraka Jahannam punika (iring irika) wenten genah pangintip,",
+            "bugis": "Sitonganna, narako Jahanaméro (ri lalenna) engka onrong pangintai,"
+          }
+        },
+        {
+          "ayah": 22,
+          "arab": "لِّلطَّٰغِينَ مَـَٔابًۭا",
+          "translations": {
+            "sunda": "sarta jadi tempat balik pikeun jalma-jalma anu ngalangkung wates,",
+            "minangkabau": "Manjadi tampek kumbali untuak urang-urang nan malampaui bateh.",
+            "jawa": "saha dados papan wangsul kangge para tiyang ingkang nglangkungi wates,",
+            "madura": "sarta dhâddhi kennengngan abâli ka'angghuy orèng-orèng sè ngalangkong bates,",
+            "bali": "miwah dados genah mawali kangge para jadma sane nglangkungin wates,",
+            "bugis": "nennia mancaji onrong lisu untu' tau-taué iya mallewai bate'é."
+          }
+        },
+        {
+          "ayah": 23,
+          "arab": "لَّٰبِثِينَ فِيهَآ أَحْقَابًۭا",
+          "translations": {
+            "sunda": "maranéhna cicing di jerona mangabad-abad lilana,",
+            "minangkabau": "Urang tu tingga di sinan dalam maso nan lamo",
+            "jawa": "para tiyang manggen ing ngriku mangabad-abad laminipun,",
+            "madura": "orèng-orèng jârèya ngenneng è jero'na mangabad-abad abiddhâ,",
+            "bali": "para jadma meneng iring irika mangabad-abad suenipun,",
+            "bugis": "tau-taué monro ri lalenna ripirang-pirang aba' malampé."
+          }
+        },
+        {
+          "ayah": 24,
+          "arab": "لَّا يَذُوقُونَ فِيهَا بَرْدًۭا وَلَا شَرَابًا",
+          "translations": {
+            "sunda": "maranéhna moal ngarasakeun kasejukan di jerona sarta moal (meunang) inuman,",
+            "minangkabau": "Urang tu indak maraso sajuak di dalamnyo dan indak (pulo mandapek) minuman,",
+            "jawa": "para tiyang boten ngraosaken kasejukan ing ngriku lan boten (pikantuk) unjukan,",
+            "madura": "orèng-orèng jârèya ta' ngarasaghi kasejjhuk è jero'na bân ta' (ollè) ènomman,",
+            "bali": "para jadma tan ngarasayang kasejukan iring irika miwah tan (polih) inuman,",
+            "bugis": "tau-taué dé' masseddingi kamaccing ri lalenna nennia dé' (mancaji) inungeng,"
+          }
+        },
+        {
+          "ayah": 25,
+          "arab": "إِلَّا حَمِيمًۭا وَغَسَّاقًۭا",
+          "translations": {
+            "sunda": "iwal ti cai anu ngagolak jeung nanah,",
+            "minangkabau": "salain aia nan mandidiah jo nanah,",
+            "jawa": "kejawi toya ingkang umob lan nanah,",
+            "madura": "kajhâbâ aèng sè ngagolak bân nanah,",
+            "bali": "sajabaning toya sane ngrodok miwah nanah,",
+            "bugis": "salaingngé uwai iya mareppu' nennia nana,"
+          }
+        },
+        {
+          "ayah": 26,
+          "arab": "جَزَآءًۭ وِفَاقًا",
+          "translations": {
+            "sunda": "minangka pamales anu satimpal.",
+            "minangkabau": "sabagai pambalasan nan saimbang.",
+            "jawa": "minangka piwales ingkang satimpal.",
+            "madura": "dhâddhi pamalès sè satimpal.",
+            "bali": "dados pangwales sane satimpal.",
+            "bugis": "selaku pambale iya sitinaja."
+          }
+        },
+        {
+          "ayah": 27,
+          "arab": "إِنَّهُمْ كَانُوا۟ لَا يَرْجُونَ حِسَابًۭا",
+          "translations": {
+            "sunda": "Saéstuna maranéhna henteu kungsi ngarep-ngarep (sieun) kana hisab,",
+            "minangkabau": "Sasungguahnyo daulu urang tu indak panah maarokan parituangan",
+            "jawa": "Saèstu para tiyang boten naté ngajeng-ajeng (ajrih) dhateng hisab,",
+            "madura": "Saongghuna orèng-orèng jârèya ta' tompa ngarep-ngarep (tako') ka hisab,",
+            "bali": "Sujati para jadma tan naenin ngajeng-ajeng (ajrih) ring hisab,",
+            "bugis": "Sitonganna, tau-taué dé' naengka maélo'i paréttungang,"
+          }
+        },
+        {
+          "ayah": 28,
+          "arab": "وَكَذَّبُوا۟ بِـَٔايَٰتِنَا كِذَّابًۭا",
+          "translations": {
+            "sunda": "sareng maranéhna ngabohongkeun ayat-ayat Kami saestuna.",
+            "minangkabau": "Dan urang tu sabana mandutoan ayat-ayat Kami",
+            "jawa": "lan para tiyang ingkang ngapusi ayat-ayat Ingsun kanthi saèstu.",
+            "madura": "bân orèng-orèng jârèya ngabhusaghi ayat-ayat Kami saongghuna.",
+            "bali": "miwah para jadma ngapusin ayat-ayat Tiange kanthi sujati.",
+            "bugis": "nennia tau-taué mappabéloi ayat-ayat Iddié sitonganna."
+          }
+        },
+        {
+          "ayah": 29,
+          "arab": "وَكُلَّ شَىْءٍ أَحْصَيْنَٰهُ كِتَٰبًۭا",
+          "translations": {
+            "sunda": "Sareng sagala perkara geus Kami catat dina hiji kitab.",
+            "minangkabau": "Dan sadonyo alah Kami cataik dalam suatu kitab (buku catatan amalan manusia)",
+            "jawa": "Lan sedaya perkawis sampun Ingsun catet ing satunggal kitab.",
+            "madura": "Bân sadhâjâ parkara ampon Kami catet è sèttong kitab.",
+            "bali": "Miwah sami punapa sampun Tiang catet ring satunggal kitab.",
+            "bugis": "Nennia sininna aga purani Iddi okkai ri séddi kitta'."
+          }
+        },
+        {
+          "ayah": 30,
+          "arab": "فَذُوقُوا۟ فَلَن نَّزِيدَكُمْ إِلَّا عَذَابًا",
+          "translations": {
+            "sunda": "Ku kituna, rasakeun! Sareng Kami moal nambahan ka aranjeun iwal ti siksa.",
+            "minangkabau": "Mako karano tu rasoanlah! Mako indak ado nan ka Kami tambahan ka kalian salain azab.",
+            "jawa": "Mila, raosaken! Lan Ingsun boten badhe nambah dhateng Panjenengan sami kejawi siksa.",
+            "madura": "Mangka karana jârèya, rasa'aghi! Bân Kami ta' bhâkal nambâi ka bâ'na kajhâbâ siksa.",
+            "bali": "Maka karana punika, rasaang! Miwah Tiang tan jagi nambahin ring semeton sajabaning siksa.",
+            "bugis": "Nappanaro, sessorang! Nennia Iddi dé' maelo' mattambai ri iko salaingngé asessa."
+          }
+        },
+        {
+          "ayah": 31,
+          "arab": "إِنَّ لِلْمُتَّقِينَ مَفَازًا",
+          "translations": {
+            "sunda": "Saéstuna jalma-jalma anu takwa meunang kameunangan,",
+            "minangkabau": "Sungguah, urang-urang nan batakwa mandapek kamanangan,",
+            "jawa": "Saèstu para tiyang ingkang takwa pikantuk kamenangan,",
+            "madura": "Saongghuna orèng-orèng sè takwa ollè kamenangan,",
+            "bali": "Sujati para jadma sane takwa polih kajayaan,",
+            "bugis": "Sitonganna, tau-taué iya matakkué mancaji apole,"
+          }
+        },
+        {
+          "ayah": 32,
+          "arab": "حَدَآئِقَ وَأَعْنَٰبًۭا",
+          "translations": {
+            "sunda": "(nyaéta) kebon-kebon jeung buah anggur,",
+            "minangkabau": "(yaitu) kabun-kabun jo buah anggur,",
+            "jawa": "(inggih punika) kebon-kebon lan woh anggur,",
+            "madura": "(jârèya) kebon-kebon bân buwâ anggur,",
+            "bali": "(punika) kebon-kebon miwah woh anggur,",
+            "bugis": "(iyami) kokko-kokkoé nennia buwa anggoro,"
+          }
+        },
+        {
+          "ayah": 33,
+          "arab": "وَكَوَاعِبَ أَتْرَابًۭا",
+          "translations": {
+            "sunda": "sareng para gades anu sarua umurna,",
+            "minangkabau": "jo gadih montok nan samo gadang,",
+            "jawa": "lan para prawan ingkang sami yuswanipun,",
+            "madura": "bân para dhâra sè padâ omorra,",
+            "bali": "miwah para daa truna sane sami yusanipun,",
+            "bugis": "nennia ana' dara iya pada umuru'na,"
+          }
+        },
+        {
+          "ayah": 34,
+          "arab": "وَكَأْسًۭا دِهَاقًۭا",
+          "translations": {
+            "sunda": "sareng gelas-gelas anu pinuh (eusi inuman).",
+            "minangkabau": "jo galeh-galeh nan panuah (baisi minuman).",
+            "jawa": "lan gelas-gelas ingkang kebak (isi unjukan).",
+            "madura": "bân gelas-gelas sè penno' (èssè ènomman).",
+            "bali": "miwah gelas-gelas sane bek (mabek inuman).",
+            "bugis": "nennia calli-callié iya penno' (massi inungeng)."
+          }
+        },
+        {
+          "ayah": 35,
+          "arab": "لَّا يَسْمَعُونَ فِيهَا لَغْوًۭا وَلَا كِذَّٰبًۭا",
+          "translations": {
+            "sunda": "Di jerona maranéhna moal ngadéngé omongan anu sia-sia sarta moal (ogé) omongan bohong.",
+            "minangkabau": "Di sinan urang tu indak mandanga kato-kato nan sio-sio ataupun (kato-kato) duto.",
+            "jawa": "Ing ngriku para tiyang boten mireng pangandikan ingkang sia-sia lan boten (ugi) pangandikan goroh.",
+            "madura": "È jero'na orèng-orèng jârèya ta' ngèdingaghi ca'-oca' sè sia-sia bân ta' (jugâ) ca'-oca' bhusè.",
+            "bali": "Iring irika para jadma tan miragi pangandika sane sia-sia miwah tan (taler) pangandika bobab.",
+            "bugis": "Ri lalenna tau-taué dé' méngkalingai ada-ada iya sia-sia nennia dé' (to) ada-ada bélo."
+          }
+        },
+        {
+          "ayah": 36,
+          "arab": "جَزَآءًۭ مِّن رَّبِّكَ عَطَآءً حِسَابًۭا",
+          "translations": {
+            "sunda": "Minangka pamales ti Pangeran anjeun sarta pangasihan anu cukup loba,",
+            "minangkabau": "Sabagai balasan jo paragiahan nan cukuik banyak dari Tuhan angkau",
+            "jawa": "Minangka piwales saking Pangeran Panjenengan lan peparing ingkang cekap kathah,",
+            "madura": "Dhâddhi pamalès dâri Pangèran Ajunan bân parèngan sè cokop bânnya',",
+            "bali": "Dados pangwales saking Ida sane ngardinin semeton miwah paica sane cukup akeh,",
+            "bugis": "Selaku pambale polé Puangmu nennia pappéré iya coppo' maéga,"
+          }
+        },
+        {
+          "ayah": 37,
+          "arab": "رَّبِّ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ وَمَا بَيْنَهُمَا ٱلرَّحْمَٰنِ ۖ لَا يَمْلِكُونَ مِنْهُ خِطَابًۭا",
+          "translations": {
+            "sunda": "Pangeran anu miara langit jeung bumi sarta naon anu aya di antara duanana; Anu Maha Welas. Maranéhna moal bisa nyarita jeung Anjeunna.",
+            "minangkabau": "Tuhan (nan mamaliaro) langik jo bumi dan apo nan ado di antaro kaduonyo; Nan Maha Pangasiah, urang tu indak talok mangecek jo Inyo",
+            "jawa": "Pangeran ingkang ngopeni langit lan bumi sarta punapa ingkang wonten ing antawis kekalihipun; Ingkang Maha Welas. Para tiyang boten saged ngandika kaliyan Piyambakipun.",
+            "madura": "Pangèran sè miara langngè' bân bhumi bân apa sè bâdâ è antara kaduwâ'na; Sè Maha Bellâs. Orèng-orèng jârèya ta' bisa acaca bân Ajunan.",
+            "bali": "Ida sane ngardinin langit miwah gumine miwah napi sane wenten ring pantaran kekalihipun; Ida sane kalintang suweca. Para jadma tan prasida mabaos sareng Ida.",
+            "bugis": "Puang iya patuwoé langi'é nennia linoé nennia aga iya engka ri allengkana kadduanna; Puang maraja akkamasengngé. Tau-taué dé' ullé mabbicara sibawa aléna."
+          }
+        },
+        {
+          "ayah": 38,
+          "arab": "يَوْمَ يَقُومُ ٱلرُّوحُ وَٱلْمَلَٰٓئِكَةُ صَفًّۭا ۖ لَّا يَتَكَلَّمُونَ إِلَّا مَنْ أَذِنَ لَهُ ٱلرَّحْمَٰنُ وَقَالَ صَوَابًۭا",
+          "translations": {
+            "sunda": "Dina poé, nalika ruh jeung para malaikat ngadeg baris-baris, maranéhna moal nyarita, iwal ti jalma anu geus dibéré idin ku Anu Maha Welas; sarta anjeunna ngucapkeun kecap anu bener.",
+            "minangkabau": "Pado ari, kutiko ruh jo para malaikat tagak basaf-saf. Urang tu indak mangecek, kacuali ka sia nan alah diagiah izin dek Tuhan Nan Maha Pangasiah dan urang tu anyo mangecekan nan bana.",
+            "jawa": "Ing dinten, nalika ruh lan para malaikat jumeneng baris-baris, para tiyang boten ngandika, kejawi sinten ingkang sampun dipun-paringi idin dening Ingkang Maha Welas; lan piyambakipun ngandikakaken pangandikan ingkang leres.",
+            "madura": "È arè, nalèka roh bân para malâikat ngadhâk baris-baris, orèng-orèng jârèya ta' acaca, kajhâbâ orèng sè ampon èparèngè idin sareng Sè Maha Bellâs; bân orèngnga ngoca'aghi ca' sè bender.",
+            "bali": "Ring rahina, rikala roh miwah para malaikat majujuk baris-baris, para jadma tan mabaos, sajabaning sira sane sampun kapaica idin olih Ida sane kalintang suweca; miwah ida mabaosang pangandika sane patut.",
+            "bugis": "Ri essoéro, réttona roh nennia para malaeka' tettong massaf-saf. Tau-taué dé' mabbicara, salaingngé tau iya purani riwéréngngi izin ri Puang maraja akkamasengngé; nennia aléna mabbicara ada iya tongengngé."
+          }
+        },
+        {
+          "ayah": 39,
+          "arab": "ذَٰلِكَ ٱلْيَوْمُ ٱلْحَقُّ ۖ فَمَن شَآءَ ٱتَّخَذَ إِلَىٰ رَبِّهِۦ مَـَٔابًا",
+          "translations": {
+            "sunda": "Éta poé anu pasti kajadian. Mangak, sing saha anu hayang, tangtu anjeunna neangan jalan balik ka Pangeranna.",
+            "minangkabau": "Itulah ari nan pasti tajadi. Mako siapo sajo nan mangandaki, tantu inyo manampuah jalan kumbali kapado Tuhannyo.",
+            "jawa": "Punika dinten ingkang mesthi kelampahan. Mila sinten kemawon ingkang kersa, temtu piyambakipun badhe nempuh margi wangsul dhateng Pangeranipun.",
+            "madura": "Jârèya arè sè pastè kajâdhiân. Mangka sing sapa sè terro, tantu orèngnga nebbus jalan abâli ka Pangèranna.",
+            "bali": "Punika rahina sane pastika dados. Maka sira kemawon sane kayun, pastika ida ngambil margi mawali ring Ida sane ngardinin ida.",
+            "bugis": "Iyami esso iya pastina kajajiyang. Nappa nigi-nigi iya maélo'i, pastina aléna mallalengngi laleng lisu ri Puangna."
+          }
+        },
+        {
+          "ayah": 40,
+          "arab": "إِنَّآ أَنذَرْنَٰكُمْ عَذَابًۭا قَرِيبًۭا يَوْمَ يَنظُرُ ٱلْمَرْءُ مَا قَدَّمَتْ يَدَاهُ وَيَقُولُ ٱلْكَافِرُ يَٰلَيْتَنِى كُنتُ تُرَٰبًۢا",
+          "translations": {
+            "sunda": "Saéstuna Kami geus ngingetkeun ka anjeun (hé jalma kafir) ngeunaan siksa anu deukeut, dina poé manusa ningali naon anu geus dipigawé ku dua leungeunna; sarta jalma kafir ngomong, 'Alangkah hadéna saupama baheula abdi téh taneuh'.",
+            "minangkabau": "Sasungguahnyo Kami alah maingekan ka kalian (urang kapia) azab nan dakek, pado ari manusia mancaliak apo nan alah dipabuek dek kaduo tangannyo; dan urang kapia bakato, \"Baralah ka eloknyo saandainyo daulu ambo jadi tanah.\"",
+            "jawa": "Saèstu Ingsun sampun paring pepéling dhateng Panjenengan (hé para tiyang kafir) bab siksa ingkang caket, ing dinten manungsa sumerep punapa ingkang sampun dipun-damel dening tangan kekalihipun; lan tiyang kafir ngandika, 'Alangkah saénipun menawi rumiyin kawula punika siti'.",
+            "madura": "Saongghuna Kami ampon ngèngettaghi ka Ajunan (hè orèng kafir) parkara siksa sè semma', è arè manossa ngoladi apa sè ampon èlakoni sareng tanang duwâ'na; bân orèng kafir ngoca', 'Alangkah bhâghusâ mon dhâddhi abdi dhâddhi tana'.'",
+            "bali": "Sujati Tiang sampun ngelingang ring semeton (ih para jadma kafir) indik siksa sane sampun nampek, ring rahina jadma nyingakin napi sane sampun kakaryanin olih tangan kekalihipun; miwah jadma kafir mabaos, 'Sungguh becik yening dumun titiang dados tanah'.",
+            "bugis": "Sitonganna, Iddi purani mangngingekko ri iko (é tau kafere) azab iya macawé'é, ri esso tauwé mitai aga iya purani ripogau' ri duwa limanna; nennia tau kafere makkada, 'Massennu makessingngé rékko riyolo iya' mancaji tana'."
+          }
+        }
+      ]
+    },
+    {
+      "surah": 79,
+      "name": "An-Nazi'at",
+      "ayahs": [
+        {
+          "ayah": 1,
+          "arab": "وَٱلنَّٰزِعَٰتِ غَرْقًۭا",
+          "translations": {
+            "sunda": "Demi (para malaikat) anu nyabut (nyawa) kalawan kuat,",
+            "minangkabau": "Dami (malaikat-malaikat) nan mancabuik (nyao) jo kareh,",
+            "jawa": "Demi (para malaikat) ingkang nyabut (nyawanipun) kanthi kenceng,",
+            "madura": "Demi (para malâikat) sè nyabbut (nyabâ) kalabân kerras,",
+            "bali": "Demi (para malaikat) sane nyabut (jiwa) antuk kenceng,",
+            "bugis": "Dami (para malaeka') iya masseddé (nyawana) sibawa makkuasa,"
+          }
+        },
+        {
+          "ayah": 2,
+          "arab": "وَٱلنَّٰشِطَٰتِ نَشْطًۭا",
+          "translations": {
+            "sunda": "sareng (para malaikat) anu nyabut (nyawa) kalawan lemes,",
+            "minangkabau": "dan (malaikat-malaikat) nan mancabuik (nyao) jo lambuik,",
+            "jawa": "lan (para malaikat) ingkang nyabut (nyawanipun) kanthi alus,",
+            "madura": "bân (para malâikat) sè nyabbut (nyabâ) kalabân alos,",
+            "bali": "miwah (para malaikat) sane nyabut (jiwa) antuk alus,",
+            "bugis": "nennia (para malaeka') iya masseddé (nyawana) sibawa malemmé,"
+          }
+        },
+        {
+          "ayah": 3,
+          "arab": "وَٱلسَّٰبِحَٰتِ سَبْحًۭا",
+          "translations": {
+            "sunda": "sareng (para malaikat) anu turun ti langit kalawan gancang,",
+            "minangkabau": "dan (malaikat-malaikat) nan turun dari langik jo capek,",
+            "jawa": "lan (para malaikat) ingkang mandhap saking langit kanthi rikat,",
+            "madura": "bân (para malâikat) sè toron dâri langngè' kalabân ghâncang,",
+            "bali": "miwah (para malaikat) sane tedun saking langit antuk gelis,",
+            "bugis": "nennia (para malaeka') iya nonno' polé langi'é sibawa macca,"
+          }
+        },
+        {
+          "ayah": 4,
+          "arab": "فَٱلسَّٰبِقَٰتِ سَبْقًۭا",
+          "translations": {
+            "sunda": "sareng (para malaikat) anu miheulaan kalawan gancang,",
+            "minangkabau": "dan (malaikat-malaikat) nan mandahului jo kancang,",
+            "jawa": "lan (para malaikat) ingkang ndhisiki kanthi rikat,",
+            "madura": "bân (para malâikat) sè adâhuluwi kalabân ghâncang,",
+            "bali": "miwah (para malaikat) sane ngarepin antuk gelis,",
+            "bugis": "nennia (para malaeka') iya massolangi sibawa macca,"
+          }
+        },
+        {
+          "ayah": 5,
+          "arab": "فَٱلْمُدَبِّرَٰتِ أَمْرًۭا",
+          "translations": {
+            "sunda": "sareng (para malaikat) anu ngatur urusan (dunya).",
+            "minangkabau": "dan (malaikat-malaikat) nan maatur urusan (dunia).",
+            "jawa": "lan (para malaikat) ingkang ngatur urusan (dunya).",
+            "madura": "bân (para malâikat) sè ngator orosan (dhunnya).",
+            "bali": "miwah (para malaikat) sane ngatur urusan (gumine).",
+            "bugis": "nennia (para malaeka') iya mangngaturu urusang (linoé)."
+          }
+        },
+        {
+          "ayah": 6,
+          "arab": "يَوْمَ تَرْجُفُ ٱلرَّاجِفَةُ",
+          "translations": {
+            "sunda": "(Saéstuna aranjeun baris dihudangkeun) dina poé nalika tiupan kahiji ngaguncangkeun alam,",
+            "minangkabau": "(Sasungguahnyo kalian ka dibangkikan) pado ari kutiko tiupan patamo mangguncang alam,",
+            "jawa": "(Saèstu Panjenengan sami badhe dipun-tangèkaken) ing dinten nalika tiyupan sepisan ngguncangaken alam,",
+            "madura": "(Saongghuna bâ'na bhâkal èodhi'âghi) è arè nalèka tiupan sè partama ngaguncang alam,",
+            "bali": "(Sujati semeton jagi katangèkang) ring rahina rikala tiyupan kapertama nguncang jagat,",
+            "bugis": "(Sitonganna iko maelo' ripabettu) ri esso réttona pariyolo iya sipuloé mangnguncang linoé,"
+          }
+        },
+        {
+          "ayah": 7,
+          "arab": "تَتْبَعُهَا ٱلرَّادِفَةُ",
+          "translations": {
+            "sunda": "tiupan kahiji éta diiring ku tiupan kadua.",
+            "minangkabau": "tiupan patamo tu diiriangi dek tiupan kaduo.",
+            "jawa": "tiyupan sepisan punika dipun-iringi dening tiyupan kaping kalih.",
+            "madura": "tiupan sè partama jârèya èèrèng sareng tiupan sè kaduwâ'.",
+            "bali": "tiyupan kapertama punika kairing olih tiyupan kaping kalih.",
+            "bugis": "pariyolo iya sipuloéro ririnnungi ri pariyolo iya madduwaéro."
+          }
+        },
+        {
+          "ayah": 8,
+          "arab": "قُلُوبٌۭ يَوْمَئِذٍۢ وَاجِفَةٌ",
+          "translations": {
+            "sunda": "Haté manusa dina waktu éta kacida sieunna,",
+            "minangkabau": "Ati manusia pado wakatu tu sangaik takuik,",
+            "jawa": "Manah manungsa ing wekdal punika sanget ajrihipun,",
+            "madura": "Atè manossa è bâkto jârèya sanget tako'na,",
+            "bali": "Atin jadma ring galah punika sanget ajrihipun,",
+            "bugis": "Atinna tauwé ri wakuttuéro sanna' mattakutna,"
+          }
+        },
+        {
+          "ayah": 9,
+          "arab": "أَبْصَٰرُهَا خَٰشِعَةٌۭ",
+          "translations": {
+            "sunda": "Paningalna runday.",
+            "minangkabau": "Pandangan inyo tunduak.",
+            "jawa": "Pandanganipun tumungkul.",
+            "madura": "Pangoladhâ'na nondhuk.",
+            "bali": "Panyingakanipun nunduk.",
+            "bugis": "Pandanganna mattunru'."
+          }
+        },
+        {
+          "ayah": 10,
+          "arab": "يَقُولُونَ أَءِنَّا لَمَرْدُودُونَ فِى ٱلْحَافِرَةِ",
+          "translations": {
+            "sunda": "(Jalma-jalma kafir) ngomong, 'Naha saéstuna kami bener-bener dibalikeun kana kahirupan saméméhna?'",
+            "minangkabau": "(Urang-urang kapia) bakato, \"Apokoh kito sabana ka dikumbalian ka kaidupan nan samulo?\"",
+            "jawa": "(Para tiyang kafir) ngandika, 'Punapa saèstu kawula badhe dipun-wangsulaken dhateng kauripan ingkang kawitan?'",
+            "madura": "(Orèng-orèng kafir) ngoca', 'Ponapa saongghuna abdhi saèstu èbâliaghi ka kaodhi'ân sè samula?'",
+            "bali": "(Para jadma kafir) mabaos, 'Punapike sujati titiang saèstu kawangsulang ring kauripan sane kawitan?'",
+            "bugis": "(Tau-tau kafere) makkada, 'Aga sitonganna iya' tongengngé riwéréngngi lisu ri atuo iya mammulang?'"
+          }
+        },
+        {
+          "ayah": 11,
+          "arab": "أَءِذَا كُنَّا عِظَٰمًۭا نَّخِرَةًۭ",
+          "translations": {
+            "sunda": "Naha (bakal dihudangkeun ogé) lamun kami geus jadi tulang-belulang anu hancur lebur?'",
+            "minangkabau": "Apokoh (ka dibangkikan juo) apobilo kito alah manjadi tulang balulang nan ancuah lumuah?\"",
+            "jawa": "Punapa (badhe dipun-tangèkaken ugi) menawi kawula sampun dados balung ingkang ajur lebur?'",
+            "madura": "Ponapa (bhâkal èodhi'âghi jugâ) manabi abdhi ampon dhâddhi tolang-belulang sè ancur lumat?'",
+            "bali": "Punapike (jagi katangèkang taler) yening titiang sampun dados tulang belulang sane hancur lebur?'",
+            "bugis": "Aga (maelo' ripabettu to) rékko iya' purani mancaji buku-buku iya ancu' lumu'?"
+          }
+        },
+        {
+          "ayah": 12,
+          "arab": "قَالُوا۟ تِلْكَ إِذًۭا كَرَّةٌ خَاسِرَةٌۭ",
+          "translations": {
+            "sunda": "Maranéhna ngomong, 'Lamun kitu, éta téh hiji pangbalikan anu ngarugikeun'.",
+            "minangkabau": "Urang tu bakato, \"kalau baitu, itu adolah suatu pangumbalian nan marugian.\"",
+            "jawa": "Para tiyang ngandika, 'Menawi mekaten, punika satunggal pangwangsulan ingkang ngrugikaken'.",
+            "madura": "Orèng-orèng jârèya ngoca', 'Mon bânnya', jârèya sèttong pangabâliân sè marogi'.",
+            "bali": "Para jadma mabaos, 'Yening kadi punika, punika satunggal pangwangsulan sane ngrugikang'.",
+            "bugis": "Tau-taué makkada, 'Rékko kadiro, iyami séddi pangngaliso iya marugi'."
+          }
+        },
+        {
+          "ayah": 13,
+          "arab": "فَإِنَّمَا هِىَ زَجْرَةٌۭ وَٰحِدَةٌۭ",
+          "translations": {
+            "sunda": "Saéstuna pangbalikan éta téh ngan sakali tiupan wungkul,",
+            "minangkabau": "Sasungguahnyo pangumbalian tu hanyolah sakali tiupan sejo,",
+            "jawa": "Saèstu pangwangsulan punika namung sapisan tiyupan kemawon,",
+            "madura": "Saongghuna pangabâliân jârèya namong sakalè tiupan ngagghâ',",
+            "bali": "Sujati pangwangsulan punika wantah sapisan tiyupan kemanten,",
+            "bugis": "Sitonganna, pangngalisoéro bannami séddi sipulo bawang,"
+          }
+        },
+        {
+          "ayah": 14,
+          "arab": "فَإِذَا هُم بِٱلسَّاهِرَةِ",
+          "translations": {
+            "sunda": "mangka kalawan sakedapan maranéhna hirup deui di luhur bumi.",
+            "minangkabau": "mako jo satangkaih inyo iduik baliak di pamukaan bumi.",
+            "jawa": "mangka kanthi sakedhap para tiyang gesang malih ing nginggil bumi.",
+            "madura": "mangka kalabân sakadhep orèng-orèng jârèya odhi' polè è attassa bhumi.",
+            "bali": "raris antuk sakedap para jadma urip malih ring duur gumine.",
+            "bugis": "nappa sibawa sita' tau-taué tuo sulewé ri yasé'na tanaé."
+          }
+        },
+        {
+          "ayah": 15,
+          "arab": "هَلْ أَتَىٰكَ حَدِيثُ مُوسَىٰٓ",
+          "translations": {
+            "sunda": "Naha geus nepi ka anjeun (hé Muhammad) carita Musa?",
+            "minangkabau": "Apokoh alah sampai kapado angkau (Muhammad) carito Musa?",
+            "jawa": "Punapa sampun dumugi dhateng Panjenengan (hé Muhammad) cariyos Musa?",
+            "madura": "Ponapa ampon dhâpa' ka Ajunan (hè Muhammad) carèta Musa?",
+            "bali": "Punapike sampun rauh ring Ida (ih Muhammad) carita Musa?",
+            "bugis": "Aga purani polé ri idi' (é Muhammad) caritana Musa?"
+          }
+        },
+        {
+          "ayah": 16,
+          "arab": "إِذْ نَادَىٰهُ رَبُّهُۥ بِٱلْوَادِ ٱلْمُقَدَّسِ طُوًى",
+          "translations": {
+            "sunda": "Nalika Pangeranna ngageroan anjeunna di lebak suci, nyaéta Lebak Thuwa;",
+            "minangkabau": "Tatkalo Tuhannyo mamanggia inyo di lambah suci iyolah Lambah Thuwa;",
+            "jawa": "Nalika Pangeranipun ngundang piyambakipun ing lebak suci, inggih punika Lebak Thuwa;",
+            "madura": "Nalèka Pangèranna ngolok orèngnga è lembâ soccè, jârèya Lembâ Thuwa;",
+            "bali": "Rikala Ida sane ngardinin ida ngundang ida ring lembah suci, inggih punika Lembah Thuwa;",
+            "bugis": "Riyolona Puangna mangngobbii aléna ri lompo' iya mapaccingngé, iyami Lompo' Thuwa;"
+          }
+        },
+        {
+          "ayah": 17,
+          "arab": "ٱذْهَبْ إِلَىٰ فِرْعَوْنَ إِنَّهُۥ طَغَىٰ",
+          "translations": {
+            "sunda": "'Angkat ka Fir'aun, saéstuna anjeunna geus ngalangkung wates,",
+            "minangkabau": "\"Pailah angkau kapado Fir'aun, sasungguahnyo inyo alah malampaui bateh,",
+            "jawa": "'Tindak dhateng Fir'aun, saèstu piyambakipun sampun nglangkungi wates,",
+            "madura": "'Angkat ka Fir'aun, saongghuna orèngnga ampon ngalangkong bates,",
+            "bali": "'Lumampah ring Fir'aun, sujati ida sampun nglangkungin wates,",
+            "bugis": "'Laoko ri Fir'aun, sitonganna aléna purani mallewai bate'é,"
+          }
+        },
+        {
+          "ayah": 18,
+          "arab": "فَقُلْ هَل لَّكَ إِلَىٰٓ أَن تَزَكَّىٰ",
+          "translations": {
+            "sunda": "sarta dawuhkeun (ka Fir'aun), 'Naha aya kahayang pikeun anjeun ngabersihkeun diri (tina kasasatan)'.",
+            "minangkabau": "dan katokanlah (kapado Fir'aun), 'Adokoh kainginan dek angkau untuak mambarasiahan diri (dari kasasek)'.",
+            "jawa": "lan dhawuhna (dhateng Fir'aun), 'Punapa wonten kekajengan kangge Panjenengan ngresiki dhiri (saking kasasar)'.",
+            "madura": "bân dâbu'agi (ka Fir'aun), 'Ponapa bâdâ kaènginan ka'angghuy Ajunan abhersè'è abâ' (dâri kasasar)'.",
+            "bali": "miwah ngandika (ring Fir'aun), 'Punapike wenten kayun kangge Ida ngresikang raga (saking kasasar)'.",
+            "bugis": "nennia powadai (ri Fir'aun), 'Aga engka pangngélo ri idi' untu' mappaccingngi alé (polé kasala)'."
+          }
+        },
+        {
+          "ayah": 19,
+          "arab": "وَأَهْدِيَكَ إِلَىٰ رَبِّكَ فَتَخْشَىٰ",
+          "translations": {
+            "sunda": "Sareng anjeun baris ku abdi pimpin ka jalan Pangeran anjeun, sangkan anjeun sieun ka Anjeunna?'",
+            "minangkabau": "\"dan angkau ka ambo pimpin ka jalan Tuhan angkau supayo angkau takuik kapado-Nyo?\"",
+            "jawa": "Lan Panjenengan badhe kawula tuntun dhateng margi Pangeran Panjenengan, supados Panjenengan ajrih dhateng Piyambakipun?'",
+            "madura": "Bân Ajunan bhâkal èpimpin sareng abdhi ka jalan Pangèran Ajunan, sopajâ Ajunan tako' ka Ajunan?'",
+            "bali": "Miwah Ida jagi tuntun titiang dhateng margi Ida sane ngardinin Ida, mangda Ida ajrih ring Ida?'",
+            "bugis": "Nennia idi' maelo' upimping ri laleng Puangmu, kullé idi' mattakut ri aléna?'"
+          }
+        },
+        {
+          "ayah": 20,
+          "arab": "فَأَرَىٰهُ ٱلْءَايَةَ ٱلْكُبْرَىٰ",
+          "translations": {
+            "sunda": "Tuluy Musa némbongkeun ka anjeunna mujijat anu gedé.",
+            "minangkabau": "Lalu Musa mampaliekan kapado inyo mukjizat nan gadang.",
+            "jawa": "Lajeng Musa nedahaken dhateng piyambakipun mukjizat ingkang ageng.",
+            "madura": "Tuluy Musa nampèlaghi ka orèngnga mu'jizat sè rajâ.",
+            "bali": "Raris Musa nyinahang ring ida mukjizat sane ageng.",
+            "bugis": "Nappa Musa pappaitangngi ri aléna mukjiza iya lompoé."
+          }
+        },
+        {
+          "ayah": 21,
+          "arab": "فَكَذَّبَ وَعَصَىٰ",
+          "translations": {
+            "sunda": "Tapi Fir'aun ngabohongkeun sarta durhaka.",
+            "minangkabau": "Tatapi Fir'aun mandutoan dan mandurahakoi.",
+            "jawa": "Nanging Fir'aun ngapusi lan duraka.",
+            "madura": "Tape Fir'aun ngabhusaghi bân durhaka.",
+            "bali": "Nanging Fir'aun ngapusin miwah durhaka.",
+            "bugis": "Iyakiya Fir'aun mappabéloi nennia durhaka."
+          }
+        },
+        {
+          "ayah": 22,
+          "arab": "ثُمَّ أَدْبَرَ يَسْعَىٰ",
+          "translations": {
+            "sunda": "Tuluy anjeunna malik bari usaha nantang (Musa).",
+            "minangkabau": "Kudian inyo bapaliang sambia bausaho manantang (Musa).",
+            "jawa": "Lajeng piyambakipun malik saraya usaha nantang (Musa).",
+            "madura": "Tuluy orèngnga malèng sambè abhâsa nantang (Musa).",
+            "bali": "Raris ida malik saha usaha nantang (Musa).",
+            "bugis": "Nappa aléna massuli sambari mausaha mattantang (Musa)."
+          }
+        },
+        {
+          "ayah": 23,
+          "arab": "فَحَشَرَ فَنَادَىٰ",
+          "translations": {
+            "sunda": "Mangka anjeunna ngumpulkeun (pamingpin-pamingpinna) tuluy ngageroan kaumna.",
+            "minangkabau": "Mako inyo mangumpuan (pambasa-pambasanyo) lalu basaru mamanggia kaumnyo.",
+            "jawa": "Mangka piyambakipun ngempalaken (para punggawanipun) lajeng ngundang kaumipun.",
+            "madura": "Mangka orèngnga ngompollaghi (pambesar-pambesarna) tuluy ngolok kaomma.",
+            "bali": "Maka ida ngempulang (para punggawanipun) raris ngundang kaulanipun.",
+            "bugis": "Nappa aléna mappasiduppu (punggawana) nappa mangngobbii kaunna."
+          }
+        },
+        {
+          "ayah": 24,
+          "arab": "فَقَالَ أَنَا۠ رَبُّكُمُ ٱلْأَعْلَىٰ",
+          "translations": {
+            "sunda": "(Bari) ngomong, 'Abdi téh pangeran aranjeun anu pangluhurna'.",
+            "minangkabau": "(sambia) bakato, 'Ambolah tuhan kalian nan paliang tinggi.'",
+            "jawa": "Mangka piyambakipun ngandika, 'Kawula punika Pangeran Panjenengan ingkang paling inggil'.",
+            "madura": "Mangka orèngnga ngoca', 'Abdhi rèya Pangèran bâ'na sè palèng tèngghi'.",
+            "bali": "Maka ida mabaos, 'Titiang punika Ida Sang Hyang Widi Wasa semetone sane pinih tegeh'.",
+            "bugis": "Nappa aléna makkada, 'Iyya'ni Puangmu iya kaminang matanré'."
+          }
+        },
+        {
+          "ayah": 25,
+          "arab": "فَأَخَذَهُ ٱللَّهُ نَكَالَ ٱلْءَاخِرَةِ وَٱلْأُولَىٰٓ",
+          "translations": {
+            "sunda": "Mangka Allah nyiksa anjeunna ku siksa (di) akhirat jeung (di) dunya.",
+            "minangkabau": "Mako Allah maazab inyo jo azab di akhirak jo azab di dunia.",
+            "jawa": "Mangka Allah nyiksa piyambakipun kanthi siksa (ing) akhirat lan (ing) donya.",
+            "madura": "Mangka Allah nyèksa orèngnga kalabân siksa (è) akhèrat bân (è) dhunnya.",
+            "bali": "Maka Ida Sang Hyang Widi Wasa nyiksa ida antuk siksa (ring) akhirat miwah (ring) gumine.",
+            "bugis": "Nappa Puang Alla Ta'ala massessai aléna sibawa asessa ri akhéra' nennia ri linoé."
+          }
+        },
+        {
+          "ayah": 26,
+          "arab": "إِنَّ فِى ذَٰلِكَ لَعِبْرَةًۭ لِّمَن يَخْشَىٰٓ",
+          "translations": {
+            "sunda": "Saéstuna dina (kajadian) éta téh aya palajaran pikeun jalma anu sieun (ka Pangeranna).",
+            "minangkabau": "Sasungguahnyo pado nan baitu tu tadapek palajaran untuak urang nan takuik (kapado Tuhannyo).",
+            "jawa": "Saèstu ing (kedadosan) menika wonten piwulang kangge tiyang ingkang ajrih (dhateng Pangeranipun).",
+            "madura": "Saongghuna è (kajâdhiân) jârèya bâdâ palajaran ka'angghuy orèng sè tako' (ka Pangèranna).",
+            "bali": "Sujati ring (kahanan) punika wenten piwulang kangge jadma sane ajrih (ring Ida sane ngardinin ida).",
+            "bugis": "Sitonganna, ri (kajajiyang)éro engka pappagguru untu' tau iya mattakut (ri Puangna)."
+          }
+        },
+        {
+          "ayah": 27,
+          "arab": "ءَأَنتُمْ أَشَدُّ خَلْقًا أَمِ ٱلسَّمَآءُ ۚ بَنَىٰهَا",
+          "translations": {
+            "sunda": "Naha aranjeun leuwih hésé diciptakeunana atawa langit? (Allah) geus ngadegkeunana,",
+            "minangkabau": "Apokoh kalian labiah sulik panciptaannyo ataukah langik? (Allah) alah mandirian nyo,",
+            "jawa": "Punapa Panjenengan sami langkung angel dipunciptakaken tinimbang langit? (Allah) sampun ngadegaken,",
+            "madura": "Ponapa bâ'na lebbi sosah èciptaaghi otabâ langngè'? (Allah) ampon madegâghi,",
+            "bali": "Punapike semeton langkung angel kaciptaang tinimbang langit? (Ida Sang Hyang Widi Wasa) sampun ngadegang,",
+            "bugis": "Aga iko lebbi mapella ripajjama otabâ langi'é? (Puang Alla Ta'ala) purani patettongngi,"
+          }
+        },
+        {
+          "ayah": 28,
+          "arab": "رَفَعَ سَمْكَهَا فَسَوَّىٰهَا",
+          "translations": {
+            "sunda": "Anjeunna ngaluhurkeun bangunanna, tuluy nyampurnakeunana,",
+            "minangkabau": "Inyo maninggian bangunannyo lalu manyampurnoan nyo,",
+            "jawa": "Piyambakipun nginggilaken bangunannipun lajeng nyampurnakaken,",
+            "madura": "Ajunan manèngghi bangunanna tuluy nyamporna'aghi,",
+            "bali": "Ida nginggilhang bangunannipun raris nyampurnayang,",
+            "bugis": "Aléna patanréi bangunanna nappa napaccappui,"
+          }
+        },
+        {
+          "ayah": 29,
+          "arab": "وَأَغْطَشَ لَيْلَهَا وَأَخْرَجَ ضُحَىٰهَا",
+          "translations": {
+            "sunda": "sareng Anjeunna ngajadikeun peutingna poék gulita, sarta ngajadikeun beurangna caang benderang.",
+            "minangkabau": "dan Inyo manjadian malamnyo galok gulito, dan manjadian siangnyo tarang bandarang.",
+            "jawa": "lan Piyambakipun damel dalunipun peteng ndedet, lan damel rinaipun padhang benderang.",
+            "madura": "bân Ajunan ajhâdhi malemma petteng ghulita, bân ajhâdhi siyangnga terrang.",
+            "bali": "miwah Ida ngaryanin wenginnipun peteng dedet, miwah ngaryanin rahinaipun galang benderang.",
+            "bugis": "nennia aléna pajjama wenninna mapettang sanna', nennia pajjama essona macca sanna'."
+          }
+        },
+        {
+          "ayah": 30,
+          "arab": "وَٱلْأَرْضَ بَعْدَ ذَٰلِكَ دَحَىٰهَآ",
+          "translations": {
+            "sunda": "Sareng bumi sanggeus éta téh dihamparkeun ku Anjeunna.",
+            "minangkabau": "Dan bumi sasudah itu dihamparan-Nyo.",
+            "jawa": "Lan bumi sasampunipun menika dipunhamparaken dening Piyambakipun.",
+            "madura": "Bân bhumi saellana jârèya èhamparaghi sareng Ajunan.",
+            "bali": "Miwah gumine sasampun punika kaamparang olih Ida.",
+            "bugis": "Nennia tanaé puraiéro riamparang ri aléna."
+          }
+        },
+        {
+          "ayah": 31,
+          "arab": "أَخْرَجَ مِنْهَا مَآءَهَا وَمَرْعَىٰهَا",
+          "translations": {
+            "sunda": "Anjeunna ngalirkeun tina (bumi) éta cai (mata cai)na, sarta (numbuhkeun) tutuwuhanana.",
+            "minangkabau": "Inyo mamancaran daripado nyo mato aianyo, dan (manumbuahan) tumbuahan-tumbuhannyo.",
+            "jawa": "Piyambakipun ngaliraken saking (bumi) menika toya (tuk)ipun, lan (nuwuhaken) tetuwuhanipun.",
+            "madura": "Ajunan ngalèraghi dâri (bhumi) jârèya aèng (mata aèng)na, bân (nombuwâghi) tanemannna.",
+            "bali": "Ida ngalirahang saking (gumine) punika toya (tuk)ipun, miwah (nuwuhang) tetanduranipun.",
+            "bugis": "Aléna passolo'i polé (tanaé)éro uwai (mata uwai)na, nennia (patuwai) tanet-tanettanna."
+          }
+        },
+        {
+          "ayah": 32,
+          "arab": "وَٱلْجِبَالَ أَرْسَىٰهَا",
+          "translations": {
+            "sunda": "Sareng gunung-gunung dipancangkan ku Anjeunna kalawan teguh,",
+            "minangkabau": "Dan gunuang-gunuang dipancang-Nyo jo taguah,",
+            "jawa": "Lan gunung-gunung dipunpancang dening Piyambakipun kanthi teguh,",
+            "madura": "Bân ghunong-ghunong èpancang sareng Ajunan kalabân teggu',",
+            "bali": "Miwah gunung-gunung kapancang olih Ida antuk kukuh,",
+            "bugis": "Nennia bulu-bulué ripancang ri aléna sibawa makkuasa,"
+          }
+        },
+        {
+          "ayah": 33,
+          "arab": "مَتَٰعًۭا لَّكُمْ وَلِأَنْعَٰمِكُمْ",
+          "translations": {
+            "sunda": "(sadayana éta) pikeun kasenangan aranjeun sarta pikeun ingon-ingon aranjeun.",
+            "minangkabau": "(sadoyo itu) untuak kasanangan kalian dan untuak binatang-binatang tanak kalian.",
+            "jawa": "(sedaya menika) kangge kasenengan Panjenengan sami saha kangge ingon-ingon Panjenengan sami.",
+            "madura": "(sadhâjâ jârèya) ka'angghuy kasenangan bâ'na bân ka'angghuy binatang-binatang ternak bâ'na.",
+            "bali": "(sami punika) kangge kasenengan semeton miwah kangge beburon ingon semetone.",
+            "bugis": "(sininnaéro) untu' kasennangeng iko nennia untu' olokolo'-olokolo' piara iko."
+          }
+        },
+        {
+          "ayah": 34,
+          "arab": "فَإِذَا جَآءَتِ ٱلطَّآمَّةُ ٱلْكُبْرَىٰ",
+          "translations": {
+            "sunda": "Mangka nalika malapetaka anu kacida gedéna (poé kiamat) geus datang.",
+            "minangkabau": "Mako apobilo malapatako nan sangaik gadang (ari kiamat) alah datang.",
+            "jawa": "Mangka nalika malapetaka ingkang sanget ageng (dinten kiamat) sampun rawuh.",
+            "madura": "Mangka manabi malapetaka sè sanget rajâ (arè kiamat) ampon dâteng.",
+            "bali": "Maka rikala malapetaka sane sanget ageng (rahina kiamat) sampun rauh.",
+            "bugis": "Nappa rékko poléni balancana iya lompo sanna'é (esso kiamat)."
+          }
+        },
+        {
+          "ayah": 35,
+          "arab": "يَوْمَ يَتَذَكَّرُ ٱلْإِنسَٰنُ مَا سَعَىٰ",
+          "translations": {
+            "sunda": "Dina poé (nalika) manusa émut kana naon anu geus dipigawéna,",
+            "minangkabau": "Pado ari (kutiko) manusia taingek akan apo nan alah dikarajoan nyo,",
+            "jawa": "Ing dinten (nalika) manungsa emut dhateng punapa ingkang sampun dipun-damel,",
+            "madura": "È arè (nalèka) manossa ènget ka apa sè ampon èlakoni,",
+            "bali": "Ring rahina (rikala) jadma eling ring napi sane sampun kakaryanin,",
+            "bugis": "Ri esso (réttona) tauwé maingek aga iya purani ripogau',"
+          }
+        },
+        {
+          "ayah": 36,
+          "arab": "وَبُرِّزَتِ ٱلْجَحِيمُ لِمَن يَرَىٰ",
+          "translations": {
+            "sunda": "sarta naraka ditembongkeun kalawan jelas ka unggal jalma anu ningali.",
+            "minangkabau": "dan dipaliekan narako jo jaleh kapado satiok urang nan maliek.",
+            "jawa": "lan neraka dipuntedahaken kanthi cetha dhateng saben tiyang ingkang sumerep.",
+            "madura": "bân naraka ètampèlaghi kalabân jellas ka sabbân orèng sè ngoladi.",
+            "bali": "miwah neraka kacingak antuk jelas ring saben jadma sane nyingakin.",
+            "bugis": "nennia narakoé ripaitang sibawa manessa ri tungke' tau iya mitai."
+          }
+        },
+        {
+          "ayah": 37,
+          "arab": "فَأَمَّا مَن طَغَىٰ",
+          "translations": {
+            "sunda": "Mangka adapun jalma anu ngalangkung wates,",
+            "minangkabau": "Mako adapun urang nan malampaui bateh,",
+            "jawa": "Mangka adapun tiyang ingkang nglangkungi wates,",
+            "madura": "Mangka adapon orèng sè ngalangkong bates,",
+            "bali": "Maka adapun jadma sane nglangkungin wates,",
+            "bugis": "Nappa adappunna tau iya mallewai bate'é,"
+          }
+        },
+        {
+          "ayah": 38,
+          "arab": "وَءَاثَرَ ٱلْحَيَوٰةَ ٱلدُّنْيَا",
+          "translations": {
+            "sunda": "sarta leuwih ngautamakeun kahirupan dunya,",
+            "minangkabau": "dan labiah mautamoan kaidupan dunia,",
+            "jawa": "lan langkung ngutamakaken kauripan donya,",
+            "madura": "bân lebbi ngotama'aghi kaodhi'ân dhunnya,",
+            "bali": "miwah langkung ngutamayang kauripan gumine,",
+            "bugis": "nennia lebbi napentingngi atuo linoé,"
+          }
+        },
+        {
+          "ayah": 39,
+          "arab": "فَإِنَّ ٱلْجَحِيمَ هِىَ ٱلْمَأْوَىٰ",
+          "translations": {
+            "sunda": "mangka saéstuna naraka téh tempat cicingna.",
+            "minangkabau": "mako sasungguahnyo narakolah tampek tingganyo.",
+            "jawa": "mangka saèstu neraka punika papan manggenipun.",
+            "madura": "mangka saongghuna naraka jârèya kennengngan ngennengnga.",
+            "bali": "maka sujati neraka punika genah menengipun.",
+            "bugis": "nappa sitonganna, narakoami onrong monroé."
+          }
+        },
+        {
+          "ayah": 40,
+          "arab": "وَأَمَّا مَنْ خَافَ مَقَامَ رَبِّهِۦ وَنَهَى ٱلنَّفْسَ عَنِ ٱلْهَوَىٰ",
+          "translations": {
+            "sunda": "Sareng adapun jalma-jalma anu sieun kana kaagungan Pangeranna sarta nahan diri tina kahayang hawa nafsuna,",
+            "minangkabau": "Dan adapun urang-urang nan takuik kapado kabasaran Tuhannyo dan manahan diri dari kainginan awo nafsunyo,",
+            "jawa": "Lan adapun para tiyang ingkang ajrih dhateng kaagungan Pangeranipun lan nahan dhiri saking kekajengan hawa nafsunipun,",
+            "madura": "Bân adapon orèng-orèng sè tako' ka kaagungan Pangèranna bân nahan abâ' dâri kaènginan hawa nafsuna,",
+            "bali": "Miwah adapun para jadma sane ajrih ring kaagungan Ida sane ngardinin ida miwah nahan raga saking kayun hawa nafsunipun,",
+            "bugis": "Nennia adappunna tau-tau iya mattakut ri kalompoang Puangna nennia mattahangi alé polé pangngélo hawa nafsuna,"
+          }
+        },
+        {
+          "ayah": 41,
+          "arab": "فَإِنَّ ٱلْجَنَّةَ هِىَ ٱلْمَأْوَىٰ",
+          "translations": {
+            "sunda": "mangka saéstuna surga téh tempat cicingna.",
+            "minangkabau": "mako sasungguahnyo suragolah tampek tingganyo.",
+            "jawa": "mangka saèstu swarga punika papan manggenipun.",
+            "madura": "mangka saongghuna swargha jârèya kennengngan ngennengnga.",
+            "bali": "maka sujati swarga punika genah menengipun.",
+            "bugis": "nappa sitonganna, surugaami onrong monroé."
+          }
+        },
+        {
+          "ayah": 42,
+          "arab": "يَسْـَٔلُونَكَ عَنِ ٱلسَّاعَةِ أَيَّانَ مُرْسَىٰهَا",
+          "translations": {
+            "sunda": "(Jalma-jalma kafir) naros ka anjeun (hé Muhammad) ngeunaan poé hudang deui, iraha kajadianana?",
+            "minangkabau": "(Urang-urang kapia) batanyo kapado angkau (Muhammad) tantang ari babangkik, bilo kajadiannyo?",
+            "jawa": "(Para tiyang kafir) tanglet dhateng Panjenengan (hé Muhammad) bab dinten tangi malih, kapan kelampahanipun?",
+            "madura": "(Orèng-orèng kafir) atanya ka Ajunan (hè Muhammad) parkara arè odhi' polè, bila kajâdhiânna?",
+            "bali": "(Para jadma kafir) mataken ring Ida (ih Muhammad) indik rahina matangi malih, pidan kelampahanipun?",
+            "bugis": "(Tau-tau kafere) makkutanang ri idi' (é Muhammad) passalenna esso ripabattu, pégai kajajiyangngé?"
+          }
+        },
+        {
+          "ayah": 43,
+          "arab": "فِيمَ أَنتَ مِن ذِكْرَىٰهَآ",
+          "translations": {
+            "sunda": "Saha anjeun (sangkan) bisa nyebutkeun (waktuna)?",
+            "minangkabau": "Siapokoh angkau (mako) dapek manyabuik (waktu nyo)?",
+            "jawa": "Sinten Panjenengan (mila) saged nyebutaken (wekdalipun)?",
+            "madura": "Sapa bâ'na (mangka) bisa nyebbutaghi (bâktona)?",
+            "bali": "Sira Ida (maka) prasida nyebutang (galahipun)?",
+            "bugis": "Nigi idi' (nappa) ulléi mappabuttu'i (wakuttunna)?"
+          }
+        },
+        {
+          "ayah": 44,
+          "arab": "إِلَىٰ رَبِّكَ مُنتَهَىٰهَآ",
+          "translations": {
+            "sunda": "Ka Pangeran anjeun wungkul dibalikeun tungtungna (panangtuan waktuna).",
+            "minangkabau": "Kapado Tuhan angkau sajolah dikumbalian kasudahannyo (katantuan waktunyo).",
+            "jawa": "Dhateng Pangeran Panjenengan kemawon dipunwangsulaken pungkasanipun (katentuan wekdalipun).",
+            "madura": "Ka Pangèran Ajunan ngagghâ' èbâliaghi kasoddhâ'na (katentowan bâktona).",
+            "bali": "Ring Ida sane ngardinin Ida kemanten kawangsulang pungkasanipun (katentuan galahipun).",
+            "bugis": "Ri Puangmu bawangngi riwéréngngi paccappunna (pattentunna wakuttunna)."
+          }
+        },
+        {
+          "ayah": 45,
+          "arab": "إِنَّمَآ أَنتَ مُنذِرُ مَن يَخْشَىٰهَا",
+          "translations": {
+            "sunda": "Anjeun téh ngan ukur nu méré pépéling pikeun saha anu sieun kana (poé hudang deui) éta.",
+            "minangkabau": "Angkau hanyolah pamberi paringatan untuak sia nan takuik kapado (ari babangkik) itu.",
+            "jawa": "Panjenengan namung juru paring pepéling kangge sinten ingkang ajrih dhateng (dinten tangi malih) menika.",
+            "madura": "Ajunan namong pamberri pènget ka'angghuy sing sapa sè tako' ka (arè odhi' polè) jârèya.",
+            "bali": "Ida wantah juru ngelingang kangge sira sane ajrih ring (rahina matangi malih) punika.",
+            "bugis": "Idi' bannami pappangngingek untu' nigi-nigi iya mattakut ri (esso ripabattu)éro."
+          }
+        },
+        {
+          "ayah": 46,
+          "arab": "كَأَنَّهُمْ يَوْمَ يَرَوْنَهَا لَمْ يَلْبَثُوٓا۟ إِلَّا عَشِيَّةً أَوْ ضُحَىٰهَا",
+          "translations": {
+            "sunda": "Dina poé maranéhna ningali (poé hudang deui) éta, maranéhna ngarasa saolah-olah henteu cicing (di dunya) iwal ti (sakedeung) dina waktu soré atawa isukna.",
+            "minangkabau": "Pado ari inyo maliek (ari babangkik) itu, inyo maraso saolah-olah indak tingga (di dunia) malainkan (saketek sejo) di wakatu sanjo atau pagi harinyo.",
+            "jawa": "Ing dinten para tiyang sumerep (dinten tangi malih) menika, para tiyang rumaos kados-kados boten manggen (ing donya) kejawi (sakedhap kemawon) ing wekdal sonten utawi enjingipun.",
+            "madura": "È arè orèng-orèng jârèya ngoladi (arè odhi' polè) jârèya, orèng-orèng jârèya ngarassa saolah-olah ta' ngenneng (è dhunnya) kajhâbâ (sakadhep ngagghâ') è bâkto sorè otabâ pagghina.",
+            "bali": "Ring rahina para jadma nyingakin (rahina matangi malih) punika, para jadma marasa kadi-kadi tan meneng (ring gumine) sajabaning (sakedap kemanten) ring galah sanja utawi semengipun.",
+            "bugis": "Ri esso tau-taué mitai (esso ripabattu)éro, tau-taué masseddingi barasa dé' monro (ri linoé) salaingngé (siccu' bawang) ri wakuttu arawéngngé otabâ éléé."
+          }
+        }
+      ]
+    },
+    {
+      "surah": 80,
+      "name": "'Abasa",
+      "ayahs": [
+        {
+          "ayah": 1,
+          "arab": "عَبَسَ وَتَوَلَّىٰٓ",
+          "translations": {
+            "sunda": "Anjeunna (Muhammad) bermuka masam sarta malik,",
+            "minangkabau": "Inyo (Muhammad) bamuko masam dan bapaliang,",
+            "jawa": "Piyambakipun (Muhammad) bermuka masam lan malik,",
+            "madura": "Orèngnga (Muhammad) bermuka masam bân malèng,",
+            "bali": "Ida (Muhammad) bermuka masam miwah malik,",
+            "bugis": "Aléna (Muhammad) maccule' liwa' nennia massuli,"
+          }
+        },
+        {
+          "ayah": 2,
+          "arab": "أَن جَآءَهُ ٱلْأَعْمَىٰ",
+          "translations": {
+            "sunda": "lantaran geus datang saurang tunanétra ka anjeunna.",
+            "minangkabau": "karano alah datang saurang buto kapado inyo.",
+            "jawa": "amargi sampun rawuh satunggal tiyang wuta dhateng piyambakipun.",
+            "madura": "karana ampon dâteng sèttong orèng buta ka orèngnga.",
+            "bali": "duaning sampun rauh satunggal jadma buta ring ida.",
+            "bugis": "nasaba purani polé séddi tau buta ri aléna."
+          }
+        },
+        {
+          "ayah": 3,
+          "arab": "وَمَا يُدْرِيكَ لَعَلَّهُۥ يَزَّكَّىٰٓ",
+          "translations": {
+            "sunda": "Naon anu ngabéjaan ka anjeun, meureun anjeunna hayang ngabersihkeun dirina (tina dosa),",
+            "minangkabau": "Apo nan mambaritau angkau, barangkali inyo handak mambarasiahan dirinyo (dari doso),",
+            "jawa": "Punapa ingkang paring warta dhateng Panjenengan, mbokmenawi piyambakipun kersa ngresiki dhirinipun (saking dosa),",
+            "madura": "Apa sè ngabherri' taoh ka Ajunan, bhâkal bâdâ orèngnga terro abhersè'è abâ'na (dâri dhosa),",
+            "bali": "Napi sane nguningin Ida, manawi ida kayun ngresikang raganipun (saking dosa),",
+            "bugis": "Aga iya mappabittai idi', barangkali aléna maélo'i mappaccingngi aléna (polé dosa),"
+          }
+        },
+        {
+          "ayah": 4,
+          "arab": "أَوْ يَذَّكَّرُ فَتَنفَعَهُ ٱلذِّكْرَىٰٓ",
+          "translations": {
+            "sunda": "atawa anjeunna (hayang) meunang pépéling, tuluy pépéling éta ngamafaatkeun ka anjeunna?",
+            "minangkabau": "atau inyo (handak) mandapek pangajaran, lalu pangajaran itu mambari manfaat kapado inyo?",
+            "jawa": "utawi piyambakipun (kersa) pikantuk piwulang, lajeng piwulang menika paring manfaat dhateng piyambakipun?",
+            "madura": "otabâ orèngnga (terro) ollè pangajhâr, tuluy pangajhâr jârèya aberri' manfaat ka orèngnga?",
+            "bali": "utawi ida (kayun) polih piwulang, raris piwulang punika ngicenin manfaat ring ida?",
+            "bugis": "otabâ aléna (maélo'i) mancaji pappagguru, nappa pappagguruéro mabbéré manfaat ri aléna?"
+          }
+        },
+        {
+          "ayah": 5,
+          "arab": "أَمَّا مَنِ ٱسْتَغْنَىٰ",
+          "translations": {
+            "sunda": "Mangka adapun jalma anu ngarasa dirina serba cukup,",
+            "minangkabau": "Mako adapun urang nan maraso dirinyo sarbo cukuik,",
+            "jawa": "Mangka adapun tiyang ingkang rumaos dhirinipun serba cekap,",
+            "madura": "Mangka adapon orèng sè ngarassa abâ'na serba cokop,",
+            "bali": "Maka adapun jadma sane marasa raganipun serba cukup,",
+            "bugis": "Nappa adappunna tau iya masseddingi aléna serba coppo',"
+          }
+        },
+        {
+          "ayah": 6,
+          "arab": "فَأَنتَ لَهُۥ تَصَدَّىٰ",
+          "translations": {
+            "sunda": "mangka anjeun ngaladenan anjeunna.",
+            "minangkabau": "mako angkau malayani inyo.",
+            "jawa": "mangka Panjenengan ngladosi piyambakipun.",
+            "madura": "mangka Ajunan ngaladhâni orèngnga.",
+            "bali": "maka Ida ngaladenin ida.",
+            "bugis": "nappa idi' mattampai aléna."
+          }
+        },
+        {
+          "ayah": 7,
+          "arab": "وَمَا عَلَيْكَ أَلَّا يَزَّكَّىٰ",
+          "translations": {
+            "sunda": "Padahal taya (celaan) ka anjeun lamun anjeunna henteu ngabersihkeun diri (iman).",
+            "minangkabau": "Padahal indak ado (celaan) ateh angkau kalau inyo indak mambarasiahan diri (baiman).",
+            "jawa": "Padahal boten wonten (celaan) dhateng Panjenengan menawi piyambakipun boten ngresiki dhiri (iman).",
+            "madura": "Padhâ'âl ta' bâdâ (celaan) ka Ajunan mon orèngnga ta' abhersè'è abâ' (iman).",
+            "bali": "Padahal tan wenten (celaan) ring Ida yening ida tan ngresikang raga (iman).",
+            "bugis": "Padahâ dé' engka (cela) ri idi' rékko aléna dé' mappaccingngi alé (mangngimang)."
+          }
+        },
+        {
+          "ayah": 8,
+          "arab": "وَأَمَّا مَن جَآءَكَ يَسْعَىٰ",
+          "translations": {
+            "sunda": "Sareng adapun jalma anu datang ka anjeun kalawan gancang (pikeun meunang pépéling),",
+            "minangkabau": "Dan adapun urang nan datang kapado angkau jo basagiro (untuak mandapek pangajaran),",
+            "jawa": "Lan adapun tiyang ingkang rawuh dhateng Panjenengan kanthi enggal (kangge pikantuk piwulang),",
+            "madura": "Bân adapon orèng sè dâteng ka Ajunan kalabân ghâncang (ka'angghuy ollè pangajhâr),",
+            "bali": "Miwah adapun jadma sane rauh ring Ida antuk gelis (kangge polih piwulang),",
+            "bugis": "Nennia adappunna tau iya polé ri idi' sibawa macca (untu' mancaji pappagguru),"
+          }
+        },
+        {
+          "ayah": 9,
+          "arab": "وَهُوَ يَخْشَىٰ",
+          "translations": {
+            "sunda": "bari anjeunna sieun ka (Allah),",
+            "minangkabau": "sadang inyo takuik kapado (Allah),",
+            "jawa": "saha piyambakipun ajrih dhateng (Allah),",
+            "madura": "sambè orèngnga tako' ka (Allah),",
+            "bali": "saha ida ajrih ring (Ida Sang Hyang Widi Wasa),",
+            "bugis": "sambari aléna mattakut ri (Puang Alla Ta'ala),"
+          }
+        },
+        {
+          "ayah": 10,
+          "arab": "فَأَنتَ عَنْهُ تَلَهَّىٰ",
+          "translations": {
+            "sunda": "mangka anjeun ngalalaworakeun anjeunna.",
+            "minangkabau": "mako angkau maabai'an inyo.",
+            "jawa": "mangka Panjenengan nglirwakaken piyambakipun.",
+            "madura": "mangka Ajunan ngalalè orèngnga.",
+            "bali": "maka Ida nglirwakaken ida.",
+            "bugis": "nappa idi' dé' napeduli aléna."
+          }
+        },
+        {
+          "ayah": 11,
+          "arab": "كَلَّآ إِنَّهَا تَذْكِرَةٌۭ",
+          "translations": {
+            "sunda": "Moal (kitu)! Saéstuna ajaran-ajaran (Pangeran) éta téh hiji pépéling,",
+            "minangkabau": "Indak (baitu)! Sasungguahnyo ajaran-ajaran (Tuhan) itu adolah suatu paringatan,",
+            "jawa": "Boten (mekaten)! Saèstu piwulang-piwulang (Pangeran) menika satunggal pepéling,",
+            "madura": "Ta' (bânnya')! Saongghuna ajhârân-ajhârân (Pangèran) jârèya sèttong pènget,",
+            "bali": "Tan (kadi punika)! Sujati piwulang-piwulang (Ida sane ngardinin) punika satunggal pangeling,",
+            "bugis": "Dé' (kadiro)! Sitonganna, pappagguru-pappagguru (Puang)éro séddi pangngingek,"
+          }
+        },
+        {
+          "ayah": 12,
+          "arab": "فَمَن شَآءَ ذَكَرَهُۥ",
+          "translations": {
+            "sunda": "mangka sing saha anu hayang, tangtu anjeunna merhatikeunana,",
+            "minangkabau": "mako siapo sajo nan mangandaki, tantu inyo mamparatikan nyo,",
+            "jawa": "mangka sinten kemawon ingkang kersa, temtu piyambakipun migatosaken,",
+            "madura": "mangka sing sapa sè terro, tantu orèngnga maratè'aghi,",
+            "bali": "maka sira kemawon sane kayun, pastika ida migatosang,",
+            "bugis": "nappa nigi-nigi iya maélo'i, pastina aléna parhatikangi,"
+          }
+        },
+        {
+          "ayah": 13,
+          "arab": "فِى صُحُفٍۢ مُّكَرَّمَةٍۢ",
+          "translations": {
+            "sunda": "dina kitab-kitab anu dimuliakeun,",
+            "minangkabau": "di dalam kitab-kitab nan dimuliokan,",
+            "jawa": "ing kitab-kitab ingkang dipunmulyakaken,",
+            "madura": "è jero' kitab-kitab sè èmulyaghi,",
+            "bali": "ring kitab-kitab sane kamulyayang,",
+            "bugis": "ri lalenna kitta'-kitta' iya ripakalompo',"
+          }
+        },
+        {
+          "ayah": 14,
+          "arab": "مَّرْفُوعَةٍۢ مُّطَهَّرَةٍۭ",
+          "translations": {
+            "sunda": "anu diluhurkeun sarta disucikeun,",
+            "minangkabau": "nan ditinggian lai disucian,",
+            "jawa": "ingkang dipuninggilaken malih dipunsucèkaken,",
+            "madura": "sè ètèngghiaghi polè èsoccè'è,",
+            "bali": "sane katinggiang malih kasuciang,",
+            "bugis": "iya ripatanréi nennia ripaccingngi,"
+          }
+        },
+        {
+          "ayah": 15,
+          "arab": "بِأَيْدِى سَفَرَةٍۢ",
+          "translations": {
+            "sunda": "dina panangan para panulis (malaikat),",
+            "minangkabau": "di tangan para panulih (malaikat),",
+            "jawa": "ing tangan para juru tulis (malaikat),",
+            "madura": "è tanang para panolès (malâikat),",
+            "bali": "ring tangan para juru tulis (malaikat),",
+            "bugis": "ri limanna para pammoki'é (malaeka'),"
+          }
+        },
+        {
+          "ayah": 16,
+          "arab": "كِرَامٍۭ بَرَرَةٍۢ",
+          "translations": {
+            "sunda": "anu mulya sarta bakti.",
+            "minangkabau": "nan mulia lai babakti.",
+            "jawa": "ingkang mulya malih bekti.",
+            "madura": "sè moljâ polè bakti.",
+            "bali": "sane mulya malih bakti.",
+            "bugis": "iya mapakalompo' nennia mabbakti."
+          }
+        },
+        {
+          "ayah": 17,
+          "arab": "قُتِلَ ٱلْإِنسَٰنُ مَآ أَكْفَرَهُۥ",
+          "translations": {
+            "sunda": "Binasa jalma téh; alangkah kacida pisan kakafiranna?",
+            "minangkabau": "Binasolah manusia; alangkah sangaik bana kakafirannyo?",
+            "jawa": "Binasa manungsa punika; alangkah sanget sanget kekafiranipun?",
+            "madura": "Binasa manossa jârèya; alangkah sanget sanget kakafiranna?",
+            "bali": "Binasa jadma punika; alangkah sanget sanget kekafiranipun?",
+            "bugis": "Binasa tauwéro; massennu sanna' akkafirangngé?"
+          }
+        },
+        {
+          "ayah": 18,
+          "arab": "مِنْ أَىِّ شَىْءٍ خَلَقَهُۥ",
+          "translations": {
+            "sunda": "Tina naon Allah nyiptakeun anjeunna?",
+            "minangkabau": "Dari apo Allah manciptaan inyo?",
+            "jawa": "Saking punapa Allah nitahaken piyambakipun?",
+            "madura": "Dâri apa Allah nyipta'aghi orèngnga?",
+            "bali": "Saking napi Ida Sang Hyang Widi Wasa nyiptayang ida?",
+            "bugis": "Polé aga Puang Alla Ta'ala pajjamai aléna?"
+          }
+        },
+        {
+          "ayah": 19,
+          "arab": "مِن نُّطْفَةٍ خَلَقَهُۥ فَقَدَّرَهُۥ",
+          "translations": {
+            "sunda": "Tina satétés mani, Allah nyiptakeun anjeunna tuluy nangtukeunana.",
+            "minangkabau": "Dari satitih mani, Allah manciptaan inyo lalu manantuan nyo.",
+            "jawa": "Saking satetes mani, Allah nitahaken piyambakipun lajeng nemtokaken.",
+            "madura": "Dâri sèttong tètès mani, Allah nyipta'aghi orèngnga tuluy nentowaghi.",
+            "bali": "Saking satetes mani, Ida Sang Hyang Widi Wasa nyiptayang ida raris nentuang.",
+            "bugis": "Polé séddi titi' mani, Puang Alla Ta'ala pajjamai aléna nappa pattentui."
+          }
+        },
+        {
+          "ayah": 20,
+          "arab": "ثُمَّ ٱلسَّبِيلَ يَسَّرَهُۥ",
+          "translations": {
+            "sunda": "Tuluy Anjeunna ngagampangkeun jalanna.",
+            "minangkabau": "Kudian Inyo mamudahan jalannyo.",
+            "jawa": "Lajeng Piyambakipun nggampilaken marginipun.",
+            "madura": "Tuluy Ajunan ngaghâmpang jalannga.",
+            "bali": "Raris Ida nggampangang marginipun.",
+            "bugis": "Nappa aléna pagampangngi lalengngé."
+          }
+        },
+        {
+          "ayah": 21,
+          "arab": "ثُمَّ أَمَاتَهُۥ فَأَقْبَرَهُۥ",
+          "translations": {
+            "sunda": "tuluy Anjeunna maotkeun anjeunna sarta ngasupkeun anjeunna kana kuburan,",
+            "minangkabau": "kudian Inyo mamatian inyo dan mamasuakan inyo ka dalam kubua,",
+            "jawa": "lajeng Piyambakipun mejahi piyambakipun lan mlebetaken piyambakipun dhateng kubur,",
+            "madura": "tuluy Ajunan matè'è orèngnga bân maso'aghi orèngnga ka jero' kobhurân,",
+            "bali": "raris Ida ngamatiyang ida miwah nglebetang ida ring kuburan,",
+            "bugis": "nappa aléna pammatei aléna nennia pappalettui aléna ri lalenna kubburu',"
+          }
+        },
+        {
+          "ayah": 22,
+          "arab": "ثُمَّ إِذَا شَآءَ أَنشَرَهُۥ",
+          "translations": {
+            "sunda": "tuluy lamun Anjeunna ngersakeun, Anjeunna ngahudangkeun deui anjeunna.",
+            "minangkabau": "kudian bilo Inyo mangandaki, Inyo mambangkikan inyo baliak.",
+            "jawa": "lajeng menawi Piyambakipun ngersakaken, Piyambakipun nangèkaken piyambakipun malih.",
+            "madura": "tuluy mon Ajunan ngersa'aghi, Ajunan ngodhi'âghi polè orèngnga.",
+            "bali": "raris yening Ida ngarsayang, Ida nangèkang ida malih.",
+            "bugis": "nappa rékko aléna maélo'i, aléna pabettui aléna sulewé."
+          }
+        },
+        {
+          "ayah": 23,
+          "arab": "كَلَّا لَمَّا يَقْضِ مَآ أَمَرَهُۥ",
+          "translations": {
+            "sunda": "Moal (kitu); jalma éta can ngalaksanakeun naon anu diparéntahkeun Allah ka anjeunna,",
+            "minangkabau": "Indak (baitu); manusia itu alun malaksanakan apo nan diparintahan Allah kapado inyo,",
+            "jawa": "Boten (mekaten); manungsa punika dereng nglampahi punapa ingkang dipunprentahaken Allah dhateng piyambakipun,",
+            "madura": "Ta' (bânnya'); manossa jârèya ghita' alaksanai apa sè èparènta'aghi Allah ka orèngnga,",
+            "bali": "Tan (kadi punika); jadma punika durung nglaksanayang napi sane kaprentahang olih Ida Sang Hyang Widi Wasa ring ida,",
+            "bugis": "Dé' (kadiro); tauwéro dé'pa napogau' aga iya ripparenta Puang Alla Ta'ala ri aléna,"
+          }
+        },
+        {
+          "ayah": 24,
+          "arab": "فَلْيَنظُرِ ٱلْإِنسَٰنُ إِلَىٰ طَعَامِهِۦٓ",
+          "translations": {
+            "sunda": "mangka kuduna jalma éta merhatikeun kadaharanana.",
+            "minangkabau": "mako andaknyo manusia itu mamparatikan makanannyo.",
+            "jawa": "mangka prayogi manungsa punika migatosaken dedharanipun.",
+            "madura": "mangka kuduna manossa jârèya maratè'aghi kakananna.",
+            "bali": "maka patut jadma punika migatosang dedaranipun.",
+            "bugis": "nappa sipa'na tauwéro parhatikangi andréna."
+          }
+        },
+        {
+          "ayah": 25,
+          "arab": "أَنَّا صَبَبْنَا ٱلْمَآءَ صَبًّۭا",
+          "translations": {
+            "sunda": "Saéstuna Kami saéstuna geus ngocorkeun cai (ti langit),",
+            "minangkabau": "Sasungguahnyo Kami sabana alah mancurahan aia (dari langik),",
+            "jawa": "Saèstu Ingsun saèstu sampun ngocoraken toya (saking langit),",
+            "madura": "Saongghuna Kami saongghuna ampon ngocoraghi aèng (dâri langngè'),",
+            "bali": "Sujati Tiang sujati sampun ngocorang toya (saking langit),",
+            "bugis": "Sitonganna, Iddi sitonganna purani massoloi uwai (polé langi'),"
+          }
+        },
+        {
+          "ayah": 26,
+          "arab": "ثُمَّ شَقَقْنَا ٱلْأَرْضَ شَقًّۭا",
+          "translations": {
+            "sunda": "tuluy Kami meulah bumi kalawan saé-saéna,",
+            "minangkabau": "kudian Kami balah bumi jo sabaik-baiknyo,",
+            "jawa": "lajeng Ingsun sigar bumi kanthi sae-saenipun,",
+            "madura": "tuluy Kami belah bhumi kalabân saè-saèna,",
+            "bali": "raris Tiang sigar gumine antuk becik-beciknyane,",
+            "bugis": "nappa Iddi balla'i tanaé sibawa kaminang makessingngé,"
+          }
+        },
+        {
+          "ayah": 27,
+          "arab": "فَأَنۢبَتْنَا فِيهَا حَبًّۭا",
+          "translations": {
+            "sunda": "tuluy Kami numbuhkeun siki-siki di bumi éta,",
+            "minangkabau": "lalu Kami tumbuahan bijo-bijoan di bumi itu,",
+            "jawa": "lajeng Ingsun nuwuhaken wiji-wiji ing bumi menika,",
+            "madura": "tuluy Kami nombuwâghi bhibhit è bhumi jârèya,",
+            "bali": "raris Tiang nuwuhang wiji-wiji ring gumine punika,",
+            "bugis": "nappa Iddi patuwai ase'-ase'é ri tanaééro,"
+          }
+        },
+        {
+          "ayah": 28,
+          "arab": "وَعِنَبًۭا وَقَضْبًۭا",
+          "translations": {
+            "sunda": "anggur jeung sayur-mayur,",
+            "minangkabau": "anggur dan sayua-sayuran,",
+            "jawa": "anggur lan sayur-sayuran,",
+            "madura": "anggur bân sayur-mayur,",
+            "bali": "anggur miwah sayur-mayur,",
+            "bugis": "anggoro nennia sayu'-sayu',"
+          }
+        },
+        {
+          "ayah": 29,
+          "arab": "وَزَيْتُونًۭا وَنَخْلًۭا",
+          "translations": {
+            "sunda": "zaitun jeung kurma,",
+            "minangkabau": "zaitun dan kurma,",
+            "jawa": "zaitun lan kurma,",
+            "madura": "zaitun bân korma,",
+            "bali": "zaitun miwah kurma,",
+            "bugis": "zaitun nennia kurma,"
+          }
+        },
+        {
+          "ayah": 30,
+          "arab": "وَحَدَآئِقَ غُلْبًۭا",
+          "translations": {
+            "sunda": "kebon-kebon (anu) ngarimbun,",
+            "minangkabau": "kabun-kabun (nan) rimbun,",
+            "jawa": "kebon-kebon (ingkang) rimbun,",
+            "madura": "kebon-kebon (sè) rimbun,",
+            "bali": "kebon-kebon (sane) rimbun,",
+            "bugis": "kokko-kokkoé (iya) marimbo',"
+          }
+        },
+        {
+          "ayah": 31,
+          "arab": "وَفَٰكِهَةًۭ وَأَبًّۭا",
+          "translations": {
+            "sunda": "sareng buah-buahan sarta jukut-jukutan,",
+            "minangkabau": "dan buah-buahan sarato rumpuik-rumpuik,",
+            "jawa": "lan woh-wohan saha suket-suket,",
+            "madura": "bân buwâ-buwâ'ân sarta rompot-rompot,",
+            "bali": "miwah woh-wohan miwah padang-padang,",
+            "bugis": "nennia buwa-buwaé nennia ruko'-ruko',"
+          }
+        },
+        {
+          "ayah": 32,
+          "arab": "مَّتَٰعًۭا لَّكُمْ وَلِأَنْعَٰمِكُمْ",
+          "translations": {
+            "sunda": "(sadayana éta) pikeun kasenangan aranjeun sarta pikeun ingon-ingon aranjeun.",
+            "minangkabau": "(sadoyo itu) untuak kasanangan kalian dan untuak binatang-binatang tanak kalian.",
+            "jawa": "(sedaya menika) kangge kasenengan Panjenengan sami saha kangge ingon-ingon Panjenengan sami.",
+            "madura": "(sadhâjâ jârèya) ka'angghuy kasenangan bâ'na bân ka'angghuy binatang-binatang ternak bâ'na.",
+            "bali": "(sami punika) kangge kasenengan semeton miwah kangge beburon ingon semetone.",
+            "bugis": "(sininnaéro) untu' kasennangeng iko nennia untu' olokolo'-olokolo' piara iko."
+          }
+        },
+        {
+          "ayah": 33,
+          "arab": "فَإِذَا جَآءَتِ ٱلصَّآخَّةُ",
+          "translations": {
+            "sunda": "Sareng nalika datang sora anu ngagorowokkeun (tiupan sangkakala anu kadua),",
+            "minangkabau": "Dan apobilo datang suaro nan mamakakan (tiupan sangkokalo nan kaduo),",
+            "jawa": "Lan nalika rawuh swara ingkang nuli (tiupan sangkakala ingkang kaping kalih),",
+            "madura": "Bân manabi dâteng sowara sè mamakka' (tiupan sangkakala sè kaduwâ'),",
+            "bali": "Miwah rikala rauh swara sane nuli (tiupan sangkakala sane kaping kalih),",
+            "bugis": "Nennia rékko poléni owang iya mappakkangngi (pariyolo tarompé iya madduwaéro),"
+          }
+        },
+        {
+          "ayah": 34,
+          "arab": "يَوْمَ يَفِرُّ ٱلْمَرْءُ مِنْ أَخِيهِ",
+          "translations": {
+            "sunda": "dina poé nalika jalma lumpat ti dulurna,",
+            "minangkabau": "pado ari kutiko manusia lari dari saudaranyo,",
+            "jawa": "ing dinten nalika manungsa mlayu saking sadherekipun,",
+            "madura": "è arè nalèka manossa buru dâri taretanna,",
+            "bali": "ring rahina rikala jadma malaib saking semetonipun,",
+            "bugis": "ri esso réttona tauwé malléccé polé silessurenna,"
+          }
+        },
+        {
+          "ayah": 35,
+          "arab": "وَأُمِّهِۦ وَأَبِيهِ",
+          "translations": {
+            "sunda": "ti indung jeung bapana,",
+            "minangkabau": "dari induak dan apaknyo,",
+            "jawa": "saking ibu lan bapakipun,",
+            "madura": "dâri embu' bân bapa'na,",
+            "bali": "saking meme lan bapaipun,",
+            "bugis": "polé indo'na nennia ambo'na,"
+          }
+        },
+        {
+          "ayah": 36,
+          "arab": "وَصَٰحِبَتِهِۦ وَبَنِيهِ",
+          "translations": {
+            "sunda": "ti pamajikan jeung anak-anakna.",
+            "minangkabau": "dari bini dan anak-anaknyo.",
+            "jawa": "saking garwa lan putra-putranipun.",
+            "madura": "dâri binè bân ana'-ana'na.",
+            "bali": "saking rabi lan oka-okannipun.",
+            "bugis": "polé bainéna nennia ana'-ana'na."
+          }
+        },
+        {
+          "ayah": 37,
+          "arab": "لِكُلِّ ٱمْرِئٍۢ مِّنْهُمْ يَوْمَئِذٍۢ شَأْنٌۭ يُغْنِيهِ",
+          "translations": {
+            "sunda": "Unggal jalma ti maranéhna dina poé éta mibanda urusan anu cukup nyibukkeunana.",
+            "minangkabau": "Satiok urang dari inyo pado ari itu mampunyoi urusan nan cukuik manyibuakan nyo.",
+            "jawa": "Saben tiyang saking para tiyang ing dinten menika gadah urusan ingkang cekap nyibukaken.",
+            "madura": "Sabbân orèng dâri orèng-orèng jârèya è arè jârèya andi' orosan sè cokop nyibukaghi.",
+            "bali": "Saben jadma saking para jadma ring rahina punika madue urusan sane cukup nyibukang.",
+            "bugis": "Tungke' tau polé tau-tauéro ri essoéro engka urusang iya coppo' massibukui."
+          }
+        },
+        {
+          "ayah": 38,
+          "arab": "وُجُوهٌۭ يَوْمَئِذٍۢ مُّسْفِرَةٌۭ",
+          "translations": {
+            "sunda": "Loba raray dina poé éta anu caang (berseri),",
+            "minangkabau": "Banyak muko pado ari itu basari-sari,",
+            "jawa": "Kathah pasuryan ing dinten menika sumunar,",
+            "madura": "Bânnya' ropa è arè jârèya berrè,",
+            "bali": "Akeh rai ring rahina punika sumunar,",
+            "bugis": "Maéga juwa ri essoéro maccule' (masseri),"
+          }
+        },
+        {
+          "ayah": 39,
+          "arab": "ضَاحِكَةٌۭ مُّسْتَبْشِرَةٌۭ",
+          "translations": {
+            "sunda": "seuri sarta bungah pisan,",
+            "minangkabau": "tawa dan bagambira,",
+            "jawa": "gumujeng lan bingah sanget,",
+            "madura": "aghellâ' bân bungah,",
+            "bali": "ngakak miwah liang pisan,",
+            "bugis": "macawa nennia marennu sanna',"
+          }
+        },
+        {
+          "ayah": 40,
+          "arab": "وَوُجُوهٌۭ يَوْمَئِذٍ عَلَيْهَا غَبَرَةٌۭ",
+          "translations": {
+            "sunda": "sareng loba (ogé) raray dina poé éta katutupan ku lebu,",
+            "minangkabau": "dan banyak (pulo) muko pado ari itu tatutuik debu,",
+            "jawa": "lan kathah (ugi) pasuryan ing dinten menika katutup lebu,",
+            "madura": "bân bânnya' (jugâ) ropa è arè jârèya ètotopè abu,",
+            "bali": "miwah akeh (taler) rai ring rahina punika katutupin abu,",
+            "bugis": "nennia maéga (to) juwa ri essoéro ritutupi awu,"
+          }
+        },
+        {
+          "ayah": 41,
+          "arab": "تَرْهَقُهَا قَتَرَةٌ",
+          "translations": {
+            "sunda": "sarta ditutupan deui ku poékna.",
+            "minangkabau": "dan ditutuik lai dek kagalapan.",
+            "jawa": "lan katutup malih dening petengipun.",
+            "madura": "bân ètotopè polè sareng pettengnga.",
+            "bali": "miwah katutupin malih olih petengipun.",
+            "bugis": "nennia ritutupi paimeng ri kapettangngé."
+          }
+        },
+        {
+          "ayah": 42,
+          "arab": "أُو۟لَٰٓئِكَ هُمُ ٱلْكَفَرَةُ ٱلْفَجَرَةُ",
+          "translations": {
+            "sunda": "Maranéhna téh jalma-jalma kafir sarta durhaka.",
+            "minangkabau": "Urang tu lah urang-urang kapia lai durhaka.",
+            "jawa": "Para tiyang punika para tiyang kafir malih duraka.",
+            "madura": "Orèng-orèng jârèya orèng-orèng kafir polè durhaka.",
+            "bali": "Para jadma punika para jadma kafir malih durhaka.",
+            "bugis": "Tau-tauéro tau-tau kafere nennia durhaka."
+          }
+        }
+      ]
+    },
+    {
+      "surah": 81,
+      "name": "At-Takwir",
+      "ayahs": [
+        {
+          "ayah": 1,
+          "arab": "إِذَا ٱلشَّمْسُ كُوِّرَتْ",
+          "translations": {
+            "sunda": "Lamun panonpoé digulung (cahayana leungit),",
+            "minangkabau": "Apobilo matoari diguluang (cahayanyo hilang),",
+            "jawa": "Nalika srengenge dipun-gulung (cahyanipun ical),",
+            "madura": "Manabi mata'arè èghulung (cahajâna èlang),",
+            "bali": "Yening matari kaguling (cahyanipun ical),",
+            "bugis": "Rékko mata esso ripullung (cahana lennang),"
+          }
+        },
+        {
+          "ayah": 2,
+          "arab": "وَإِذَا ٱلنُّجُومُ ٱنكَدَرَتْ",
+          "translations": {
+            "sunda": "sareng lamun béntang-béntang ragrag,",
+            "minangkabau": "dan apobilo bintang-bintang guguah,",
+            "jawa": "lan nalika lintang-lintang dhawah,",
+            "madura": "bân manabi bintang-bintang ghurâghâ',",
+            "bali": "miwah yening bintang-bintang ulung,",
+            "bugis": "nennia rékko wittoéngngé massossoro,"
+          }
+        },
+        {
+          "ayah": 3,
+          "arab": "وَإِذَا ٱلْجِبَالُ سُيِّرَتْ",
+          "translations": {
+            "sunda": "sareng lamun gunung-gunung dihancurkeun (dijalankeun tina tempatna),",
+            "minangkabau": "dan apobilo gunuang-gunuang dihancuan (dijalankan dari tampeknyo),",
+            "jawa": "lan nalika gunung-gunung dipun-ajuraken (dipun-jalanaken saking papanipun),",
+            "madura": "bân manabi ghunong-ghunong èancor (èjhâlânnaghi dâri kennengnganna),",
+            "bali": "miwah yening gunung-gunung kaajurang (kajalani saking genahnipun),",
+            "bugis": "nennia rékko bulu-bulué riyancuru' (ripalalengngi polé onrongngna),"
+          }
+        },
+        {
+          "ayah": 4,
+          "arab": "وَإِذَا ٱلْعِشَارُ عُطِّلَتْ",
+          "translations": {
+            "sunda": "sareng lamun onta-onta anu keur bunting ditinggalkeun (teu dipaliré),",
+            "minangkabau": "dan apobilo unto-unto nan sadang bunting ditinggaan (indak dipadulian),",
+            "jawa": "lan nalika unta-unta ingkang saweg bunting dipun-tilar (boten dipun-peduli),",
+            "madura": "bân manabi onta-onta sè ngandung ètènggal (ta' èpedhuli),",
+            "bali": "miwah yening unta-unta sane sedeng mobot katilar (tan kapeduli),",
+            "bugis": "nennia rékko unta-unta iya mattengngé ritanre (dé' ripeduli),"
+          }
+        },
+        {
+          "ayah": 5,
+          "arab": "وَإِذَا ٱلْوُحُوشُ حُشِرَتْ",
+          "translations": {
+            "sunda": "sareng lamun sato-sato liar dikumpulkeun,",
+            "minangkabau": "dan apobilo binatang-binatang lia dikumpuan,",
+            "jawa": "lan nalika sato-sato kewan dipun-kempalaken,",
+            "madura": "bân manabi kèbân-kèbân alas èkompolaghi,",
+            "bali": "miwah yening beburon alas kapupulang,",
+            "bugis": "nennia rékko olokolo-olokolo alas ripasiduppu,"
+          }
+        },
+        {
+          "ayah": 6,
+          "arab": "وَإِذَا ٱلْبِحَارُ سُجِّرَتْ",
+          "translations": {
+            "sunda": "sareng lamun sagara dijadikeun ngaluap,",
+            "minangkabau": "dan apobilo lauik dijadian maluok,",
+            "jawa": "lan nalika segara dipun-dadosaken luber,",
+            "madura": "bân manabi tase' èjhâdhiaghi maloppa',",
+            "bali": "miwah yening segara kadadosang meluap,",
+            "bugis": "nennia rékko tasi'é ripajjama maleppu,"
+          }
+        },
+        {
+          "ayah": 7,
+          "arab": "وَإِذَا ٱلنُّفُوسُ زُوِّجَتْ",
+          "translations": {
+            "sunda": "sareng lamun jiwa-jiwa dipapanggihkeun (jeung awakna),",
+            "minangkabau": "dan apobilo jiwa-jiwa dipatamukan (jo tubuahnyo),",
+            "jawa": "lan nalika jiwa-jiwa dipun-patemokaken (kaliyan badanipun),",
+            "madura": "bân manabi nyabâ-nyabâ èpatemmoaghi (bân bhâdhânna),",
+            "bali": "miwah yening jiwa-jiwa kapatepukang (sareng raganipun),",
+            "bugis": "nennia rékko nyawa-nyawaé ripasitemmu (sibawa watakkaléna),"
+          }
+        },
+        {
+          "ayah": 8,
+          "arab": "وَإِذَا ٱلْمَوْءُۥدَةُ سُئِلَتْ",
+          "translations": {
+            "sunda": "sareng lamun orok awéwé anu dikubur hirup-hirup ditaros,",
+            "minangkabau": "dan apobilo bayi padusi nan dikubua iduik-iduik ditanyo,",
+            "jawa": "lan nalika bayi èstri ingkang dipun-kubur gesang-gesang dipun-takèni,",
+            "madura": "bân manabi bhâji' binè' sè èkobhur odhi' ètanya'aghi,",
+            "bali": "miwah yening bayi istri sane kakubur urip-urip katakenin,",
+            "bugis": "nennia rékko ana' makkunrai iya riyobbongngi tuo-tuo ripakkutanang,"
+          }
+        },
+        {
+          "ayah": 9,
+          "arab": "بِأَىِّ ذَنۢبٍۢ قُتِلَتْ",
+          "translations": {
+            "sunda": "'Ku sabab dosa naon anjeunna dipaéhan?'",
+            "minangkabau": "\"Karano doso apo inyo dibunuah?\"",
+            "jawa": "'Amargi dosa punapa piyambakipun dipun-pateni?'",
+            "madura": "'Karna dhusa apa orèngnga èpatè'è?'",
+            "bali": "'Sangkaning dosa napi ida kapademang?'",
+            "bugis": "'Nasaba dosa aga aléna riyuno'?"
+          }
+        },
+        {
+          "ayah": 10,
+          "arab": "وَإِذَا ٱلصُّحُفُ نُشِرَتْ",
+          "translations": {
+            "sunda": "sareng lamun catetan-catatan (amal) dibuka,",
+            "minangkabau": "dan apobilo cataik-cataik (amalan) dibukak,",
+            "jawa": "lan nalika catetan-catetan (amal) dipun-bikak,",
+            "madura": "bân manabi catetan-catetan (amal) èbukka',",
+            "bali": "miwah yening catetan-catetan (amal) kabikak,",
+            "bugis": "nennia rékko okkai-okkaié (amalé) ripakkai,"
+          }
+        },
+        {
+          "ayah": 11,
+          "arab": "وَإِذَا ٱلسَّمَآءُ كُشِطَتْ",
+          "translations": {
+            "sunda": "sareng lamun langit dilenyapkeun,",
+            "minangkabau": "dan apobilo langik dilanyokan,",
+            "jawa": "lan nalika langit dipun-ilangaken,",
+            "madura": "bân manabi langngè' èlennèyaghi,",
+            "bali": "miwah yening langite kailangang,",
+            "bugis": "nennia rékko langi'é riletteangngi,"
+          }
+        },
+        {
+          "ayah": 12,
+          "arab": "وَإِذَا ٱلْجَحِيمُ سُعِّرَتْ",
+          "translations": {
+            "sunda": "sareng lamun naraka Jahim diseuneuan,",
+            "minangkabau": "dan apobilo narako Jahim dinyalokan,",
+            "jawa": "lan nalika neraka Jahim dipun-urubaken,",
+            "madura": "bân manabi naraka Jahim èobbhâr,",
+            "bali": "miwah yening neraka Jahim kaurubang,",
+            "bugis": "nennia rékko narako Jahim ripaapi,"
+          }
+        },
+        {
+          "ayah": 13,
+          "arab": "وَإِذَا ٱلْجَنَّةُ أُزْلِفَتْ",
+          "translations": {
+            "sunda": "sareng lamun surga dideukeutkeun,",
+            "minangkabau": "dan apobilo sarugo didapeki,",
+            "jawa": "lan nalika swarga dipun-caketaken,",
+            "madura": "bân manabi sorghâ èsemma'aghi,",
+            "bali": "miwah yening suarga kapepetang,",
+            "bugis": "nennia rékko surugaé ripamacawé',"
+          }
+        },
+        {
+          "ayah": 14,
+          "arab": "عَلِمَتْ نَفْسٌۭ مَّآ أَحْضَرَتْ",
+          "translations": {
+            "sunda": "mangka unggal jiwa baris nyaho naon anu geus dipigawéna.",
+            "minangkabau": "mako satiok jiwa ka mangataui apo nan alah dikarajoannyo.",
+            "jawa": "mangka saben jiwa badhe sumerep punapa ingkang sampun dipun-damel.",
+            "madura": "mangka sabbhân nyabâ bhâkal ngataoè apa sè ampon èlakoni.",
+            "bali": "raris saben jiwa jagi uning napi sane sampun kakaryanin.",
+            "bugis": "nappa tungke' nyawa maelo' missengngi aga iya purani ripogau'."
+          }
+        },
+        {
+          "ayah": 15,
+          "arab": "فَلَآ أُقْسِمُ بِٱلْخُنَّسِ",
+          "translations": {
+            "sunda": "Mangka Kami sumpah demi béntang-béntang anu (nongol tuluy) nyumput,",
+            "minangkabau": "Mako Kami basumpah dami bintang-bintang nan (muncul lalu) tasuruak,",
+            "jawa": "Mangka Ingsun sumpah demi lintang-lintang ingkang (muncul lajeng) ndhelik,",
+            "madura": "Mangka Kami sompa demi bintang-bintang sè (muncul pas) ngumpet,",
+            "bali": "Maka Tiang masumpah antuk bintang-bintang sane (muncul raris) mengkeb,",
+            "bugis": "Nappa Iddi massumpa sibawa wittoéngngé iya (mullé nappa) massubbu,"
+          }
+        },
+        {
+          "ayah": 16,
+          "arab": "ٱلْجَوَارِ ٱلْكُنَّسِ",
+          "translations": {
+            "sunda": "anu lumpat (ngider) sarta anu surem,",
+            "minangkabau": "nan bajalan (baedar) jo nan tasurek,",
+            "jawa": "ingkang mlampah (ngider) saha ingkang surem,",
+            "madura": "sè ajhâlân (ngidar) bân sè sorot,",
+            "bali": "sane mamargi (ngider) miwah sane surem,",
+            "bugis": "iya mattettongngé (mallaleng) nennia iya mallinrungngé,"
+          }
+        },
+        {
+          "ayah": 17,
+          "arab": "وَٱلَّيْلِ إِذَا عَسْعَسَ",
+          "translations": {
+            "sunda": "demi peuting nalika (gelapna) geus rék ngaliwat,",
+            "minangkabau": "dami malam apobilo (kalapnyo) lah ampia lalu,",
+            "jawa": "demi dalu nalika (petengipun) sampun badhe langkung,",
+            "madura": "demi malem nalèka (pettengnga) ampon para' lèbât,",
+            "bali": "demi wengi rikala (petengipun) sampun nampek langkung,",
+            "bugis": "dami wenni réttona (mapettunna) purani macawé' lalo,"
+          }
+        },
+        {
+          "ayah": 18,
+          "arab": "وَٱلصُّبْحِ إِذَا تَنَفَّسَ",
+          "translations": {
+            "sunda": "sareng demi subuh nalika (fajarna) mimiti nyingsing,",
+            "minangkabau": "dan dami subuah apobilo (fajanyo) mulai manyinsing,",
+            "jawa": "lan demi subuh nalika (fajaripun) wiwit sumingsing,",
+            "madura": "bân demi sobbuh nalèka (fajârra) molaè nyingsing,",
+            "bali": "miwah demi semeng rikala (fajaripun) wiwit nyingsing,",
+            "bugis": "nennia dami subbu réttona (fajaranna) mammulai massesse,"
+          }
+        },
+        {
+          "ayah": 19,
+          "arab": "إِنَّهُۥ لَقَوْلُ رَسُولٍۢ كَرِيمٍۢ",
+          "translations": {
+            "sunda": "Saéstuna (Al-Qur'an) téh saéstuna dawuh (Allah) anu dibawa ku utusan anu mulia (Jibril),",
+            "minangkabau": "Sasungguahnyo (Al-Qur'an) tu sabana firman (Allah) nan dibaok dek utusan nan mulia (Jibril),",
+            "jawa": "Saèstu (Al-Qur'an) punika saèstu pangandika (Allah) ingkang dipun-bekta dening utusan ingkang mulia (Jibril),",
+            "madura": "Saongghuna (Al-Qur'an) jârèya saongghuna dâbu (Allah) sè èbâkta sareng otosan sè moljâ (Jibril),",
+            "bali": "Sujati (Al-Qur'an) punika sujati sabda (Ida Sang Hyang Widi Wasa) sane kabakta olih utusan sane mulia (Jibril),",
+            "bugis": "Sitonganna, (Al-Qur'anéro) sitonganna ada (Puang Alla Ta'ala) iya ritiwié ri suro iya mappakalebbi'é (Jibril),"
+          }
+        },
+        {
+          "ayah": 20,
+          "arab": "ذِى قُوَّةٍ عِندَ ذِى ٱلْعَرْشِ مَكِينٍۢ",
+          "translations": {
+            "sunda": "anu boga kakuatan, anu boga kadudukan luhur di sisi Anu Boga 'Arsy,",
+            "minangkabau": "nan mampunyoi kakuatan, nan mampunyoi kadudukan tinggi di sisi Nan Mampunyoi 'Arsy,",
+            "jawa": "ingkang kagungan kakiyatan, ingkang kagungan kalenggahan inggil ing ngarsanipun Ingkang Kagungan 'Arsy,",
+            "madura": "sè andi' kakowadhân, sè andi' kadhudhukân tèngghi è sisi Sè Andi' 'Arsy,",
+            "bali": "sane madue kakuwatan, sane madue genah tegeh ring ajeng Ida sane madue 'Arsy,",
+            "bugis": "iya mappunnai awatangeng, iya mappunnai onrong matanré ri olona Puang iya mappunnai 'Arsy,"
+          }
+        },
+        {
+          "ayah": 21,
+          "arab": "مُّطَاعٍۢ ثَمَّ أَمِينٍۢ",
+          "translations": {
+            "sunda": "anu ditaati di dinya (di alam malaikat) sarta dipercaya.",
+            "minangkabau": "nan ditaati di sinan (di alam malaikat) jo dipicayoi.",
+            "jawa": "ingkang dipun-taati ing ngriku (ing alam malaikat) saha dipun-pitados.",
+            "madura": "sè ètaati è dhissa' (è alam malâikat) bân èparcajâ.",
+            "bali": "sane kataatin iring irika (ring alam malaikat) miwah kapercaya.",
+            "bugis": "iya riturusi ri onrongngéro (ri alam malaeka'é) nennia ritappaki."
+          }
+        },
+        {
+          "ayah": 22,
+          "arab": "وَمَا صَاحِبُكُم بِمَجْنُونٍۢ",
+          "translations": {
+            "sunda": "Sareng sobat aranjeun (Muhammad) téh lain jalma gélo.",
+            "minangkabau": "Dan kawan kalian (Muhammad) tu bukanlah urang gilo.",
+            "jawa": "Lan rencang Panjenengan (Muhammad) punika sanes tiyang edan.",
+            "madura": "Bân kancana Ajunan (Muhammad) jârèya bennè orèng ghilâ.",
+            "bali": "Miwah sawitra semetone (Muhammad) punika tan jadma buduh.",
+            "bugis": "Nennia sella'nu (Muhammad)éro dé'na tau iya gilaé."
+          }
+        },
+        {
+          "ayah": 23,
+          "arab": "وَلَقَدْ رَءَاهُ بِٱلْأُفُقِ ٱلْمُبِينِ",
+          "translations": {
+            "sunda": "Sareng saéstuna anjeunna (Muhammad) geus ningali anjeunna (Jibril) di ufuk anu caang.",
+            "minangkabau": "Dan sasungguahnyo inyo (Muhammad) alah maliek inyo (Jibril) di ufuak nan tarang.",
+            "jawa": "Lan saèstu piyambakipun (Muhammad) sampun sumerep piyambakipun (Jibril) ing ufuk ingkang padhang.",
+            "madura": "Bân saongghuna orèngnga (Muhammad) ampon ngoladi orèngnga (Jibril) è ofuk sè terrang.",
+            "bali": "Miwah sujati ida (Muhammad) sampun nyingakin ida (Jibril) ring ufuk sane galang.",
+            "bugis": "Nennia sitonganna aléna (Muhammad) purani mitai aléna (Jibril) ri ufu' iya maccaé."
+          }
+        },
+        {
+          "ayah": 24,
+          "arab": "وَمَا هُوَ عَلَى ٱلْغَيْبِ بِضَنِينٍۢ",
+          "translations": {
+            "sunda": "Sareng anjeunna (Muhammad) lain jalma anu medit pikeun nerangkeun (hal) anu gaib.",
+            "minangkabau": "Dan inyo (Muhammad) bukanlah urang nan kikuik untuak manarangan (hal) nan gaib.",
+            "jawa": "Lan piyambakipun (Muhammad) sanes tiyang ingkang medit kangge nerangaken (perkara) ingkang gaib.",
+            "madura": "Bân orèngnga (Muhammad) bennè orèng sè kikir ka'angghuy nerangngaghi (parkara) sè ghâib.",
+            "bali": "Miwah ida (Muhammad) tan jadma sane medit kangge nerangang (perkara) sane gaib.",
+            "bugis": "Nennia aléna (Muhammad) dé'na tau iya makikkiri' untu' pappakatajangngi (aga) iya gaibbé."
+          }
+        },
+        {
+          "ayah": 25,
+          "arab": "وَمَا هُوَ بِقَوْلِ شَيْطَٰنٍۢ رَّجِيمٍۢ",
+          "translations": {
+            "sunda": "Sareng Al-Qur'an téh lain dawuh syaitan anu dikutuk,",
+            "minangkabau": "Dan Al-Qur'an tu bukanlah kato-kato syaitan nan takutuk,",
+            "jawa": "Lan Al-Qur'an punika sanes pangandikan setan ingkang dipun-kutuk,",
+            "madura": "Bân Al-Qur'an jârèya bennè dâbu syaitan sè èkotok,",
+            "bali": "Miwah Al-Qur'an punika tan pangandika setan sane kakutuk,",
+            "bugis": "Nennia Al-Qur'anéro dé'na ada syétang iya rikutu',"
+          }
+        },
+        {
+          "ayah": 26,
+          "arab": "فَأَيْنَ تَذْهَبُونَ",
+          "translations": {
+            "sunda": "mangka ka mana aranjeun baris indit?",
+            "minangkabau": "mako ka mano kalian ka pai?",
+            "jawa": "mangka dhateng pundi Panjenengan sami badhe tindak?",
+            "madura": "mangka ka ka'omma bâ'na bhâkal mangkat?",
+            "bali": "maka ring dija semeton jagi lunga?",
+            "bugis": "nappa lao kega iko maelo' lobbang?"
+          }
+        },
+        {
+          "ayah": 27,
+          "arab": "إِنْ هُوَ إِلَّا ذِكْرٌۭ لِّلْعَٰلَمِينَ",
+          "translations": {
+            "sunda": "Al-Qur'an téh teu aya lian iwal ti pangéling pikeun sakabéh alam,",
+            "minangkabau": "Al-Qur'an tu indak ado lain salain pangiangek untuak alam samesta,",
+            "jawa": "Al-Qur'an punika boten wonten sanes kejawi pepéling kangge sedaya alam,",
+            "madura": "Al-Qur'an jârèya ta' bâdâ laèn kajhâbâ pangènget ka'angghuy sadhâjâ alam,",
+            "bali": "Al-Qur'an punika tan wenten tiosan sajabaning pangeling kangge sami alam,",
+            "bugis": "Al-Qur'anéro dé' engka laing salaingngé pangngingek untu' sininna linoé,"
+          }
+        },
+        {
+          "ayah": 28,
+          "arab": "لِمَن شَآءَ مِنكُمْ أَن يَسْتَقِيمَ",
+          "translations": {
+            "sunda": "(nyaéta) pikeun sing saha di antara aranjeun anu hayang napak jalan anu lempeng.",
+            "minangkabau": "(yaitu) untuak siao di antaro kalian nan namuah manampuah jalan nan luruih.",
+            "jawa": "(inggih punika) kangge sinten ing antawis Panjenengan sami ingkang kersa nempuh margi ingkang lurus.",
+            "madura": "(jârèya) ka'angghuy sing sapa è antara bâ'na sè terro nebbus jalan sè loros.",
+            "bali": "(punika) kangge sira ring pantaran semetone sane kayun nempuh margi sane lurus.",
+            "bugis": "(iyami) untu' nigi-nigi ri allengkana iko iya maélo'i mallalengngi laleng iya malempungngé."
+          }
+        },
+        {
+          "ayah": 29,
+          "arab": "وَمَا تَشَآءُونَ إِلَّآ أَن يَشَآءَ ٱللَّهُ رَبُّ ٱلْعَٰلَمِينَ",
+          "translations": {
+            "sunda": "Sareng aranjeun moal bisa ngahayang (napak jalan éta) iwal ti lamun dikahayang ku Allah, Pangeran sakabéh alam.",
+            "minangkabau": "Dan kalian indak dapek mangandaki (manampuah jalan tu) kacuali apobilo dikandaki dek Allah, Tuhan alam samesta.",
+            "jawa": "Lan Panjenengan sami boten saged ngersaaken (nempuh margi punika) kejawi menawi dipun-kersaaken dening Allah, Pangeran sedaya alam.",
+            "madura": "Bân bâ'na ta' bisa terro (nebbus jalan jârèya) kajhâbâ manabi èterro sareng Allah, Pangèran sadhâjâ alam.",
+            "bali": "Miwah semeton tan prasida kayun (nempuh margi punika) sajabaning yening kakayunin olih Ida Sang Hyang Widi Wasa, Ida sane ngardinin sami alam.",
+            "bugis": "Nennia iko dé' ullé maélo'i (mallalengngi lalengngéro) salaingngé rékko riyélo'i ri Puang Alla Ta'ala, Puang sininna linoé."
+          }
+        }
+      ]
+    },
+    {
+      "surah": 82,
+      "name": "Al-Infitar",
+      "ayahs": [
+        {
+          "ayah": 1,
+          "arab": "إِذَا ٱلسَّمَآءُ ٱنفَطَرَتْ",
+          "translations": {
+            "sunda": "Lamun langit beulah,",
+            "minangkabau": "Apobilo langik tabalah,",
+            "jawa": "Nalika langit belah,",
+            "madura": "Manabi langngè' bela,",
+            "bali": "Yening langite belah,",
+            "bugis": "Rékko langi'é ribella,"
+          }
+        },
+        {
+          "ayah": 2,
+          "arab": "وَإِذَا ٱلْكَوَاكِبُ ٱنتَثَرَتْ",
+          "translations": {
+            "sunda": "sareng lamun béntang-béntang ragrag paburantak,",
+            "minangkabau": "dan apobilo bintang-bintang guguah baserak,",
+            "jawa": "lan nalika lintang-lintang dhawah pating slebar,",
+            "madura": "bân manabi bintang-bintang ghurâghâ' paserak,",
+            "bali": "miwah yening bintang-bintang ulung pating sliwer,",
+            "bugis": "nennia rékko wittoéngngé massossoro pating sella,"
+          }
+        },
+        {
+          "ayah": 3,
+          "arab": "وَإِذَا ٱلْبِحَارُ فُجِّرَتْ",
+          "translations": {
+            "sunda": "sareng lamun sagara dijadikeun ngaluap,",
+            "minangkabau": "dan apobilo lauik dijadian maluok,",
+            "jawa": "lan nalika segara dipun-dadosaken luber,",
+            "madura": "bân manabi tase' èjhâdhiaghi maloppa',",
+            "bali": "miwah yening segara kadadosang meluap,",
+            "bugis": "nennia rékko tasi'é ripajjama maleppu,"
+          }
+        },
+        {
+          "ayah": 4,
+          "arab": "وَإِذَا ٱلْقُبُورُ بُعْثِرَتْ",
+          "translations": {
+            "sunda": "sareng lamun kuburan-kuburan dibongkar,",
+            "minangkabau": "dan apobilo kuburan-kuburan dibongka,",
+            "jawa": "lan nalika kuburan-kuburan dipun-bongkar,",
+            "madura": "bân manabi kobhurân-kobhurân èbhongkar,",
+            "bali": "miwah yening kuburan-kuburan kabongkar,",
+            "bugis": "nennia rékko kuburu'-kuburu'é riyobbo,"
+          }
+        },
+        {
+          "ayah": 5,
+          "arab": "عَلِمَتْ نَفْسٌۭ مَّا قَدَّمَتْ وَأَخَّرَتْ",
+          "translations": {
+            "sunda": "mangka unggal jiwa baris nyaho naon anu geus dipigawéna jeung naon anu ditundana (dilalakeunana).",
+            "minangkabau": "mako satiok jiwa ka mangataui apo nan alah dikarajoannyo jo apo nan dilalaikannyo.",
+            "jawa": "mangka saben jiwa badhe sumerep punapa ingkang sampun dipun-damel lan punapa ingkang dipun-lalaèkaken.",
+            "madura": "mangka sabbhân nyabâ bhâkal ngataoè apa sè ampon èlakoni bân apa sè èlalaèaghi.",
+            "bali": "raris saben jiwa jagi uning napi sane sampun kakaryanin miwah napi sane kalalaèkang.",
+            "bugis": "nappa tungke' nyawa maelo' missengngi aga iya purani ripogau' nennia aga iya ripalaloi."
+          }
+        },
+        {
+          "ayah": 6,
+          "arab": "يَٰٓأَيُّهَا ٱلْإِنسَٰنُ مَا غَرَّكَ بِرَبِّكَ ٱلْكَرِيمِ",
+          "translations": {
+            "sunda": "Hé manusa, naon anu geus nipu anjeun (nepi ka durhaka) ka Pangeran anjeun Anu Maha Welas?",
+            "minangkabau": "Hai manusia, apo nan alah mampadayokan kalian (sampai durhaka) kapado Tuhan kalian Nan Maha Pangasiah?",
+            "jawa": "Hé manungsa, punapa ingkang sampun ngapusi Panjenengan (ngantos duraka) dhateng Pangeran Panjenengan Ingkang Maha Welas?",
+            "madura": "Hè manossa, apa sè ampon nèpo Ajunan (sampè' durhaka) ka Pangèran Ajunan Sè Maha Bellâs?",
+            "bali": "Ih jadma, napi sane sampun ngapusin semeton (ngantos durhaka) ring Ida sane ngardinin semeton, Ida sane kalintang suweca?",
+            "bugis": "É tauwé, aga iya purani mappabéloi iko (sampai durhaka) ri Puangmu iya maraja akkamasengngé?"
+          }
+        },
+        {
+          "ayah": 7,
+          "arab": "ٱلَّذِى خَلَقَكَ فَسَوَّىٰكَ فَعَدَلَكَ",
+          "translations": {
+            "sunda": "Anu geus nyiptakeun anjeun, tuluy nyampurnakeun (panciptaan) anjeun, sarta ngajadikeun (susunan awak) anjeun saimbang,",
+            "minangkabau": "Nan alah manciptaan kalian lalu manyampurnaan (panciptaan) kalian, dan manjadikan (susunan tubuah) kalian saimbang,",
+            "jawa": "Ingkang sampun nitahaken Panjenengan lajeng nyampurnakaken (penciptaan) Panjenengan, saha ndadosaken (susunan badan) Panjenengan seimbang,",
+            "madura": "Sè ampon nyèpta'aghi Ajunan pas nyamporna'aghi (pancèpta'an) Ajunan, bân ajhâdhi (sosonan bhâdhân) Ajunan saimbang,",
+            "bali": "Ida sane sampun nitahang semeton raris nyampurnayang (penciptaan) semeton, miwah ngaryanin (susunan raga) semeton seimbang,",
+            "bugis": "Iya purani pajjama iko nappa pappasampurnai (pajjamana) iko, nennia pajjama (sosong watakkalé) iko sitinaja,"
+          }
+        },
+        {
+          "ayah": 8,
+          "arab": "فِىٓ أَىِّ صُورَةٍۢ مَّا شَآءَ رَكَّبَكَ",
+          "translations": {
+            "sunda": "dina wangun naon waé anu dikersakeun ku Anjeunna, Anjeunna nyusun awak anjeun.",
+            "minangkabau": "dalam bantuak apo sajo nan dikandaki-Nyo, Inyo manyusun tubuah kalian.",
+            "jawa": "ing wujud punapa kemawon ingkang dipun-kersaaken dening Piyambakipun, Piyambakipun nyusun badan Panjenengan.",
+            "madura": "è ḍâlem bhângon apa bhâi sè èterro sareng Ajunan, Ajunan nyoson bhâdhân Ajunan.",
+            "bali": "ring wangun napi kemawon sane kakayunin olih Ida, Ida nyusun raga semetone.",
+            "bugis": "ri rupa aga muaré iya riyélo'i ri aléna, aléna massusung watakkalénu."
+          }
+        },
+        {
+          "ayah": 9,
+          "arab": "كَلَّا بَلْ تُكَذِّبُونَ بِٱلدِّينِ",
+          "translations": {
+            "sunda": "Moal (ukur durhaka wungkul), malah aranjeun ngabohongkeun poé pamales,",
+            "minangkabau": "Indak (sajo durhaka), malah kalian mandutoan ari pambalasan,",
+            "jawa": "Boten (namung duraka kemawon), malah Panjenengan sami ngapusi dinten piwales,",
+            "madura": "Ta' (namong durhaka ngagghâ'), malah bâ'na ngabhusaghi arè pamalès,",
+            "bali": "Tan (wantah durhaka kemanten), malah semeton ngapusin rahina pangwales,",
+            "bugis": "Dé' (bawang durhaka), malah iko mappabéloi esso pambale,"
+          }
+        },
+        {
+          "ayah": 10,
+          "arab": "وَإِنَّ عَلَيْكُمْ لَحَٰفِظِينَ",
+          "translations": {
+            "sunda": "Padahal saéstuna pikeun aranjeun aya (para malaikat) anu ngajaga (pagawéan aranjeun),",
+            "minangkabau": "Padahal sasungguahnyo untuak kalian ado (malaikat-malaikat) nan manjago (karajo kalian),",
+            "jawa": "Padahal saèstu kangge Panjenengan sami wonten (para malaikat) ingkang njagi (pedamelan Panjenengan),",
+            "madura": "Padahal saongghuna ka'angghuy bâ'na bâdâ (para malâikat) sè ajâgâ (pangalakona bâ'na),",
+            "bali": "Padahal sujati kangge semeton wenten (para malaikat) sane ngajaga (pakaryan semetone),",
+            "bugis": "Padahal sitonganna untu' iko engka (para malaeka') iya mattahangngi (pogau'nu),"
+          }
+        },
+        {
+          "ayah": 11,
+          "arab": "كِرَامًۭا كَٰتِبِينَ",
+          "translations": {
+            "sunda": "anu mulia (di sisi Allah) sarta nyatet (pagawéan-pagawéan aranjeun),",
+            "minangkabau": "nan mulia (di sisi Allah) jo mancatat (karajo-karajo kalian),",
+            "jawa": "ingkang mulia (ing ngarsanipun Allah) saha nyatet (pedamelan-pedamelan Panjenengan),",
+            "madura": "sè moljâ (è sisi Allah) bân nyatet (pangalakona bâ'na),",
+            "bali": "sane mulia (ring ajeng Ida Sang Hyang Widi Wasa) miwah nyatet (pakaryan-pakaryan semetone),",
+            "bugis": "iya mappakalebbi'é (ri olona Puang Alla Ta'ala) nennia mangngokkai (pogau'-pogau'nu),"
+          }
+        },
+        {
+          "ayah": 12,
+          "arab": "يَعْلَمُونَ مَا تَفْعَلُونَ",
+          "translations": {
+            "sunda": "maranéhna nyaho naon anu dipigawé ku aranjeun.",
+            "minangkabau": "urang tu tau apo nan kalian karajoan.",
+            "jawa": "para malaikat sumerep punapa ingkang dipun-damel dening Panjenengan.",
+            "madura": "orèng-orèng jârèya ngataoè apa sè èlakoni sareng bâ'na.",
+            "bali": "para malaikat uning napi sane kakaryanin olih semeton.",
+            "bugis": "tau-tauéro missengngi aga iya ripogau' ri iko."
+          }
+        },
+        {
+          "ayah": 13,
+          "arab": "إِنَّ ٱلْأَبْرَارَ لَفِى نَعِيمٍۢ",
+          "translations": {
+            "sunda": "Saéstuna jalma-jalma anu loba berbakti saéstuna aya dina (surga anu pinuh ku) kanikmatan,",
+            "minangkabau": "Sasungguahnyo urang-urang nan banyak babaktik sabana barado dalam (sarugo nan panuah jo) kanikmatan,",
+            "jawa": "Saèstu para tiyang ingkang kathah berbakti saèstu wonten ing (swarga ingkang kebak) kanikmatan,",
+            "madura": "Saongghuna orèng-orèng sè bânnya' abhâkti saongghuna bâdâ è (sorghâ sè penno' kalabân) kanikmatan,",
+            "bali": "Sujati para jadma sane akeh berbakti sujati wenten ring (suarga sane bek antuk) kanikmatan,",
+            "bugis": "Sitonganna, tau-taué iya maéga mappabbakti sitonganna engka ri (suruga iya penno' sibawa) kanikmatang,"
+          }
+        },
+        {
+          "ayah": 14,
+          "arab": "وَإِنَّ ٱلْفُجَّارَ لَفِى جَحِيمٍۢ",
+          "translations": {
+            "sunda": "sareng saéstuna jalma-jalma anu durhaka saéstuna aya dina naraka.",
+            "minangkabau": "dan sasungguahnyo urang-urang nan durhaka sabana barado dalam narako.",
+            "jawa": "lan saèstu para tiyang ingkang duraka saèstu wonten ing neraka.",
+            "madura": "bân saongghuna orèng-orèng sè durhaka saongghuna bâdâ è naraka.",
+            "bali": "miwah sujati para jadma sane durhaka sujati wenten ring neraka.",
+            "bugis": "nennia sitonganna, tau-taué iya durhakaé sitonganna engka ri narakoé."
+          }
+        },
+        {
+          "ayah": 15,
+          "arab": "يَصْلَوْنَهَا يَوْمَ ٱلدِّينِ",
+          "translations": {
+            "sunda": "Maranéhna asup ka jerona dina poé pamales.",
+            "minangkabau": "Urang tu masuak ka dalamnyo pado ari pambalasan.",
+            "jawa": "Para tiyang mlebet ing ngriku ing dinten piwales.",
+            "madura": "Orèng-orèng jârèya maso' ka jero'na è arè pamalès.",
+            "bali": "Para jadma ngranjing ring irika ring rahina pangwales.",
+            "bugis": "Tau-taué muttama' ri lalenna ri esso pambaleé."
+          }
+        },
+        {
+          "ayah": 16,
+          "arab": "وَمَا هُمْ عَنْهَا بِغَآئِبِينَ",
+          "translations": {
+            "sunda": "Sareng maranéhna moal bisa kaluar ti jerona.",
+            "minangkabau": "Dan urang tu sakali-kali indak dapek kalua dari narako tu.",
+            "jawa": "Lan para tiyang boten saged medal saking neraka punika.",
+            "madura": "Bân orèng-orèng jârèya ta' bisa kalowar dâri naraka jârèya.",
+            "bali": "Miwah para jadma tan prasida medal saking neraka punika.",
+            "bugis": "Nennia tau-taué dé' ullé massu' polé narakoéro."
+          }
+        },
+        {
+          "ayah": 17,
+          "arab": "وَمَآ أَدْرَىٰكَ مَا يَوْمُ ٱلدِّينِ",
+          "translations": {
+            "sunda": "Sareng naon anu ngajadikeun anjeun nyaho naon (ari) poé pamales téh?",
+            "minangkabau": "Dan apo nan mambuek angkau tau apo (ari) pambalasan tu?",
+            "jawa": "Lan punapa ingkang ndadosaken Panjenengan sumerep punapa (dinten) piwales punika?",
+            "madura": "Bân apa sè ajhâdhi Ajunan ngataoè apa (arè) pamalès jârèya?",
+            "bali": "Miwah napi sane ngaryanin Ida uning napi (rahina) pangwales punika?",
+            "bugis": "Nennia aga iya pajjama idi' missengngi aga (esso) pambaleéro?"
+          }
+        },
+        {
+          "ayah": 18,
+          "arab": "ثُمَّ مَآ أَدْرَىٰكَ مَا يَوْمُ ٱلدِّينِ",
+          "translations": {
+            "sunda": "Tuluy, naon anu ngajadikeun anjeun nyaho naon (ari) poé pamales téh?",
+            "minangkabau": "Sakali lai, apo nan mambuek angkau tau apo (ari) pambalasan tu?",
+            "jawa": "Sasampunipun menika, punapa ingkang ndadosaken Panjenengan sumerep punapa (dinten) piwales punika?",
+            "madura": "Saellana jârèya, apa sè ajhâdhi Ajunan ngataoè apa (arè) pamalès jârèya?",
+            "bali": "Sasampun punika, napi sane ngaryanin Ida uning napi (rahina) pangwales punika?",
+            "bugis": "Nappa, aga iya pajjama idi' missengngi aga (esso) pambaleéro?"
+          }
+        },
+        {
+          "ayah": 19,
+          "arab": "يَوْمَ لَا تَمْلِكُ نَفْسٌۭ لِّنَفْسٍۢ شَيْـًۭٔا ۖ وَٱلْأَمْرُ يَوْمَئِذٍۢ لِّلَّهِ",
+          "translations": {
+            "sunda": "(Nyaéta) poé (nalika) hiji jiwa moal bisa nulungan jiwa séjén saeutik ogé. Sareng sagala urusan dina poé éta aya dina kakawasaan Allah.",
+            "minangkabau": "(Yaitu) ari (kutiko) surang jiwa indak talok manolong jiwa lain saketek pun. Dan sagalo urusan pado ari tu dalam kakuasoan Allah.",
+            "jawa": "(Inggih punika) dinten (nalika) satunggal jiwa boten saged nulungi jiwa sanes sakedhik kemawon. Lan sedaya urusan ing dinten punika wonten ing kekuasaan Allah.",
+            "madura": "(Jârèya) arè (nalèka) sèttong nyabâ ta' bisa nolong nyabâ laèn sakoni' bhâi. Bân sadhâjâ orosan è arè jârèya è ḍâlem kakobâsa'ân Allah.",
+            "bali": "(Inggih punika) rahina (rikala) satunggal jiwa tan prasida nulungin jiwa tiosan sakedhik kemawon. Miwah sami urusan ring rahina punika wenten ring kekuasaan Ida Sang Hyang Widi Wasa.",
+            "bugis": "(Iyami) esso (réttona) séddi nyawa dé' ullé mattulungngi nyawa laingngé sita' muaré. Nennia sininna urusang ri essoéro ri lalenna akkuasanna Puang Alla Ta'ala."
+          }
+        }
+      ]
+    },
+    {
+      "surah": 83,
+      "name": "Al-Mutaffifin",
+      "ayahs": [
+        {
+          "ayah": 1,
+          "arab": "وَيْلٌۭ لِّلْمُطَفِّفِينَ",
+          "translations": {
+            "sunda": "Cilaka pisan jalma-jalma anu curang dina takeran (jeung timbangan),",
+            "minangkabau": "Calako gadanglah bagi urang-urang nan curang dalam takaran (jo timbangan),",
+            "jawa": "Cilaka sanget kangge para tiyang ingkang curang ing takeran (lan timbangan),",
+            "madura": "Celaka rajâ ka'angghuy orèng-orèng sè curang è takeran (bân timbangan),",
+            "bali": "Celaka ageng kangge para jadma sane curang ring takeran (miwah timbangan),",
+            "bugis": "Celaka lompoé untu' tau-tau iya curang ri takerang (nennia timbangang),"
+          }
+        },
+        {
+          "ayah": 2,
+          "arab": "ٱلَّذِينَ إِذَا ٱكْتَالُوا۟ عَلَى ٱلنَّاسِ يَسْتَوْفُونَ",
+          "translations": {
+            "sunda": "(nyaéta) jalma-jalma anu lamun narima takeran ti jalma séjén, maranéhna ménta dipinuhan,",
+            "minangkabau": "(yaitu) urang-urang nan apobilo manarimo takaran dari urang lain, urang tu minto dipanuhi,",
+            "jawa": "(inggih punika) para tiyang ingkang menawi nampi takeran saking tiyang sanès, para tiyang nyuwun dipun-penuhi,",
+            "madura": "(jârèya) orèng-orèng sè manabi narèma takeran dâri orèng laèn, orèng-orèng jârèya nyo'on èpennoè,",
+            "bali": "(punika) para jadma sane yening nampi takeran saking jadma tiosan, para jadma nunas kapenuhin,",
+            "bugis": "(iyami) tau-tau iya rékko tarima takerang polé tau laingngé, tau-taué méllau ripennoi,"
+          }
+        },
+        {
+          "ayah": 3,
+          "arab": "وَإِذَا كَالُوهُمْ أَو وَّزَنُوهُمْ يُخْسِرُونَ",
+          "translations": {
+            "sunda": "sareng lamun maranéhna naker atawa nimbang pikeun jalma séjén, maranéhna ngurangan.",
+            "minangkabau": "dan apobilo urang tu manakar atau manimbang untuak urang lain, urang tu mangurangi.",
+            "jawa": "lan menawi para tiyang naker utawi nimbang kangge tiyang sanès, para tiyang ngirangi.",
+            "madura": "bân manabi orèng-orèng jârèya naker otabâ nimbang ka'angghuy orèng laèn, orèng-orèng jârèya ngorangè.",
+            "bali": "miwah yening para jadma naker utawi nimbang kangge jadma tiosan, para jadma ngirangin.",
+            "bugis": "nennia rékko tau-taué makkaru otabâ mattimbang untu' tau laingngé, tau-taué makkurangi."
+          }
+        },
+        {
+          "ayah": 4,
+          "arab": "أَلَا يَظُنُّ أُو۟لَٰٓئِكَ أَنَّهُم مَّبْعُوثُونَ",
+          "translations": {
+            "sunda": "Naha jalma-jalma éta henteu nyangka, yén saéstuna maranéhna baris dihudangkeun,",
+            "minangkabau": "Indakkoh urang-urang tu manyangko, baso sungguah urang tu ka dibangkikan,",
+            "jawa": "Punapa para tiyang menika boten nyangka, bilih saèstu para tiyang badhe dipun-tangèkaken,",
+            "madura": "Ponapa orèng-orèng jârèya ta' nyangka, jhâ' saongghuna orèng-orèng jârèya bhâkal èodhi'âghi,",
+            "bali": "Punapike para jadma punika tan nyangka, mungguing sujati para jadma jagi katangèkang,",
+            "bugis": "Aga tau-tauéro dé' massangka, makkeda sitonganna tau-taué maelo' ripabattu,"
+          }
+        },
+        {
+          "ayah": 5,
+          "arab": "لِيَوْمٍ عَظِيمٍۢ",
+          "translations": {
+            "sunda": "dina hiji poé anu gedé,",
+            "minangkabau": "pado suatu ari nan gadang,",
+            "jawa": "ing satunggal dinten ingkang ageng,",
+            "madura": "è sèttong arè sè rajâ,",
+            "bali": "ring satunggal rahina sane ageng,",
+            "bugis": "ri séddi esso iya lompoé,"
+          }
+        },
+        {
+          "ayah": 6,
+          "arab": "يَوْمَ يَقُومُ ٱلنَّاسُ لِرَبِّ ٱلْعَٰلَمِينَ",
+          "translations": {
+            "sunda": "(nyaéta) poé (nalika) manusa ngadeg nyanghareup ka Pangeran sakumna alam?",
+            "minangkabau": "(yaitu) ari (kutiko) manusia tagak mangadok ka Tuhan samesta alam?",
+            "jawa": "(inggih punika) dinten (nalika) manungsa jumeneng madhep dhateng Pangeran sagung alam?",
+            "madura": "(jârèya) arè (nalèka) manossa ngadhâk madhep ka Pangèran saghung alam?",
+            "bali": "(punika) rahina (rikala) jadma jumeneng madhep ring Ida sane ngardinin sagung jagat?",
+            "bugis": "(iyami) esso (réttona) tauwé tettong mangngadha' ri Puang iya patuwoé sininna linoé?"
+          }
+        },
+        {
+          "ayah": 7,
+          "arab": "كَلَّآ إِنَّ كِتَٰبَ ٱلْفُجَّارِ لَفِى سِجِّينٍۢ",
+          "translations": {
+            "sunda": "Moal! Saéstuna kitab (catetan amal) jalma-jalma anu durhaka téh aya dina Sijjin — catetan amal jalma durhaka.",
+            "minangkabau": "Indak! Sungguah, kitab (catatan amal) urang-urang nan durhaka tu ado dalam Sijjin — catatan amal urang durhaka.",
+            "jawa": "Boten! Saèstu kitab (catetan amal) para tiyang ingkang durhaka punika wonten ing Sijjin — catetan amal tiyang durhaka.",
+            "madura": "Ta'! Saongghuna kitab (catetan amal) orèng-orèng sè durhaka jârèya bâdâ è Sijjin — catetan amal orèng durhaka.",
+            "bali": "Tan! Sujati kitab (catetan amal) para jadma sane durhaka punika wenten ring Sijjin — catetan amal jadma durhaka.",
+            "bugis": "Dé'! Sitonganna, kitta' (okkai amal) tau-tau iya durhakaéro engka ri Sijjin — okkai amal tau durhaka."
+          }
+        },
+        {
+          "ayah": 8,
+          "arab": "وَمَآ أَدْرَىٰكَ مَا سِجِّينٌۭ",
+          "translations": {
+            "sunda": "Naha anjeun nyaho naon ari Sijjin téh?",
+            "minangkabau": "Taukoh angkau apo Sijjin tu?",
+            "jawa": "Punapa Panjenengan sumerep punapa Sijjin punika?",
+            "madura": "Ponapa Ajunan onèng apa Sijjin jârèya?",
+            "bali": "Punapike Ida uning napi Sijjin punika?",
+            "bugis": "Aga idi' missengngi aga Sijjinéro?"
+          }
+        },
+        {
+          "ayah": 9,
+          "arab": "كِتَٰبٌۭ مَّرْقُومٌۭ",
+          "translations": {
+            "sunda": "(Éta téh) hiji kitab anu geus ditulis.",
+            "minangkabau": "(Iyolah) kitab nan alah ditulih.",
+            "jawa": "(Punika) kitab ingkang sampun katulis.",
+            "madura": "(Jârèya) kitab sè ampon ètolès.",
+            "bali": "(Punika) kitab sane sampun kasurat.",
+            "bugis": "(Iyami) kitta' iya purani riokki."
+          }
+        },
+        {
+          "ayah": 10,
+          "arab": "وَيْلٌۭ يَوْمَئِذٍۢ لِّلْمُكَذِّبِينَ",
+          "translations": {
+            "sunda": "Cilaka pisan dina poé éta jalma-jalma anu ngabohongkeun (kana bebeneran),",
+            "minangkabau": "Calako gadanglah pado ari tu untuak urang-urang nan mandutoan,",
+            "jawa": "Cilaka sanget ing dinten punika kangge para tiyang ingkang ngapusi,",
+            "madura": "Celaka rajâ è arè jârèya ka'angghuy orèng-orèng sè ngabhusaghi,",
+            "bali": "Celaka ageng ring rahina punika kangge para jadma sane ngapusin,",
+            "bugis": "Celaka lompoé ri essoéro untu' tau-tau iya mappabéloi,"
+          }
+        },
+        {
+          "ayah": 11,
+          "arab": "ٱلَّذِينَ يُكَذِّبُونَ بِيَوْمِ ٱلدِّينِ",
+          "translations": {
+            "sunda": "(nyaéta) jalma-jalma anu ngabohongkeun poé pamales.",
+            "minangkabau": "(yaitu) urang-urang nan mandutoan ari pambalasan.",
+            "jawa": "(inggih punika) para tiyang ingkang ngapusi dinten piwales.",
+            "madura": "(jârèya) orèng-orèng sè ngabhusaghi arè pamalès.",
+            "bali": "(punika) para jadma sane ngapusin rahina pangwales.",
+            "bugis": "(iyami) tau-tau iya mappabéloi esso pambale."
+          }
+        },
+        {
+          "ayah": 12,
+          "arab": "وَمَا يُكَذِّبُ بِهِۦٓ إِلَّا كُلُّ مُعْتَدٍ أَثِيمٍ",
+          "translations": {
+            "sunda": "Sareng euweuh anu ngabohongkeun kana poé pamales éta, iwal ti unggal jalma anu ngalangkung wates sarta loba dosana,",
+            "minangkabau": "Dan indak ado nan mandutoan ari pambalasan tu malainkan satiok urang nan malampaui bateh dan baduso,",
+            "jawa": "Lan boten wonten ingkang ngapusi dinten piwales punika, kejawi saben tiyang ingkang nglangkungi wates lan kathah dosanipun,",
+            "madura": "Bân ta' bâdâ sè ngabhusaghi arè pamalès jârèya, kajhâbâ sabbhân orèng sè ngalangkong bates bân bânnya' dosana,",
+            "bali": "Miwah tan wenten sane ngapusin rahina pangwales punika, sajabaning saben jadma sane nglangkungin wates miwah akeh dosanipun,",
+            "bugis": "Nennia dé' engka iya mappabéloi esso pambaleéro, salaingngé tungke' tau iya mallewai bate'é nennia madosa,"
+          }
+        },
+        {
+          "ayah": 13,
+          "arab": "إِذَا تُتْلَىٰ عَلَيْهِ ءَايَٰتُنَا قَالَ أَسَٰطِيرُ ٱلْأَوَّلِينَ",
+          "translations": {
+            "sunda": "anu lamun dibacakeun ka anjeunna ayat-ayat Kami, anjeunna ngomong, 'Éta téh dongéng jalma-jalma baheula'.",
+            "minangkabau": "nan apobilo dibacoan kapado inyo ayat-ayat Kami, inyo bakato, \"Itu adolah dongeng urang-urang nan daulu.\"",
+            "jawa": "ingkang menawi dipun-waosaken dhateng piyambakipun ayat-ayat Ingsun, piyambakipun ngandika, 'Punika dongeng para tiyang ingkang rumiyin'.",
+            "madura": "sè manabi èbâca'aghi ka orèngnga ayat-ayat Kami, orèngnga ngoca', 'Jârèya dongèng orèng-orèng jaman dhâ'âddâ'.",
+            "bali": "sane yening kawacakang ring ida ayat-ayat Tiange, ida mabaos, 'Punika dongeng para jadma sane dumun'.",
+            "bugis": "iya rékko ribacangngi ri aléna ayat-ayat Iddié, aléna makkada, 'Iyami dongeng tau-tau iya riyolo'."
+          }
+        },
+        {
+          "ayah": 14,
+          "arab": "كَلَّا ۖ بَلْ ۜ رَانَ عَلَىٰ قُلُوبِهِم مَّا كَانُوا۟ يَكْسِبُونَ",
+          "translations": {
+            "sunda": "Moal! Sabenerna, naon anu sok dipigawé ku maranéhna téh geus nutupan haté maranéhna.",
+            "minangkabau": "Indak! Sabana, apo nan salalu urang tu usahoan tu alah manutuik ati urang tu.",
+            "jawa": "Boten! Saèstu, punapa ingkang tansah dipun-usahaaken dening para tiyang punika sampun nutupi manah para tiyang.",
+            "madura": "Ta'! Saongghuna, apa sè salalu èusaha'aghi sareng orèng-orèng jârèya ampon notobhi atè orèng-orèng jârèya.",
+            "bali": "Tan! Sujati, napi sane tansah kausahayang olih para jadma punika sampun nutupin atin para jadma.",
+            "bugis": "Dé'! Sitonganna, aga iya tungke' ripogau' ri tau-taué purani mattongkoi atinna tau-taué."
+          }
+        },
+        {
+          "ayah": 15,
+          "arab": "كَلَّآ إِنَّهُمْ عَن رَّبِّهِمْ يَوْمَئِذٍۢ لَّمَحْجُوبُونَ",
+          "translations": {
+            "sunda": "Moal! Saéstuna maranéhna dina poé éta bener-bener kahalangan (ti rahmat) Pangeranna.",
+            "minangkabau": "Indak! Sungguah, urang tu pado ari tu bana-bana tahalang dari (rahmat) Tuhannyo.",
+            "jawa": "Boten! Saèstu para tiyang ing dinten punika saèstu kahalang (saking rahmat) Pangeranipun.",
+            "madura": "Ta'! Saongghuna orèng-orèng jârèya è arè jârèya saèstu èhalangi (dâri rahmat) Pangèranna.",
+            "bali": "Tan! Sujati para jadma ring rahina punika saèstu kahalang (saking rahmat) Ida sane ngardinin ida.",
+            "bugis": "Dé'! Sitonganna, tau-taué ri essoéro tongengngé rihalangngi (polé rahmat) Puangna."
+          }
+        },
+        {
+          "ayah": 16,
+          "arab": "ثُمَّ إِنَّهُمْ لَصَالُوا۟ ٱلْجَحِيمِ",
+          "translations": {
+            "sunda": "Tuluy, saéstuna maranéhna bener-bener asup ka naraka (Jahim).",
+            "minangkabau": "Kudian, sungguah urang tu bana-bana masuak ka narako.",
+            "jawa": "Lajeng, saèstu para tiyang saèstu mlebet neraka.",
+            "madura": "Tuluy, saongghuna orèng-orèng jârèya saèstu maso' ka naraka.",
+            "bali": "Raris, sujati para jadma saèstu ngranjing ring neraka.",
+            "bugis": "Nappa, sitonganna tau-taué tongengngé muttama ri narako."
+          }
+        },
+        {
+          "ayah": 17,
+          "arab": "ثُمَّ يُقَالُ هَٰذَا ٱلَّذِى كُنتُم بِهِۦ تُكَذِّبُونَ",
+          "translations": {
+            "sunda": "Tuluy, diomongkeun (ka maranéhna), 'Ieu téh siksa anu baheula sok ku aranjeun dibohongkeun'.",
+            "minangkabau": "Kudian, dikatoan (kapado urang tu), \"Inilah azab nan daulu salalu kalian dutoan.\"",
+            "jawa": "Lajeng, dipun-ngandikakaken (dhateng para tiyang), 'Punika siksa ingkang rumiyin tansah dipun-apusi dening Panjenengan'.",
+            "madura": "Tuluy, èoca'aghi (ka orèng-orèng jârèya), 'Jârèya siksa sè dhâ'âddâ' salalu èbhusaghi sareng bâ'na'.",
+            "bali": "Raris, kabaosang (ring para jadma), 'Punika siksa sane dumun tansah kaapusin olih semeton'.",
+            "bugis": "Nappa, ripowadangngi (ri tau-taué), 'Iyami asessa iya riyolo tungke' ripabéloi ri iko'."
+          }
+        },
+        {
+          "ayah": 18,
+          "arab": "كَلَّآ إِنَّ كِتَٰبَ ٱلْأَبْرَارِ لَفِى عِلِّيِّينَ",
+          "translations": {
+            "sunda": "Moal! Saéstuna kitab (catetan amal) jalma-jalma anu berbakti téh (disimpen) dina 'Illiyyin — catetan amal jalma saleh.",
+            "minangkabau": "Indak! Sungguah, kitab (catatan amal) urang-urang nan bababakti tu (tasimpan) dalam 'Illiyyin — catatan amal urang saleh.",
+            "jawa": "Boten! Saèstu kitab (catetan amal) para tiyang ingkang berbakti punika (kasimpen) ing 'Illiyyin — catetan amal tiyang saleh.",
+            "madura": "Ta'! Saongghuna kitab (catetan amal) orèng-orèng sè abâkti jârèya (èsimpèn) è 'Illiyyin — catetan amal orèng saleh.",
+            "bali": "Tan! Sujati kitab (catetan amal) para jadma sane berbakti punika (kasimpen) ring 'Illiyyin — catetan amal jadma saleh.",
+            "bugis": "Dé'! Sitonganna, kitta' (okkai amal) tau-tau iya mappabakktiéro (ritaroi) ri 'Illiyyin — okkai amal tau mapaccingngé."
+          }
+        },
+        {
+          "ayah": 19,
+          "arab": "وَمَآ أَدْرَىٰكَ مَا عِلِّيُّونَ",
+          "translations": {
+            "sunda": "Naha anjeun nyaho naon ari 'Illiyyin téh?",
+            "minangkabau": "Taukoh angkau apo 'Illiyyin tu?",
+            "jawa": "Punapa Panjenengan sumerep punapa 'Illiyyin punika?",
+            "madura": "Ponapa Ajunan onèng apa 'Illiyyin jârèya?",
+            "bali": "Punapike Ida uning napi 'Illiyyin punika?",
+            "bugis": "Aga idi' missengngi aga 'Illiyyinéro?"
+          }
+        },
+        {
+          "ayah": 20,
+          "arab": "كِتَٰبٌۭ مَّرْقُومٌۭ",
+          "translations": {
+            "sunda": "(Éta téh) hiji kitab anu geus ditulis,",
+            "minangkabau": "(Iyolah) kitab nan alah ditulih,",
+            "jawa": "(Punika) kitab ingkang sampun katulis,",
+            "madura": "(Jârèya) kitab sè ampon ètolès,",
+            "bali": "(Punika) kitab sane sampun kasurat,",
+            "bugis": "(Iyami) kitta' iya purani riokki,"
+          }
+        },
+        {
+          "ayah": 21,
+          "arab": "يَشْهَدُهُ ٱلْمُقَرَّبُونَ",
+          "translations": {
+            "sunda": "anu disaksian ku para malaikat anu dideukeutkeun (ka Allah).",
+            "minangkabau": "nan disaksikan dek malaikat-malaikat nan didekatkan (kapado Allah).",
+            "jawa": "ingkang dipun-saksèni dening para malaikat ingkang dipun-cedhakaken (dhateng Allah).",
+            "madura": "sè èsaksè'è sareng para malâikat sè èpadekkèt (ka Allah).",
+            "bali": "sane kasaksiyang olih para malaikat sane kacedakang (ring Ida Sang Hyang Widi Wasa).",
+            "bugis": "iya risaksii ri para malaeka' iya ripaccawé'i (ri Puang Alla Ta'ala)."
+          }
+        },
+        {
+          "ayah": 22,
+          "arab": "إِنَّ ٱلْأَبْرَارَ لَفِى نَعِيمٍ",
+          "translations": {
+            "sunda": "Saéstuna jalma-jalma anu berbakti téh bener-bener aya dina kanikmatan anu gedé (sorga),",
+            "minangkabau": "Sungguah, urang-urang nan bababakti tu bana-bana barado dalam kanikmatan nan gadang (sarugo),",
+            "jawa": "Saèstu para tiyang ingkang berbakti punika saèstu wonten ing kanikmatan ingkang ageng (swarga),",
+            "madura": "Saongghuna orèng-orèng sè abâkti jârèya saèstu bâdâ è kennikmatan sè rajâ (sorga),",
+            "bali": "Sujati para jadma sane berbakti punika saèstu wenten ring kanikmatan sane ageng (swarga),",
+            "bugis": "Sitonganna, tau-tau iya mappabakttiéro tongengngé engka ri kanikmatang iya lompoé (suruga),"
+          }
+        },
+        {
+          "ayah": 23,
+          "arab": "عَلَى ٱلْأَرَآئِكِ يَنظُرُونَ",
+          "translations": {
+            "sunda": "maranéhna (diuk) di luhur dipan-dipan bari nenjo.",
+            "minangkabau": "urang tu (duduak) di ateh dipan-dipan sambia mamandang.",
+            "jawa": "para tiyang (lenggah) ing nginggil dipan-dipan saraya ningali.",
+            "madura": "orèng-orèng jârèya (toju') è attassa dipan-dipan sambè ngoladi.",
+            "bali": "para jadma (melinggih) ring duur dipan-dipan saha nyingakin.",
+            "bugis": "tau-taué (cuddu') ri yasé'na dipan-dipangngé sambari massinro."
+          }
+        },
+        {
+          "ayah": 24,
+          "arab": "تَعْرِفُ فِى وُجُوهِهِمْ نَضْرَةَ ٱلنَّعِيمِ",
+          "translations": {
+            "sunda": "Anjeun bisa nyaho tina beungeut maranéhna kasenangan maranéhna anu pinuh ku kanikmatan.",
+            "minangkabau": "Angkau dapek mancaliak dari muko urang tu kasanangan urang tu nan panuah jo kanikmatan.",
+            "jawa": "Panjenengan saged sumerep saking rai para tiyang kabingahan para tiyang ingkang kebak kanikmatan.",
+            "madura": "Ajunan bisa onèng dâri raè orèng-orèng jârèya kasennengngan orèng-orèng jârèya sè penno' kennikmatan.",
+            "bali": "Ida prasida uning saking rai para jadma kabungahan para jadma sane bek kanikmatan.",
+            "bugis": "Idi' ullé missengngi polé rupanna tau-taué kasennanganna tau-taué iya penno' kanikmatang."
+          }
+        },
+        {
+          "ayah": 25,
+          "arab": "يُسْقَوْنَ مِن رَّحِيقٍۢ مَّخْتُومٍ",
+          "translations": {
+            "sunda": "Maranéhna dibéré inuman tina (khamar) anu murni, anu disegel (wadahna),",
+            "minangkabau": "Urang tu diagiah minuman dari (khamar) nan murni, nan dilak (wadahnyo),",
+            "jawa": "Para tiyang dipun-paringi unjukan saking (khamar) ingkang murni, ingkang dipun-segel (wadhahipun),",
+            "madura": "Orèng-orèng jârèya èbherri'è ènomman dâri (khamar) sè murni, sè èsegel (wadhâ'na),",
+            "bali": "Para jadma kapaica inuman saking (khamar) sane murni, sane kasegel (wadahipun),",
+            "bugis": "Tau-taué riwéréngngi inungeng polé (khamar) iya mapaccingngé, iya risegel (waddana),"
+          }
+        },
+        {
+          "ayah": 26,
+          "arab": "خِتَٰمُهُۥ مِسْكٌۭ ۚ وَفِى ذَٰلِكَ فَلْيَتَنَافَسِ ٱلْمُتَنَٰفِسُونَ",
+          "translations": {
+            "sunda": "segelna téh kasturi; sareng pikeun hal anu kitu, sing pada lalomba jalma-jalma anu lalomba.",
+            "minangkabau": "laknyo adolah kasturi; dan untuak nan damikian tu andaknyo urang balomba-lomba.",
+            "jawa": "segelipun punika kesturi; lan kangge punika kedahipun para tiyang sami lalomba.",
+            "madura": "segelna jârèya kasturi; bân ka'angghuy hal sè kadhinto, andi'na orèng padâ alomba.",
+            "bali": "segelipun punika kesturi; miwah kangge punika patut para jadma sami malomba.",
+            "bugis": "segelna iyami kasturi; nennia untu' iya makkuwéro, sitinajana tau-taué massipalomba."
+          }
+        },
+        {
+          "ayah": 27,
+          "arab": "وَمِزَاجُهُۥ مِن تَسْنِيمٍ",
+          "translations": {
+            "sunda": "Sareng campuran (khamar murni) éta téh tina tasnim,",
+            "minangkabau": "Dan campuran (khamar murni) tu adolah dari tasnim,",
+            "jawa": "Lan campuran (khamar murni) punika saking tasnim,",
+            "madura": "Bân camporan (khamar murni) jârèya dâri tasnim,",
+            "bali": "Miwah campuran (khamar murni) punika saking tasnim,",
+            "bugis": "Nennia campurang (khamar murni)éro polé tasnim,"
+          }
+        },
+        {
+          "ayah": 28,
+          "arab": "عَيْنًۭا يَشْرَبُ بِهَا ٱلْمُقَرَّبُونَ",
+          "translations": {
+            "sunda": "(nyaéta) mata cai anu diinum ku jalma-jalma anu dideukeutkeun (ka Allah).",
+            "minangkabau": "(yaitu) mato aia nan diminum dek urang-urang nan didekatkan (kapado Allah).",
+            "jawa": "(inggih punika) tuk ingkang dipun-unjuk dening para tiyang ingkang dipun-cedhakaken (dhateng Allah).",
+            "madura": "(jârèya) sombher sè èènom sareng orèng-orèng sè èpadekkèt (ka Allah).",
+            "bali": "(punika) klebutan toya sane keinum olih para jadma sane kacedakang (ring Ida Sang Hyang Widi Wasa).",
+            "bugis": "(iyami) mata uwai iya riinung ri tau-tau iya ripaccawé'i (ri Puang Alla Ta'ala)."
+          }
+        },
+        {
+          "ayah": 29,
+          "arab": "إِنَّ ٱلَّذِينَ أَجْرَمُوا۟ كَانُوا۟ مِنَ ٱلَّذِينَ ءَامَنُوا۟ يَضْحَكُونَ",
+          "translations": {
+            "sunda": "Saéstuna jalma-jalma anu dosa téh nyaéta jalma-jalma anu sok seuri ka jalma-jalma anu iman.",
+            "minangkabau": "Sungguah, urang-urang nan baduso tu adolah urang-urang nan manartawoan urang-urang nan baiman.",
+            "jawa": "Saèstu para tiyang ingkang dosa punika para tiyang ingkang ngguyu dhateng para tiyang ingkang iman.",
+            "madura": "Saongghuna orèng-orèng sè adosa jârèya orèng-orèng sè ngakè' orèng-orèng sè iman.",
+            "bali": "Sujati para jadma sane madosa punika para jadma sane ngedék ring para jadma sane iman.",
+            "bugis": "Sitonganna, tau-tau iya madosaéro iyami tau-tau iya mattappa tau-tau iya mateppe'."
+          }
+        },
+        {
+          "ayah": 30,
+          "arab": "وَإِذَا مَرُّوا۟ بِهِمْ يَتَغَامَزُونَ",
+          "translations": {
+            "sunda": "Sareng lamun jalma-jalma anu iman liwat di hareupeun maranéhna, maranéhna silih kedip-kedip panon.",
+            "minangkabau": "Dan apobilo urang-urang nan baiman lalu di adok-an urang tu, urang tu saliang bakadip-kadip mato.",
+            "jawa": "Lan menawi para tiyang ingkang iman langkung ing ngajeng para tiyang, para tiyang sami kedip-kedip mata.",
+            "madura": "Bân manabi orèng-orèng sè iman lèbât è adâ'na orèng-orèng jârèya, orèng-orèng jârèya salèng kadip-kadip mata.",
+            "bali": "Miwah yening para jadma sane iman lintang ring ajeng para jadma, para jadma sami kedip-kedip mata.",
+            "bugis": "Nennia rékko tau-tau iya mateppe' lalo ri yolona tau-taué, tau-taué massikadip-kadip mata."
+          }
+        },
+        {
+          "ayah": 31,
+          "arab": "وَإِذَا ٱنقَلَبُوٓا۟ إِلَىٰٓ أَهْلِهِمُ ٱنقَلَبُوا۟ فَكِهِينَ",
+          "translations": {
+            "sunda": "Sareng lamun jalma-jalma anu dosa éta balik ka kaumna, maranéhna balik kalawan gumbira.",
+            "minangkabau": "Dan apobilo urang-urang nan baduso tu kumbali kapado kaumnyo, urang tu kumbali jo gumbira.",
+            "jawa": "Lan menawi para tiyang ingkang dosa punika wangsul dhateng kaumipun, para tiyang wangsul kanthi bingah.",
+            "madura": "Bân manabi orèng-orèng sè adosa jârèya abâli ka kaomma, orèng-orèng jârèya abâli kalabân gumbhira.",
+            "bali": "Miwah yening para jadma sane madosa punika mawali ring kaulanipun, para jadma mawali saha bingah.",
+            "bugis": "Nennia rékko tau-tau iya madosaéro lisu ri kaunna, tau-taué lisu sibawa marennu'."
+          }
+        },
+        {
+          "ayah": 32,
+          "arab": "وَإِذَا رَأَوْهُمْ قَالُوٓا۟ إِنَّ هَٰٓؤُلَآءِ لَضَآلُّونَ",
+          "translations": {
+            "sunda": "Sareng lamun maranéhna ningali jalma-jalma mukmin, maranéhna ngomong, 'Saéstuna maranéhna téh bener-bener jalma-jalma anu sasat',",
+            "minangkabau": "Dan apobilo urang tu mancaliak urang-urang mukmin, urang tu bakato, \"Sungguah urang tu bana-bana urang-urang nan sasek\",",
+            "jawa": "Lan menawi para tiyang sumerep para tiyang mukmin, para tiyang ngandika, 'Saèstu para tiyang punika saèstu para tiyang ingkang kesasar',",
+            "madura": "Bân manabi orèng-orèng jârèya ngoladi orèng-orèng mukmin, orèng-orèng jârèya ngoca', 'Saongghuna orèng-orèng jârèya saèstu orèng-orèng sè kasasar',",
+            "bali": "Miwah yening para jadma nyingakin para jadma mukmin, para jadma mabaos, 'Sujati para jadma punika saèstu para jadma sane kasasar',",
+            "bugis": "Nennia rékko tau-taué mitai tau-tau mukmin, tau-taué makkada, 'Sitonganna tau-tauéro tongengngé tau-tau iya kasala',"
+          }
+        },
+        {
+          "ayah": 33,
+          "arab": "وَمَآ أُرْسِلُوا۟ عَلَيْهِمْ حَٰفِظِينَ",
+          "translations": {
+            "sunda": "padahal jalma-jalma anu dosa éta henteu diutus jadi panjaga pikeun jalma-jalma mukmin.",
+            "minangkabau": "padahal urang-urang nan baduso tu indak diutuih untuak panjago bagi urang-urang mukmin.",
+            "jawa": "padahal para tiyang ingkang dosa punika boten dipun-utus dados panjaga kangge para tiyang mukmin.",
+            "madura": "padâhâl orèng-orèng sè adosa jârèya ta' èotos dhâddhi panjhâgâ ka'angghuy orèng-orèng mukmin.",
+            "bali": "padahal para jadma sane madosa punika tan kautus dados panjaga kangge para jadma mukmin.",
+            "bugis": "padahal tau-tau iya madosaéro dé' risuro selaku panjaga untu' tau-tau mukmin."
+          }
+        },
+        {
+          "ayah": 34,
+          "arab": "فَٱلْيَوْمَ ٱلَّذِينَ ءَامَنُوا۟ مِنَ ٱلْكُفَّارِ يَضْحَكُونَ",
+          "translations": {
+            "sunda": "Ku kituna, dina poé ieu jalma-jalma anu iman seuri ka jalma-jalma kafir,",
+            "minangkabau": "Mako pado ari ko, urang-urang nan baiman manartawoan urang-urang kapia,",
+            "jawa": "Mila ing dinten punika, para tiyang ingkang iman ngguyu dhateng para tiyang kafir,",
+            "madura": "Mangka è arè rèya, orèng-orèng sè iman ngakè' orèng-orèng kafir,",
+            "bali": "Maka ring rahina puniki, para jadma sane iman ngedék ring para jadma kafir,",
+            "bugis": "Nappanaro, ri essoéwé, tau-tau iya mateppe' mattappa tau-tau kafere,"
+          }
+        },
+        {
+          "ayah": 35,
+          "arab": "عَلَى ٱلْأَرَآئِكِ يَنظُرُونَ",
+          "translations": {
+            "sunda": "maranéhna (diuk) di luhur dipan-dipan bari nenjo.",
+            "minangkabau": "urang tu (duduak) di ateh dipan-dipan sambia mamandang.",
+            "jawa": "para tiyang (lenggah) ing nginggil dipan-dipan saraya ningali.",
+            "madura": "orèng-orèng jârèya (toju') è attassa dipan-dipan sambè ngoladi.",
+            "bali": "para jadma (melinggih) ring duur dipan-dipan saha nyingakin.",
+            "bugis": "tau-taué (cuddu') ri yasé'na dipan-dipangngé sambari massinro."
+          }
+        },
+        {
+          "ayah": 36,
+          "arab": "هَلْ ثُوِّبَ ٱلْكُفَّارُ مَا كَانُوا۟ يَفْعَلُونَ",
+          "translations": {
+            "sunda": "Saéstuna jalma-jalma kafir geus dibales (setimpal) kana naon anu baheula sok dipigawé ku maranéhna.",
+            "minangkabau": "Sungguah, urang-urang kapia alah dibaleh (saimbang) ateh apo nan daulu urang tu karajoan.",
+            "jawa": "Saèstu para tiyang kafir sampun dipun-wales (satimpal) dhateng punapa ingkang rumiyin dipun-damel dening para tiyang.",
+            "madura": "Saongghuna orèng-orèng kafir ampon èbalès (satimpal) ka'angghuy apa sè dhâ'âddâ' èlakoni sareng orèng-orèng jârèya.",
+            "bali": "Sujati para jadma kafir sampun kawales (satimpal) ring napi sane dumun kakaryanin olih para jadma.",
+            "bugis": "Sitonganna, tau-tau kafere purani ribalé (sitinaja) ri aga iya riyolo ripogau' ri tau-taué."
+          }
+        }
+      ]
+    }
+  ],
+  "status": "draf",
+  "note": "DRAF — bukan terjemahan resmi. Wajib divalidasi penutur asli/ulama tiap bahasa sebelum dipakai publik. Sunda: Prof. Jajang A. Rohmana. Terjemahan kontekstual (makna), bukan kata-per-kata. Register dan istilah kunci sama dengan batch 1 (Al-Fatihah) dan batch 2 (109–114). nabimuhammad.com TIDAK dipakai dalam bentuk apa pun di chunk ini (keputusan pengguna). Minang surah 78 dikutip/adaptasi dari skripsi UIN Malang 2024 (Datuak Sinaro, dialek Agam) dengan atribusi; Minang 79:10/12/15/19/24 dikutip dari skripsi yang sama, sisanya gaya dialek Agam + pengetahuan bahasa. Jawa memakai referensi surahquran.com (78:1; 79:1 — ngoko, dinaikkan ke krama; sumber tidak jelas, referensi saja)."
+}
