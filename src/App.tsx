@@ -11,6 +11,7 @@ import MakharijulHuruf from './components/MakharijulHuruf';
 import LandingPage from './components/LandingPage';
 import CarouselGenerator from './components/CarouselGenerator';
 import BidayatulMutafaqqihViewer from './components/BidayatulMutafaqqihViewer';
+import RasmQiraatVerify from './components/RasmQiraatVerify';
 import { QURAN_RECITERS, getAudioUrl, type Reciter } from './data/quranReciters';
 import { QIRAAT_READERS, SHADHDH_SOURCES, VERSE_VARIANTS, type VerseVariant } from './data/qiraatVariants';
 import { MANUSCRIPTS, MANUSCRIPT_ARCHIVES, MANUSCRIPT_STATS, getManuscriptUrl, type Manuscript } from './data/manuscriptCoranica';
@@ -113,7 +114,7 @@ function App() {
   }, [isDark]);
 
   // Q&A, Research, & MCP Client State
-  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl'>('landing');
+  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm'>('landing');
   const [chatMessages, setChatMessages] = useState<{role: string, content: string}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
@@ -2167,6 +2168,12 @@ function App() {
           >
             <TerminalIcon size={18} /> Implementasi (Rust / Python)
           </button>
+          <button 
+            onClick={() => setActiveTab('rasm')} 
+            className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'rasm' ? 'text-teal-400 border-b-2 border-teal-400' : 'text-slate-500 hover:text-slate-300'}`}
+          >
+            <BookText size={18} /> Rasm–Qira'at Verify
+          </button>
         </div>
         )}
 
@@ -3330,6 +3337,7 @@ function App() {
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
               <div className="font-bold text-sm mb-2">Rantai Provider (server Vercel, dicoba berurutan)</div>
               <ol className="text-xs text-slate-300 list-decimal list-inside space-y-1">
+                <li><strong className="text-slate-100">OpenAI</strong> — model UI dipetakan ke GPT (env <code className="font-mono text-[11px] text-emerald-300">OPENAI_API_KEY</code>). Ringkas → <code className="font-mono text-[11px]">gpt-4o-mini</code>; Seimbang → <code className="font-mono text-[11px]">gpt-4.1-mini</code>, <code className="font-mono text-[11px]">gpt-4o-mini</code>; Mendalam → <code className="font-mono text-[11px]">gpt-4.1</code>, <code className="font-mono text-[11px]">gpt-4o</code>, <code className="font-mono text-[11px]">gpt-4o-mini</code></li>
                 <li><strong className="text-slate-100">Gemini</strong> — model UI benar-benar dipakai (env <code className="font-mono text-[11px] text-emerald-300">GEMINI_API_KEY</code>)</li>
                 <li><strong className="text-slate-100">GitHub Models (gratis)</strong> — PAT GitHub sebagai key (env <code className="font-mono text-[11px] text-emerald-300">GITHUB_TOKEN</code>). Ringkas → <code className="font-mono text-[11px]">openai/gpt-4o-mini</code>, <code className="font-mono text-[11px]">deepseek/DeepSeek-V3-0324</code>; Seimbang → <code className="font-mono text-[11px]">openai/gpt-4.1-mini</code>, <code className="font-mono text-[11px]">openai/gpt-4o-mini</code>; Mendalam → <code className="font-mono text-[11px]">deepseek/DeepSeek-V3-0324</code>, <code className="font-mono text-[11px]">openai/gpt-4.1-mini</code>, <code className="font-mono text-[11px]">openai/gpt-4o-mini</code></li>
                 <li><strong className="text-slate-100">Sumopod</strong> deepseek-v4-pro (env <code className="font-mono text-[11px] text-emerald-300">SUMOPOD_API_KEY</code>)</li>
@@ -3400,6 +3408,8 @@ KAIDAH AKADEMIK (Pedoman Penulisan Skripsi & Tugas Akhir Fak. Ushuluddin UIN Sun
 KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
             </div>
           </div>
+        ) : activeTab === 'rasm' ? (
+          <RasmQiraatVerify />
         ) : activeTab === 'admin' ? (
           <div key="admin" className="space-y-6 text-slate-200 relative z-10" style={{ isolation: 'isolate' }}>
             {/* Panel Admin Utama */}
@@ -6508,6 +6518,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                 { id: 'qa', label: 'Tafsir', icon: MessageSquare, color: 'text-rose-400' },
                 { id: 'mcp', label: 'Pustaka', icon: Database, color: 'text-blue-400' },
                 { id: 'impl', label: 'Kode', icon: TerminalIcon, color: 'text-orange-400' },
+                { id: 'rasm', label: 'Rasm', icon: BookText, color: 'text-teal-400' },
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
