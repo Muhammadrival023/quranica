@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, GraduationCap, X, Scale, ExternalLink, Sun, Moon, Youtube, Brain, Route } from 'lucide-react';
+import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube, Brain, Route } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
 import { apiClient, type YouTubeVideo, type WebResult, type CrossCheckResult } from './services/apiClient';
@@ -13,7 +13,6 @@ import LandingPage from './components/LandingPage';
 import CarouselGenerator from './components/CarouselGenerator';
 import BidayatulMutafaqqihViewer from './components/BidayatulMutafaqqihViewer';
 import RasmQiraatVerify from './components/RasmQiraatVerify';
-import UlumulQuran from './components/UlumulQuran';
 import HafizhPanel from './components/HafizhPanel';
 import LearningPath from './components/LearningPath';
 import { QURAN_RECITERS, getAudioUrl, type Reciter } from './data/quranReciters';
@@ -120,7 +119,7 @@ function App() {
   }, [isDark]);
 
   // Q&A, Research, & MCP Client State
-  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm' | 'ulum' | 'hafizh' | 'jalur'>('landing');
+  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm' | 'hafizh' | 'belajar'>('landing');
   const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[], webResults?: WebResult[], archiveResults?: CrossCheckResult[], turathResults?: CrossCheckResult[], scholarResults?: CrossCheckResult[], scopusResults?: CrossCheckResult[]}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
@@ -226,9 +225,9 @@ function App() {
       activeGradient: 'from-lime-500/25 to-emerald-600/25 border-lime-500/50 text-lime-300 shadow-lime-500/20'
     },
     { 
-      id: 'jalur', 
-      label: 'Jalur Belajar', 
-      shortLabel: 'Jalur',
+      id: 'belajar', 
+      label: 'Belajar Terstruktur', 
+      shortLabel: 'Belajar',
       icon: Route, 
       desc: 'Kurikulum bertahap Hijaiyah → Tajwid → Tahsin → Mushaf → Hafizh → Ulumul Qur\'an, dengan penanda selesai per tahap',
       badge: 'Kurikulum',
@@ -2278,22 +2277,16 @@ function App() {
             <BookText size={18} /> Rasm–Qira'at Verify
           </button>
           <button 
-            onClick={() => setActiveTab('ulum')} 
-            className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'ulum' ? 'text-violet-400 border-b-2 border-violet-400' : 'text-slate-500 hover:text-slate-300'}`}
+            onClick={() => setActiveTab('belajar')} 
+            className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'belajar' ? 'text-sky-400 border-b-2 border-sky-400' : 'text-slate-500 hover:text-slate-300'}`}
           >
-            <GraduationCap size={18} /> Ulumul Qur'an
+            <Route size={18} /> Belajar Terstruktur
           </button>
           <button 
             onClick={() => setActiveTab('hafizh')} 
             className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'hafizh' ? 'text-lime-400 border-b-2 border-lime-400' : 'text-slate-500 hover:text-slate-300'}`}
           >
             <Brain size={18} /> Hafizh
-          </button>
-          <button 
-            onClick={() => setActiveTab('jalur')} 
-            className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'jalur' ? 'text-sky-400 border-b-2 border-sky-400' : 'text-slate-500 hover:text-slate-300'}`}
-          >
-            <Route size={18} /> Jalur Belajar
           </button>
         </div>
         )}
@@ -6514,9 +6507,8 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
         <BidayatulMutafaqqihViewer onNavigateToTab={(tab: any) => setActiveTab(tab)} isDark={isDark} />
       )}
       {activeTab === 'hijaiyah' && <HijaiyahPanel />}
-      {activeTab === 'ulum' && <UlumulQuran onNavigateToTab={(tab: any) => setActiveTab(tab)} />}
       {activeTab === 'hafizh' && <HafizhPanel />}
-      {activeTab === 'jalur' && <LearningPath onNavigateToTab={(tab: any) => setActiveTab(tab)} />}
+      {activeTab === 'belajar' && <LearningPath onNavigateToTab={(tab: any) => setActiveTab(tab)} />}
       {activeTab === 'carousel' && <CarouselGenerator />}
       {activeTab === 'profile' && (
         <div className="space-y-6">
@@ -6783,9 +6775,8 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                 { id: 'mcp', label: 'Pustaka', icon: Database, color: 'text-blue-400' },
                 { id: 'impl', label: 'Kode', icon: TerminalIcon, color: 'text-orange-400' },
                 { id: 'rasm', label: 'Rasm', icon: BookText, color: 'text-teal-400' },
-                { id: 'ulum', label: 'Ulum', icon: GraduationCap, color: 'text-violet-400' },
                 { id: 'hafizh', label: 'Hafizh', icon: Brain, color: 'text-lime-400' },
-                { id: 'jalur', label: 'Jalur', icon: Route, color: 'text-sky-400' },
+                { id: 'belajar', label: 'Belajar', icon: Route, color: 'text-sky-400' },
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;

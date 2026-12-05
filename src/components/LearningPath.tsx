@@ -13,6 +13,7 @@ import {
   GraduationCap, Lock, Mic, RotateCcw, Route,
 } from 'lucide-react';
 import { HIJAIYAH_MAP } from '../data/hijaiyahMap';
+import UlumulQuran from './UlumulQuran';
 
 const PATH_KEY = 'quranica_learning_path';
 const HIJAIYAH_KEY = 'quranica_hijaiyah_progress';
@@ -94,7 +95,7 @@ const STAGES: Stage[] = [
     id: 'ulum',
     title: "Ulumul Qur'an — Memahami Ilmu Al-Qur'an",
     desc: 'Dalami ilmu Al-Qur\'an: ayat mutasyabihat, matan Durrah, kitab rujukan, banding tafsir, serta i\'rab dan asbabun nuzul.',
-    targetLabel: "Tab Ulumul Qur'an",
+    targetLabel: 'Bagian Ulumul Qur\u2019an (di dalam jalur ini)',
     tab: 'ulum',
     icon: <GraduationCap size={20} />,
     accent: 'text-violet-400',
@@ -140,6 +141,15 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
   const [hafizhStrong] = useState<number>(readHafizhStrong);
   const [manual, setManual] = useState<Record<string, string>>(readManual);
 
+  // Tahap 6 (Ulumul Qur'an) tidak lagi berupa tab sendiri — kontennya
+  // ditampilkan di dalam jalur ini.
+  const [showUlum, setShowUlum] = useState(false);
+
+  const goToStage = (stage: Stage) => {
+    if (stage.id === 'ulum') setShowUlum(true);
+    else onNavigateToTab(stage.tab);
+  };
+
   const saveManual = (next: Record<string, string>) => {
     setManual(next);
     try {
@@ -177,6 +187,20 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
     saveManual({});
   };
 
+  if (showUlum) {
+    return (
+      <div className="space-y-4">
+        <button
+          onClick={() => setShowUlum(false)}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 hover:text-white text-sm font-bold transition-all"
+        >
+          ← Kembali ke Jalur Belajar
+        </button>
+        <UlumulQuran onNavigateToTab={onNavigateToTab} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* ── Header + progres keseluruhan ── */}
@@ -186,7 +210,7 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
             <Route size={22} className="text-sky-400" />
           </div>
           <div>
-            <h2 className="font-bold text-lg text-slate-100">Jalur Belajar Terstruktur</h2>
+            <h2 className="font-bold text-lg text-slate-100">Belajar Terstruktur</h2>
             <p className="text-sm text-slate-400">
               Ikuti tahap demi tahap — dari mengenal huruf sampai memahami ilmu Al-Qur&apos;an.
             </p>
@@ -206,7 +230,7 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
         <div className="flex flex-wrap items-center gap-2 mt-4">
           {nextStage && (
             <button
-              onClick={() => onNavigateToTab(nextStage.tab)}
+              onClick={() => goToStage(nextStage)}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition-all"
             >
               Lanjutkan: Tahap {STAGES.indexOf(nextStage) + 1} — {nextStage.title.split(' — ')[0]}
@@ -293,7 +317,7 @@ export default function LearningPath({ onNavigateToTab }: { onNavigateToTab: (ta
                     </p>
                     <div className="flex flex-wrap gap-2 mt-3">
                       <button
-                        onClick={() => onNavigateToTab(stage.tab)}
+                        onClick={() => goToStage(stage)}
                         className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
                           done
                             ? 'bg-slate-950 border border-slate-700 text-slate-300 hover:text-white'
