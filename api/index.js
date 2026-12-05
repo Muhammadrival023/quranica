@@ -22,9 +22,13 @@ const DB_FILE = path.join(__dirname, "..", "data", "userDatabase.json");
 const PREAPPROVED_FILE = path.join(__dirname, "..", "data", "preApprovedAdmins.json");
 const PAYMENTS_FILE = path.join(__dirname, "..", "data", "pendingPayments.json");
 
-// Ensure data dir
-const dataDir = path.join(__dirname, "..", "data");
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+// Folder data: di Vercel filesystem read-only kecuali /tmp — mkdirSync yang
+// tidak dijaga di sini melempar EROFS saat cold start dan MEMBUNUH function
+// (FUNCTION_INVOCATION_FAILED di semua route, termasuk /api/health).
+// Di Vercel pakai /tmp (ephemeral; DB file memang tidak persisten di serverless).
+const dataDir = process.env.VERCEL ? path.join("/tmp", "quranica-data") : path.join(__dirname, "..", "data");
+try { if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true }); }
+catch (e) { console.error("Tidak bisa menyiapkan folder data (lanjut tanpa DB file):", e.message); }
 
 function loadJSON(file, fallback) {
   try { if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf-8")); }

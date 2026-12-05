@@ -27,9 +27,10 @@
 
 // ---------------------------------------------------------------------------
 // Router model — nama model di UI dipetakan ke ID model Gemini yang NYATA dan
-// sudah dites dengan API key aktif (2026-12-05):
-//   gemini-3.1-flash-lite  OK | gemini-3.5-flash-lite OK | gemini-3.5-flash OK
-//   gemini-flash-latest    OK | gemini-3.8-flash OK (kadang 503 sibuk)
+// sudah dites dengan API key aktif (2026-12-05, tes live via konektor Gemini):
+//   gemini-3.1-flash-lite  OK (cepat) | gemini-3.5-flash-lite OK | gemini-3.5-flash OK
+//   gemini-flash-latest    TIMEOUT 60 dtk 2x — kandidat terakhir saja
+//   gemini-3.8-flash       TIMEOUT 60 dtk 1x (dari sandbox; di Vercel bisa beda)
 //   gemini-2.5-flash       404 untuk pengguna baru — JANGAN dipakai.
 // Kandidat dicoba berurutan; bila semua gagal, pemanggil fallback ke Sumopod.
 // ---------------------------------------------------------------------------
@@ -50,7 +51,7 @@ const MODEL_PROFILES = {
   },
   'gemini-flash-latest': {
     label: 'Gemini Flash Latest',
-    geminiCandidates: ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.5-flash-lite'],
+    geminiCandidates: ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'],
     depth: 'seimbang',
     maxOutputTokens: 12288,
     temperature: 0.6,
