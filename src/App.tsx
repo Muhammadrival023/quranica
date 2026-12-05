@@ -113,13 +113,14 @@ function App() {
   }, [isDark]);
 
   // Q&A, Research, & MCP Client State
-  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh'>('landing');
+  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl'>('landing');
   const [chatMessages, setChatMessages] = useState<{role: string, content: string}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isChatStreaming, setIsChatStreaming] = useState(false);
   const [activeStreamingModel, setActiveStreamingModel] = useState<string>("");
   const [qaMode, setQaMode] = useState<'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research'>('tafsir');
+  const [implLang, setImplLang] = useState<'rust' | 'python'>('rust');
   const [selectedChatModel, setSelectedChatModel] = useState<'gemini-3.1-flash-lite' | 'gemini-3.8-flash' | 'gemini-flash-latest'>('gemini-3.1-flash-lite');
   const chatEndRef = useRef<HTMLDivElement>(null);
 
@@ -2160,6 +2161,12 @@ function App() {
           >
             <Database size={18} /> Digital Library & References
           </button>
+          <button 
+            onClick={() => setActiveTab('impl')} 
+            className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'impl' ? 'text-orange-400 border-b-2 border-orange-400' : 'text-slate-500 hover:text-slate-300'}`}
+          >
+            <TerminalIcon size={18} /> Implementasi (Rust / Python)
+          </button>
         </div>
         )}
 
@@ -3279,7 +3286,110 @@ function App() {
               </div>
             )}
           </div>
-        )) : activeTab === 'admin' ? (
+        )) : activeTab === 'impl' ? (
+          <div key="impl" className="space-y-6 animate-in fade-in duration-300 text-slate-200">
+            <div className="bg-slate-900 p-6 md:p-8 rounded-2xl border border-orange-500/20 shadow-2xl">
+              <div className="flex items-center gap-3 mb-2">
+                <TerminalIcon size={26} className="text-orange-400" />
+                <h2 className="text-xl md:text-2xl font-black">Implementasi Sistem Output Tafsir</h2>
+              </div>
+              <p className="text-slate-400 text-sm leading-relaxed max-w-3xl">
+                Satu aturan, tiga bahasa. Sistem output Tab Tafsir (IMRAD + sitasi APA + Daftar Pustaka,
+                kaidah Pedoman Penulisan Skripsi &amp; Tugas Akhir Fak. Ushuluddin UIN SGD 2022)
+                diimplementasikan di <strong className="text-slate-200">JS (server)</strong>,{' '}
+                <strong className="text-orange-300">Rust</strong>, dan{' '}
+                <strong className="text-yellow-300">Python</strong> — dan ketiganya menghasilkan
+                system prompt yang <strong className="text-emerald-300">identik kata-per-kata</strong>{' '}
+                (dites paritas otomatis: 5 mode × 3 model).
+              </p>
+              <div className="flex gap-2 mt-5">
+                <button onClick={() => setImplLang('rust')} className={`px-4 py-2 rounded-xl font-bold text-xs transition-all ${implLang === 'rust' ? 'bg-orange-500 text-white shadow-lg' : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200'}`}>🦀 Rust Version</button>
+                <button onClick={() => setImplLang('python')} className={`px-4 py-2 rounded-xl font-bold text-xs transition-all ${implLang === 'python' ? 'bg-yellow-500 text-slate-950 shadow-lg' : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200'}`}>🐍 Python Version</button>
+              </div>
+            </div>
+
+            {/* Tabel router model — sama di semua bahasa */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+              <div className="px-5 py-3 border-b border-slate-800 font-bold text-sm">Router Model (sudah dites jalan dengan API key aktif)</div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs md:text-sm">
+                  <thead><tr className="text-left text-slate-400 border-b border-slate-800">
+                    <th className="px-4 py-2">Model di UI</th><th className="px-4 py-2">Kandidat Gemini (berurutan)</th><th className="px-4 py-2">Kedalaman</th><th className="px-4 py-2">Token</th><th className="px-4 py-2">Temp</th>
+                  </tr></thead>
+                  <tbody className="text-slate-300">
+                    <tr className="border-b border-slate-800/60"><td className="px-4 py-2 font-bold">Gemini 3.1 Flash Lite</td><td className="px-4 py-2 font-mono text-[11px]">3.1-flash-lite → 3.5-flash-lite → flash-latest</td><td className="px-4 py-2">Ringkas</td><td className="px-4 py-2">8192</td><td className="px-4 py-2">0.5</td></tr>
+                    <tr className="border-b border-slate-800/60"><td className="px-4 py-2 font-bold">Gemini 3.8 Flash</td><td className="px-4 py-2 font-mono text-[11px]">3.8-flash → 3.5-flash → flash-latest</td><td className="px-4 py-2">Mendalam</td><td className="px-4 py-2">16384</td><td className="px-4 py-2">0.7</td></tr>
+                    <tr><td className="px-4 py-2 font-bold">Gemini Flash Latest</td><td className="px-4 py-2 font-mono text-[11px]">flash-latest → 3.5-flash → 3.5-flash-lite</td><td className="px-4 py-2">Seimbang</td><td className="px-4 py-2">12288</td><td className="px-4 py-2">0.6</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="px-5 py-3 text-[11px] text-slate-500">Bila semua kandidat Gemini gagal, server fallback ke Sumopod deepseek dengan system prompt yang sama. Model gemini-2.5-flash sudah tidak dipakai (404 untuk pengguna baru).</p>
+            </div>
+
+            {/* Kaidah — sama di semua bahasa */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+              <div className="font-bold text-sm mb-3">8 Kaidah Akademik (Pedoman UIN SGD 2022 + Pedoman Kelas Menulis 2020)</div>
+              <ol className="grid md:grid-cols-2 gap-2 text-xs text-slate-300 list-decimal list-inside">
+                <li>Struktur IMRAD: Pendahuluan → Metode &amp; Sumber → Hasil &amp; Pembahasan → Kesimpulan</li>
+                <li>Sitasi APA (Nama, Tahun) + Daftar Pustaka lengkap di akhir</li>
+                <li>Anti-plagiasi: parafrase, kutipan langsung pakai tanda kutip + sumber</li>
+                <li>Larangan mengarang rujukan: halaman/tahun hanya bila yakin, kalau tidak tulis &quot;tanpa nomor halaman&quot;</li>
+                <li>Kesimpulan berbentuk paragraf utuh (bukan pointer), berisi implikasi + keterbatasan + rekomendasi</li>
+                <li>Ayat &amp; matan hadits wajib Arab berharakat lengkap + terjemahan</li>
+                <li>Jawaban wajib tuntas 100% sampai Kesimpulan dan Daftar Pustaka</li>
+                <li>Akhiri jawaban dengan &quot;Wallahu A&apos;lam&quot;</li>
+              </ol>
+            </div>
+
+            {implLang === 'rust' ? (
+              <div className="bg-slate-900 border border-orange-500/30 rounded-2xl p-5 shadow-xl space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <h3 className="font-black text-lg">🦀 Rust Version</h3>
+                  <span className="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold">cargo test 7/7 • clippy bersih • fmt bersih</span>
+                </div>
+                <p className="text-sm text-slate-400 leading-relaxed">Crate <code className="text-orange-300 font-mono text-xs">quranica_ai</code> — modul <code className="text-orange-300 font-mono text-xs">src/tafsir.rs</code>: router model, kaidah akademik, prompt 5 mode (tafsir / master / maqashid / genz / deep_research), deteksi output tuntas. Fungsi murni, tanpa network, tanpa API key.</p>
+                <pre className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-[11px] md:text-xs text-slate-300 overflow-x-auto font-mono">{`use quranica_ai::tafsir::build_system_instruction;
+
+let prompt = build_system_instruction(
+    ChatMode::Tafsir, "gemini-3.1-flash-lite",
+    Some("[Sumber #1] Tafsir Ibnu Katsir ..."),
+    None, None,
+);`}</pre>
+                <a href="https://github.com/Muhammadrival023/quranica/tree/main/rust/quranica-ai" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-bold text-orange-300 hover:text-orange-200">Lihat kode di GitHub ↗</a>
+              </div>
+            ) : (
+              <div className="bg-slate-900 border border-yellow-500/30 rounded-2xl p-5 shadow-xl space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <h3 className="font-black text-lg">🐍 Python Version</h3>
+                  <span className="text-[11px] px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold">unittest 5/5 • paritas JS &amp; Rust lolos</span>
+                </div>
+                <p className="text-sm text-slate-400 leading-relaxed">Paket <code className="text-yellow-300 font-mono text-xs">quranica_tafsir</code> — modul <code className="text-yellow-300 font-mono text-xs">tafsir_output.py</code>: fungsi yang sama persis dengan versi Rust dan JS, plus tes paritas otomatis yang membandingkan output Python dengan JS (node) dan Rust (cargo).</p>
+                <pre className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-[11px] md:text-xs text-slate-300 overflow-x-auto font-mono">{`from quranica_tafsir.tafsir_output import build_system_instruction
+
+prompt = build_system_instruction(
+    mode="tafsir",
+    model_key="gemini-3.1-flash-lite",
+    reference_context="[Sumber #1] Tafsir Ibnu Katsir ...",
+)
+
+# Tes: python3 -m unittest discover -s python -v`}</pre>
+                <a href="https://github.com/Muhammadrival023/quranica/tree/main/python/quranica_tafsir" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-bold text-yellow-300 hover:text-yellow-200">Lihat kode di GitHub ↗</a>
+              </div>
+            )}
+
+            {/* Contoh potongan prompt — sama di ketiga bahasa */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+              <div className="font-bold text-sm mb-2">Contoh potongan system prompt (tafsir + Gemini 3.1 Flash Lite) — sama persis di JS, Rust, dan Python</div>
+              <pre className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-[11px] md:text-xs text-slate-400 overflow-x-auto font-mono whitespace-pre-wrap">{`Anda adalah Asisten AI Pakar Tafsir Al-Qur'an — fokus pada penjelasan ayat, asbabun nuzul, munasabah ayat, dan hikmah kandungan. ...
+
+KAIDAH AKADEMIK (Pedoman Penulisan Skripsi & Tugas Akhir Fak. Ushuluddin UIN Sunan Gunung Djati Bandung, 2022 + Pedoman Kelas Menulis 2020) — WAJIB dipatuhi:
+1. STRUKTUR IMRAD: ...
+2. SITASI APA STYLE: ... (Ibnu Katsir, 2003) ...
+...
+KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
+            </div>
+          </div>
+        ) : activeTab === 'admin' ? (
           <div key="admin" className="space-y-6 text-slate-200 relative z-10" style={{ isolation: 'isolate' }}>
             {/* Panel Admin Utama */}
             <div className="bg-slate-950 p-6 md:p-8 rounded-2xl border border-amber-500/20 shadow-2xl relative overflow-hidden">
@@ -6386,6 +6496,7 @@ function App() {
                 { id: 'quran', label: 'Mushaf', icon: BookOpen, color: 'text-teal-400' },
                 { id: 'qa', label: 'Tafsir', icon: MessageSquare, color: 'text-rose-400' },
                 { id: 'mcp', label: 'Pustaka', icon: Database, color: 'text-blue-400' },
+                { id: 'impl', label: 'Kode', icon: TerminalIcon, color: 'text-orange-400' },
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;

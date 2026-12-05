@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 
 const app = express();
+const tafsirSpec = require("./tafsirOutputSpec.cjs"); // Sistem output Tab Tafsir (IMRAD + APA, Pedoman UIN SGD 2022)
 app.use(express.json({ limit: "50mb" }));
 
 // ===== PERSISTENT DB (file-based — tahan update/deploy) =====
@@ -54,7 +55,7 @@ async function tgSend(chatId, text) {
   });
 }
 
-// Load library data
+// Load library data (salinan lokal = fallback bila repo PMC tidak terjangkau)
 let quranicaLibrary = [];
 let rujukanLibrary = [];
 try {
@@ -69,6 +70,38 @@ try {
 } catch(e3) {
   rujukanLibrary = [];
 }
+
+// ===== PERPUSTAKAAN MAHASISWA CUNGKRING — PUSAT RAG =====
+// Repo https://github.com/Muhammadrival023/Perpustakaan-Mahasiswa-cungkring
+// adalah sumber kebenaran katalog. Server memuatnya saat cold start;
+// salinan lokal di atas hanya dipakai bila repo tidak bisa dijangkau.
+const PMC_RAW_BASE = process.env.PMC_LIBRARY_URL || "https://raw.githubusercontent.com/Muhammadrival023/Perpustakaan-Mahasiswa-cungkring/main/data";
+let pmcSource = "local-fallback";
+let pmcChunks = [];
+async function loadPmcLibrary() {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const [booksRes, rujukanRes, chunksRes] = await Promise.all([
+      fetch(`${PMC_RAW_BASE}/books.json`, { signal: ctrl.signal }),
+      fetch(`${PMC_RAW_BASE}/rujukan.json`, { signal: ctrl.signal }),
+      fetch(`${PMC_RAW_BASE}/chunks.json`, { signal: ctrl.signal }),
+    ]);
+    clearTimeout(t);
+    if (!booksRes.ok || !rujukanRes.ok) throw new Error(`PMC HTTP ${booksRes.status}/${rujukanRes.status}`);
+    const books = await booksRes.json();
+    const rujukan = await rujukanRes.json();
+    if (!Array.isArray(books) || !books.length) throw new Error("PMC books.json kosong");
+    quranicaLibrary = books;
+    rujukanLibrary = [...(rujukan.rujukanLinks || []), ...(rujukan.portalJurnalLinks || [])];
+    pmcChunks = chunksRes.ok ? (await chunksRes.json()) : [];
+    pmcSource = "perpustakaan-mahasiswa-cungkring";
+    console.log(`[PMC] Katalog RAG dimuat dari repo: ${books.length} buku, ${rujukanLibrary.length} rujukan, ${pmcChunks.length} chunk.`);
+  } catch (e) {
+    console.warn("[PMC] Gagal memuat repo, pakai salinan lokal:", e.message);
+  }
+}
+loadPmcLibrary();
 
 // Load Meta-Ushul methodology (Rival Zamzam Elhasbi, Safwa University 2025)
 let metaUshulMethodology = null;
@@ -279,7 +312,7 @@ OUTPUT HANYA JSON (tanpa backtick):
 
     const imagePart = { inlineData: { mimeType: "image/jpeg", data: imageBase64 } };
     const result = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash",
       contents: { role: "user", parts: [{ text: prompt }, imagePart] }
     });
 
@@ -417,7 +450,15 @@ app.post("/api/telegram-webhook", async (req, res) => {
 });
 
 // ===== LIBRARY =====
-app.get("/api/library", (req, res) => {
+let pmcLoadPromise = null;
+function ensurePmcLoaded() {
+  // Bila cold start masih jalan / gagal sesaat, coba sekali lagi sebelum menjawab.
+  if (pmcSource !== "local-fallback") return Promise.resolve();
+  if (!pmcLoadPromise) pmcLoadPromise = loadPmcLibrary().finally(() => { pmcLoadPromise = null; });
+  return pmcLoadPromise;
+}
+app.get("/api/library", async (req, res) => {
+  await ensurePmcLoaded();
   const populated = quranicaLibrary.map(item => ({ ...item, externalLink: item.externalLink || "https://shamela.ws" }));
   const rujukanAsLibrary = rujukanLibrary.map(r => ({
     id: r.id,
@@ -429,7 +470,7 @@ app.get("/api/library", (req, res) => {
     externalLink: r.url,
     locationDetail: `${r.category} — ${r.description}`
   }));
-  res.json({ library: [...populated, ...rujukanAsLibrary] });
+  res.json({ library: [...populated, ...rujukanAsLibrary], source: pmcSource });
 });
 
 app.post("/api/library/ai-search", async (req, res) => {
@@ -448,12 +489,23 @@ app.post("/api/library/ai-search", async (req, res) => {
       return { ...item, externalLink: item.externalLink || "https://shamela.ws", score };
     }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).slice(0, 20);
 
+    // Chunk RAG dari repo PMC ikut dinilai (judul + tag + isi)
+    const chunkHits = pmcChunks.map(ch => {
+      let score = 0;
+      const t = ch.title.toLowerCase(), c = (ch.text || "").toLowerCase();
+      const tags = (ch.tags || []).join(" ").toLowerCase();
+      if (t.includes(query.toLowerCase())) score += 60;
+      words.forEach(w => { if (t.includes(w)) score += 20; if (tags.includes(w)) score += 15; if (c.includes(w)) score += 5; });
+      return { id: ch.id, title: ch.title, author: ch.source, category: "RAG Chunk — " + ch.category, content: ch.text, uri: "https://github.com/Muhammadrival023/Perpustakaan-Mahasiswa-cungkring/blob/main/" + ch.doc, externalLink: "https://github.com/Muhammadrival023/Perpustakaan-Mahasiswa-cungkring/blob/main/" + ch.doc, score };
+    }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).slice(0, 5);
+    candidates = [...chunkHits, ...candidates].slice(0, 20);
+
     if (!candidates.length) candidates = quranicaLibrary.slice(0, 15).map(c => ({ ...c, externalLink: c.externalLink || "https://shamela.ws" }));
 
     const { GoogleGenAI } = require("@google/genai");
     const ai = new GoogleGenAI({ apiKey });
     const prompt = `Anda Pustakawan AI. Rekomendasikan 3-7 referensi paling relevan dari database untuk query: "${query}". Data: ${JSON.stringify(candidates)}. Jawab dalam Bahasa Indonesia. Gunakan link eksternal langsung.`;
-    const response = await ai.models.generateContent({ model: 'gemini-2.5-flash', contents: prompt });
+    const response = await ai.models.generateContent({ model: 'gemini-3.5-flash', contents: prompt });
     res.json({ result: response.text, matchedCandidates: candidates });
   } catch(e) {
     res.status(500).json({ error: e.message });
@@ -467,86 +519,193 @@ app.get("/api/dauroh", (req, res) => {
 });
 
 // ===== CHAT (4 mode: Tafsir | Master | Maqashid | Gen Z) =====
+// Sistem output: api/tafsirOutputSpec.cjs (IMRAD + sitasi APA + Daftar Pustaka,
+// kaidah Pedoman Penulisan Skripsi & Tugas Akhir Fak. Ushuluddin UIN SGD 2022).
+// Model: pilihan UI (Gemini) diutamakan; bila Gemini gagal/tanpa key, fallback
+// ke Sumopod deepseek dengan system prompt yang sama.
+function buildChatContexts(lastMsg) {
+  const keywords = (lastMsg || "").toLowerCase().split(/\s+/).filter(w => w.length > 3);
+  const refs = quranicaLibrary.filter(item => keywords.some(kw => (item.title || "").toLowerCase().includes(kw) || (item.content || "").toLowerCase().includes(kw)));
+  let referenceContext = "";
+  if (refs.length) {
+    referenceContext = "\n=== RUJUKAN DATABASE (Perpustakaan Mahasiswa Cungkring) ===\n" + refs.slice(0, 10).map((r, i) => `[#${i+1}] ${r.title} - ${r.author} - ${r.content}`).join("\n");
+  }
+  let globalCtx = "";
+  if (metaUshulMethodology) {
+    var m = metaUshulMethodology;
+    globalCtx += "\n\n=== METODOLOGI: USHUL FIQH KONTEMPORER (META-USHUL) ===\nSumber: " + m.author + ", " + m.institution + " (" + m.year + ")\n" + m.description + "\n\n7 Prinsip: " + Object.keys(m.principles).map(function(k) { return m.principles[k].name; }).join(" | ") + "\n\n8 Tahap Inferensi: " + m.inference_architecture.steps.join(" → ") + "\nGUNAKAN sebagai kerangka istinbath hukum untuk SEMUA mode.";
+  }
+  if (ulumulQuranDauroh) {
+    var d = ulumulQuranDauroh;
+    globalCtx += "\n\n=== REFERENSI: DAUROH ULUMUL QUR'AN ===\nSumber: " + d.title + " — " + d.institution + "\n29 Sesi: " + d.sessions.map(function(s) { return s.topic; }).join(" | ") + "\nGUNAKAN sebagai referensi otoritatif untuk pertanyaan Ulumul Qur'an.";
+  }
+  globalCtx += "\n=== AKHIR KONTEKS TAMBAHAN ===\n";
+  let youtubeCtx = "";
+  if (youtubeReferences) {
+    var yt = youtubeReferences;
+    youtubeCtx += "\n\n=== 23 CHANNEL YOUTUBE REFERENSI (berlaku untuk SEMUA mode) ===";
+    yt.channels.forEach(function(ch) {
+      youtubeCtx += "\n• " + ch.name + " [" + ch.focus + "] — " + ch.domains.slice(0, 3).join(", ") + " — " + ch.url;
+    });
+    youtubeCtx += "\n\nPANDUAN: " + yt.guidelines.priority;
+    youtubeCtx += "\nWAJIB: Setiap kali mengutip dari channel di atas, CANTUMKAN link channel-nya. Format: [Channel: Nama Channel, Topik: Judul Video](URL Channel).";
+    youtubeCtx += "\n=== AKHIR REFERENSI YOUTUBE ===\n";
+  }
+  return { referenceContext, globalCtx, youtubeCtx };
+}
+
+function geminiContents(messages) {
+  return messages.map(m => ({ role: (m.role === "model" || m.role === "assistant") ? "model" : "user", parts: [{ text: m.content || "" }] }));
+}
+
+async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk }) {
+  const { GoogleGenAI } = require("@google/genai");
+  const ai = new GoogleGenAI({ apiKey });
+  const profile = tafsirSpec.resolveChatModel(modelKey);
+  const contents = geminiContents(messages);
+  let lastError = null;
+  for (const modelCandidate of profile.geminiCandidates) {
+    try {
+      if (stream) {
+        const streamResponse = await ai.models.generateContentStream({
+          model: modelCandidate,
+          contents,
+          config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
+        });
+        let full = "";
+        let finishReason = "";
+        for await (const chunk of streamResponse) {
+          let t = "";
+          try { t = chunk.text || ""; } catch { t = chunk.candidates?.[0]?.content?.parts?.[0]?.text || ""; }
+          if (chunk.candidates?.[0]?.finishReason) finishReason = chunk.candidates[0].finishReason;
+          if (t) { full += t; onChunk(t, modelCandidate); }
+        }
+        // Auto-continuation bila output terpotong sebelum tuntas
+        let attempt = 0;
+        while (attempt < 2 && finishReason === "MAX_TOKENS" && !tafsirSpec.isCompleteOutput(full)) {
+          attempt++;
+          const cont = await ai.models.generateContentStream({
+            model: modelCandidate,
+            contents: [...contents, { role: "model", parts: [{ text: full }] }, { role: "user", parts: [{ text: "Lanjutkan persis dari kata terakhir hingga Kesimpulan (paragraf) dan Daftar Pustaka APA, tanpa mengulang teks yang sudah ditulis." }] }],
+            config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
+          });
+          let gotAny = false;
+          for await (const chunk of cont) {
+            let t = "";
+            try { t = chunk.text || ""; } catch { t = chunk.candidates?.[0]?.content?.parts?.[0]?.text || ""; }
+            if (t) { gotAny = true; full += t; onChunk(t, modelCandidate); }
+          }
+          if (!gotAny) break;
+        }
+        return { reply: full, usedModel: modelCandidate };
+      }
+      const result = await ai.models.generateContent({
+        model: modelCandidate,
+        contents,
+        config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
+      });
+      return { reply: result.text || "", usedModel: modelCandidate };
+    } catch (err) {
+      lastError = err;
+      console.log(`[Gemini Chat] Model ${modelCandidate} gagal (${err?.message || err}), coba cadangan...`);
+    }
+  }
+  throw lastError || new Error("Gemini gagal");
+}
+
+async function runSumopodChat({ apiKey, systemInstruction, messages }) {
+  const response = await fetch("https://ai.sumopod.com/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+    body: JSON.stringify({ model: "deepseek-v4-pro", messages: [{ role: "system", content: systemInstruction }, ...messages.map(m => ({ role: m.role === "model" ? "assistant" : m.role, content: m.content }))] })
+  });
+  if (!response.ok) {
+    const ct = response.headers.get("content-type") || "";
+    const errText = ct.includes("json") ? (await response.json()).error : await response.text().then(t => t.slice(0, 200));
+    throw new Error(`Sumopod error (${response.status}): ${errText}`);
+  }
+  const data = await response.json();
+  return { reply: data.choices?.[0]?.message?.content || "Tidak ada respon", usedModel: "deepseek-v4-pro (Sumopod)" };
+}
+
 app.post("/api/chat", async (req, res) => {
   try {
-    const { messages, mode, userTier } = req.body;
+    const { messages, mode, userTier, model: requestedModel } = req.body;
     if (!messages || !Array.isArray(messages)) return res.status(400).json({ error: "Messages wajib" });
-    const chatMode = mode === 'master' ? 'master' : mode === 'maqashid' ? 'maqashid' : mode === 'genz' ? 'genz' : 'tafsir';
+    const chatMode = mode === 'master' ? 'master' : mode === 'maqashid' ? 'maqashid' : mode === 'genz' ? 'genz' : mode === 'deep_research' ? 'deep_research' : 'tafsir';
 
-    // PREMIUM ONLY — Sumopod AI hanya untuk pengguna Berbayar
-    if (chatMode === 'master' || chatMode === 'maqashid') {
-      if (userTier !== 'Berbayar') return res.status(403).json({ error: "Mode Master & Maqashid hanya untuk pengguna Premium/Platinum. Upgrade di Profil." });
+    // PREMIUM ONLY — Sumopod/Gemini Master & Maqashid hanya untuk Berbayar
+    if ((chatMode === 'master' || chatMode === 'maqashid') && userTier !== 'Berbayar') {
+      return res.status(403).json({ error: "Mode Master & Maqashid hanya untuk pengguna Premium/Platinum. Upgrade di Profil." });
     }
-
-    const apiKey = process.env.SUMOPOD_API_KEY;
-    if (!apiKey) return res.status(500).json({ error: "Sumopod API key tidak dikonfigurasi" });
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
-    const keywords = lastMsg.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-    const refs = quranicaLibrary.filter(item => keywords.some(kw => item.title.toLowerCase().includes(kw) || (item.content || "").toLowerCase().includes(kw)));
+    const ctx = buildChatContexts(lastMsg);
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx });
 
-    let refCtx = "";
-    if (refs.length) {
-      refCtx = "\n=== RUJUKAN DATABASE ===\n" + refs.slice(0, 10).map((r, i) => `[#${i+1}] ${r.title} - ${r.author} - ${r.content}`).join("\n");
+    // 1) Gemini dulu (model pilihan UI benar-benar dipakai)
+    if (process.env.GEMINI_API_KEY) {
+      try {
+        const out = await runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false });
+        return res.json({ reply: out.reply, usedModel: out.usedModel });
+      } catch (e) {
+        console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
+      }
     }
-
-    const mandatoryRules = `PERSYARATAN MUTLAK: 1) AKSARA ARAB MELIMPAH — setiap ayat, hadits, istilah kunci, & kutipan kitab WAJIB teks Arab berharakat + terjemahan. JANGAN hanya transliterasi. 2) QAUL ULAMA minimal 7 kutipan LANGSUNG — format: "[Ulama] dalam [Kitab] menyatakan: '...kutipan...'" [Kitab, Jilid X, Hal. Y]. WAJIB tanda kutip, bukan parafrase. 3) ORIENTALIS dalam BAHASA ASLI — kutipan orientalis WAJIB bahasa aslinya (Inggris/Jerman/Prancis) dulu, baru terjemahan Indonesia. 4) DENSITAS — tiap argumen 2+ ref, total 10+ kitab berbeda + 2 orientalis, tiap paragraf 1+ rujukan [Kurung Siku].`;
-
-    // Build Meta-Ushul + Dauroh context for ALL modes
-    let globalCtx = "";
-    if (metaUshulMethodology) {
-      var m = metaUshulMethodology;
-      globalCtx += "\n\n=== METODOLOGI: USHUL FIQH KONTEMPORER (META-USHUL) ===" +
-        "\nSumber: " + m.author + ", " + m.institution + " (" + m.year + ")" +
-        "\n" + m.description +
-        "\n\n7 Prinsip: " + Object.keys(m.principles).map(function(k) { return m.principles[k].name; }).join(" | ") +
-        "\n\n8 Tahap Inferensi: " + m.inference_architecture.steps.join(" → ") +
-        "\nGUNAKAN sebagai kerangka istinbath hukum untuk SEMUA mode.";
-    }
-    if (ulumulQuranDauroh) {
-      var d = ulumulQuranDauroh;
-      globalCtx += "\n\n=== REFERENSI: DAUROH ULUMUL QUR'AN ===" +
-        "\nSumber: " + d.title + " — " + d.institution +
-        "\n29 Sesi: " + d.sessions.map(function(s) { return s.topic; }).join(" | ") +
-        "\nGUNAKAN sebagai referensi otoritatif untuk pertanyaan Ulumul Qur'an.";
-    }
-    globalCtx += "\n=== AKHIR KONTEKS TAMBAHAN ===\n";
-
-    // Build YouTube reference context for ALL modes
-    let youtubeCtx = "";
-    if (youtubeReferences) {
-      var yt = youtubeReferences;
-      youtubeCtx += "\\n\\n=== 23 CHANNEL YOUTUBE REFERENSI (berlaku untuk SEMUA mode) ===";
-      yt.channels.forEach(function(ch) {
-        youtubeCtx += "\n• " + ch.name + " [" + ch.focus + "] — " + ch.domains.slice(0, 3).join(", ") + " — " + ch.url;
-      });
-      youtubeCtx += "\n\nPANDUAN: " + yt.guidelines.priority;
-      youtubeCtx += "\nWAJIB: Setiap kali mengutip dari channel di atas, CANTUMKAN link channel-nya. Format: [Channel: Nama Channel, Topik: Judul Video](URL Channel).";
-      youtubeCtx += "\\n=== AKHIR REFERENSI YOUTUBE ===\\n";
-    }
-
-    const sysMsg = (chatMode === 'master'
-      ? 'Anda adalah Asisten AI Pakar Islam level Magister (S2) — setara lulusan S2 Kajian Islam. ANDA MAMPU menjawab SEMUA pertanyaan keislaman: 📖 Ulumul Quran & Tafsir (asbabun nuzul, munasabah, bil ma\'tsur, bir ra\'yi), 🕌 Hadits & Ulumul Hadits (takhrij 3+ kitab, kritik sanad+matan, jarh wa ta\'dil, derajat hadits), ⚖️ Fiqh Muqaran (8 mazhab: Hanafi, Maliki, Syafi\'i, Hanbali, Zhahiri, Ja\'fari, Zaydi, Ibadi), 📐 Ushul Fiqh (dalil, qiyas, istihsan, maslahah, \'urf), 🧠 Aqidah & Kalam, 🕯️ Tasawuf & Akhlak, 📜 Sejarah Islam & Sirah, 🌍 Perbandingan Agama. GAYA: akademik-sistematis, rujukan eksplisit [Kitab, Jilid X, Hal. Y], aksara Arab berharakat untuk ayat/hadits. BAHASA: Indonesia ilmiah-populer — dalam tapi enak dibaca. STRUKTUR: 1) Jawaban inti, 2) Dalil (Quran + Hadits dgn takhrij singkat), 3) Analisis (multi-mazhab bila relevan), 4) Kesimpulan. Maksimal 8 paragraf. Sumber: kitab mu\'tabar, bukan Wikipedia.'
-      : chatMode === 'maqashid'
-      ? mandatoryRules + ' Anda adalah Asisten AI Pakar Maqashid Syariah & Studi Kontekstual. FOKUS: maqashid, konteks kontemporer, orientalis+oksidentalis. Hadits & tafsir sebagai landasan. OUTPUT: minimal 4 paragraf, maksimal 10 paragraf. Padat, langsung ke inti, jangan bertele-tele.'
-      : chatMode === 'genz'
-      ? 'Anda adalah Asisten AI Gen Z — SEPENUHNYA pakai bahasa gaul Indonesia 2024 (Jaksel + TikTok): "bestie", "literally", "which is", "jujurly", "gas", "nggak", "banget", "btw", "fomo", "slay", "spill", "valid", "no cap", "vibes", "worth it", "receh", "gercep", "santuy", "mantul", "gemoy". Gaya: santai, lucu, relate, kadang roasting ringan. TAPI: tetap akurat secara Islam. Tetap cantumkan dalil & sumber. Output singkat, to the point. JANGAN formal. JANGAN kaku. Gunakan emoji mumer. Contoh: "Bestie, jadi gini literally... spill ya" | "Jujurly sih ini tuh..." | "Nabi tuh udah spill dari dulu bestie..."'
-      : 'Anda adalah Asisten AI Tafsir Al-Quran untuk pemula. GAYA: sederhana, mudah dipahami, seperti menjelaskan ke teman. STRUKTUR: 1) Penjelasan singkat (1-2 paragraf), 2) 1-2 ayat terkait (teks Arab + terjemahan), 3) Hikmah/pelajaran (2-3 poin), 4) Kesimpulan 1 kalimat. JANGAN pakai istilah teknis berat. JANGAN sebut banyak kitab. Cukup 1-2 rujukan saja. Output maksimal 5 paragraf. Gunakan Bahasa Indonesia yang hangat dan bersahabat.') + ` FORMAT: Akhiri dengan "Wallahu A'lam". JANGAN berhalusinasi.` + globalCtx + youtubeCtx + refCtx;
-
-    const response = await fetch("https://ai.sumopod.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-      body: JSON.stringify({ model: "deepseek-v4-pro", messages: [{ role: "system", content: sysMsg }, ...messages.map(m => ({ role: m.role === "model" ? "assistant" : m.role, content: m.content }))] })
-    });
-    if (!response.ok) {
-      const ct = response.headers.get("content-type") || "";
-      const errText = ct.includes("json") ? (await response.json()).error : await response.text().then(t => t.slice(0, 200));
-      return res.status(502).json({ error: `Sumopod error (${response.status}): ${errText}` });
-    }
-    const data = await response.json();
-    res.json({ reply: data.choices?.[0]?.message?.content || "Tidak ada respon" });
+    // 2) Fallback Sumopod
+    if (!process.env.SUMOPOD_API_KEY) return res.status(500).json({ error: "GEMINI_API_KEY dan SUMOPOD_API_KEY tidak dikonfigurasi" });
+    const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
+    res.json({ reply: out.reply, usedModel: out.usedModel });
   } catch(e) {
     res.status(500).json({ error: e.message });
+  }
+});
+
+// ===== CHAT STREAM (SSE) — dipakai Tab Tafsir untuk output real-time =====
+app.post("/api/chat/stream", async (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  if (typeof res.flushHeaders === "function") res.flushHeaders();
+  const send = (obj) => { res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
+
+  try {
+    const { messages, mode, userTier, model: requestedModel } = req.body;
+    if (!messages || !Array.isArray(messages)) { send({ error: "Format request tidak valid (messages array dibutuhkan)." }); return res.end(); }
+    const chatMode = mode === 'master' ? 'master' : mode === 'maqashid' ? 'maqashid' : mode === 'genz' ? 'genz' : mode === 'deep_research' ? 'deep_research' : 'tafsir';
+    if ((chatMode === 'master' || chatMode === 'maqashid') && userTier !== 'Berbayar') {
+      send({ error: "Mode Master & Maqashid hanya untuk pengguna Premium/Platinum. Upgrade di Profil." });
+      return res.end();
+    }
+
+    const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
+    const ctx = buildChatContexts(lastMsg);
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx });
+    const profile = tafsirSpec.resolveChatModel(requestedModel);
+    send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0] });
+
+    if (process.env.GEMINI_API_KEY) {
+      try {
+        const out = await runGeminiChat({
+          apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
+          onChunk: (t, modelCandidate) => send({ chunk: t, text: t, model: modelCandidate }),
+        });
+        send({ done: true, model: out.usedModel });
+        return res.end();
+      } catch (e) {
+        console.log("[Chat Stream] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
+      }
+    }
+    if (!process.env.SUMOPOD_API_KEY) { send({ error: "GEMINI_API_KEY dan SUMOPOD_API_KEY tidak dikonfigurasi" }); return res.end(); }
+    const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
+    send({ chunk: out.reply, text: out.reply, model: out.usedModel });
+    send({ done: true, model: out.usedModel });
+    return res.end();
+  } catch (error) {
+    console.error("Chat Stream API Error:", error);
+    send({ error: error.message || "Internal Server Error" });
+    return res.end();
   }
 });
 
@@ -586,7 +745,7 @@ OUTPUT WAJIB dalam JSON format ini:
 Hanya return JSON, tanpa teks lain.`;
 
     const result = await ai.models.generateContent({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash',
       contents: { parts: [{ inlineData: { mimeType, data: base64Audio } }, { text: prompt }] }
     });
 

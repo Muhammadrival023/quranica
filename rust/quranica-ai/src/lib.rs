@@ -3,6 +3,8 @@
 //! (`streamChatMessage` SSE parsing, chat modes, quota).
 //! Pure functions only. No network, no API key.
 
+pub mod tafsir;
+
 /// Chat mode. Default: `tafsir`.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub enum ChatMode {

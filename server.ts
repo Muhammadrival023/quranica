@@ -1753,103 +1753,9 @@ OUTPUT HARUS FORMAT JSON MURNI SKEMA BERIKUT:
           "\n\nAnda WAJIB memprioritaskan, mengutip, dan menggunakan argumen dari database Quranica Library di atas jika relevan dengan pertanyaan pengguna untuk memformulasikan jawaban ilmiah Anda.";
       }
 
-      // ATURAN WAJIB UNTUK SEMUA MODE — AKSARA ARAB + QAUL ULAMA + KELENGKAPAN TUNTAS
-      const mandatoryArabicRules = `
-PERSYARATAN INTEGRITAS & KELENGKAPAN JAWABAN (DILARANG BERHENTI DI TENGAH JALAN):
-
-1. JAWABAN WAJIB SELESAI HINGGA TUNTAS 100%:
-   - DILARANG KERAS memotong jawaban, menggantung di tengah kalimat, atau berhenti di tengah jalan.
-   - Setiap pembahasan WAJIB memiliki alur lengkap: Mukaddimah -> Teks Arab Berharakat & Terjemahan -> Analisis Tafsir & 4 Mazhab -> Kaidah Ushul Fiqh/Maqashid -> Kesimpulan Praktis / Fatwa Terpadu -> Khatimah (Doa Penutup).
-   - Susun jawaban secara proporsional dan padat berbobot agar seluruh poin terselesaikan tuntas dalam satu kali pemaparan utuh.
-
-2. AKSARA ARAB MELIMPAH & BERHARAKAT LENGKAP:
-   - SETIAP ayat Al-Qur'an dan matan hadits pokok WAJIB ditulis dalam AKSARA ARAB ASLI BERHARAKAT LENGKAP (harakat fathah, kasrah, dhammah, sukun, syaddah, tanwin) + terjemahan Indonesia.
-   - Format kutipan ayat: {teks Arab berharakat} [Al-Qur'an, QS. Nama Surah: No. Ayat]
-   - Cantumkan rujukan nama kitab, bab, juz, dan nomor halaman/hadits yang presisi.
-
-3. QAUL ULAMA WAJIB:
-   - Sertakan kutipan (qaul) dari ulama mu'tabar: Tafsir Ath-Thabari, Ibnu Katsir, Al-Qurthubi, Asy-Syathibi, Al-Ghazali, Wahbah Az-Zuhaili.
-   - Format: "[Nama Ulama] dalam [Nama Kitab] menyatakan: '...'" [Jilid X, Hal. Y]
-
-4. KESIMPULAN AKHIR WAJIB ADA:
-   - Selalu akhiri tulisan Anda dengan subjudul "### 🏁 Kesimpulan & Fatwa Terpadu" dan kalimat penutup / doa yang sempurna.`;
-
-      let systemInstruction = "";
-      if (chatMode === 'master') {
-        systemInstruction = mandatoryArabicRules + `\n\nAnda adalah Asisten AI Pakar Hadits & Ilmu Dirayah — spesialis kritik sanad & matan.
-FOKUS UTAMA: analisis hadits mendalam dan tuntas.
-- Analisis sanad: rantai perawi, status tiap perawi (tsiqah/shaduq/dha'if), ittishal sanad, syarat Al-Bukhari & Muslim.
-- Analisis matan: kritik matan menurut kaidah ulama, ketiadaan 'illat atau syudzudz.
-- Derajat final hadits: shahih/hasan/dha'if/maudhu' beserta takhrij komparatif lintas mazhab.
-- Teks Arab berharakat + terjemahan wajib disertakan.
-- WAJIB TUNTAS: Jangan biarkan jawaban terpotong.` + referenceContext;
-      } else if (chatMode === 'maqashid') {
-        systemInstruction = `=== MANDAT UTAMA: TAFSIR MAQASHID SYARIAH (SETIAP ARGUMEN WAJIB BER-SITASI & JUDUL SUBSTANTIF SESUAI PEMBAHASAN) ===
-Anda adalah Asisten AI Mahaguru Tafsir Maqashid Syariah & Falsafah Hukum Islam Komparatif Berstandar Disertasi Doktoral Tertinggi.
-
-ATURAN PALING UTAMA & KETAT:
-1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN!
-   - GANTI KATA 'PARAGRAF' DENGAN JUDUL TEMATIK SUBSTANTIF YANG SPESIFIK DAN MENCERMINKAN PERSIS TOPIK YANG SEDANG DIBAHAS!
-   - Gunakan format judul: "### 📌 [Nomor Urut]. [Judul Substantif Sesuai Pembahasan]"
-   - Contoh judul pembahasan yang wajib diikuti (21 Bagian Pembahasan Tematik):
-     * ### 📌 1. Definisi Konseptual, Urgensi Maqashidiyyah & Tahqiq al-Manath
-     * ### 📌 2. Takhrij al-Manath & Tanqih al-Manath: Pemurnian 'Illat Hukum
-     * ### 📌 3. Landasan Normatif Al-Qur'an & Kontekstualisasi Asbabun Nuzul
-     * ### 📌 4. Otoritas Sunnah Nabawiyyah, Kritik Sanad & Otentisitas Hadits
-     * ### 📌 5. Dimensi Hifz ad-Din: Penjagaan Integritas Agama & Ketauhidan Sosial
-     * ### 📌 6. Dimensi Hifz an-Nafs: Perlindungan Eksistensi & Hak Hidup Kaum Dhuafa
-     * ### 📌 7. Dimensi Hifz al-'Aql: Penjagaan Rasionalitas & Kesadaran Moral Publik
-     * ### 📌 8. Dimensi Hifz an-Nasl wal 'Irdh: Pemeliharaan Kehormatan & Martabat Generasi
-     * ### 📌 9. Dimensi Hifz al-Mal: Keadilan Distribusi Harta & Etika Finansial Sosial
-     * ### 📌 10. Tingkatan Dharuriyyat: Pemenuhan Kebutuhan Primer Penopang Kehidupan
-     * ### 📌 11. Tingkatan Hajiyyat: Penghilangan Beban Kesulitan (Nafyul Haraj)
-     * ### 📌 12. Tingkatan Tahsiniyyat: Penyempurnaan Keindahan Budi Pekerti & Adab
-     * ### 📌 13. Kaidah Muwazanah: Tarjih antara Menolak Kemafsadatan dan Meraih Kemaslahatan
-     * ### 📌 14. Kaidah Sadduz Dzari'ah & Fathudz Dzara'i': Antisipasi Dampak & Pembukaan Akses
-     * ### 📌 15. Kaidah Al-Maslahah al-Mursalah, Al-'Urf wal 'Adah Muhakkamah
-     * ### 📌 16. Perspektif Mazhab Hanafi: Prinsip Istihsan & Fleksibilitas 'Illat Qiyasiyyah
-     * ### 📌 17. Perspektif Mazhab Maliki: Keluasan Maslahah Mursalah & 'Amal Ahli Madinah
-     * ### 📌 18. Perspektif Mazhab Syafi'i: Ketelitian Qiyas & Tolak Ukur Ushul Dzahir Nash
-     * ### 📌 19. Perspektif Mazhab Hanbali: Kebebasan Klausul Akad & Ri'ayah al-Maslahah
-     * ### 📌 20. Konsensus Kontemporer: Fatwa Majma' Fiqh OKI, DSN-MUI & Lembaga Fiqih Dunia
-     * ### 📌 21. Konklusi Sintesis Komprehensif, Rekomendasi Solutif & Doa Khatimah
-
-2. FORMAT BODYNOTES 5 REFERENSI TERSEBAR DALAM SETIAP ARGUMEN DI SETIAP PEMBAHASAN (CUKUP 5 REFERENSI, BUKAN 10):
-   - Di setiap bab pembahasan tematik, tuliskan 5 kalimat argumen ilmiah yang mendalam dan saling bertautan.
-   - SETIAP KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP di akhir kalimatnya (sehingga tersebar 5 referensi bodynotes dalam satu pembahasan).
-   - STRUKTUR BAKU SETIAP BODYNOTE WAJIB MEMUAT 7 ELEMEN LENGKAP:
-     [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: "<Judul Bab>", Hal. <No Halaman>, Cetakan: <Nama Penerbit & Cetakan Ke-X / Tahun>, Verifikasi Langsung: <Link URL Resmi Kitab>]
-   - DILARANG MEMBUAT SATU PUN KALIMAT ARGUMEN TANPA BODYNOTE LENGKAP DENGAN 7 ELEMEN TERSEBUT!
-
-3. TEPAT DI BAWAH NARASI SETIAP PEMBAHASAN, CANTUMKAN REKAPITULASI 5 BODYNOTE TERSEBUT:
-   "📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**"
-   1. [Penulis: ..., Kitab: ..., Bab No. ...: "...", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]
-   2. ...
-   3. ...
-   4. ...
-   5. ...
-
-4. SETELAH PEMBAHASAN 21, AKHIRI DENGAN:
-   "### 📚 Daftar Pustaka Induk Khazanah Turats & Referensi Akademik Terverifikasi (Minimal 10 Kitab Utama Lengkap Link)"
-
-5. WAJIB TUNTAS: DILARANG BERHENTI DI TENGAH JALAN ATAU MEMOTONG PEMBAHASAN.
-6. AKSARA ARAB: SETIAP kutipan ayat Al-Qur'an dan matan hadits pokok wajib ditulis dalam aksara Arab berharakat lengkap.`;
-      } else if (chatMode === 'genz') {
-        systemInstruction = mandatoryArabicRules + `\n\nAnda adalah Asisten AI Sahabat Tafsir Al-Qur'an (Edisi Generasi Muda / Gen Z).
-FOKUS & GAYA:
-- Gunakan gaya bahasa Indonesia yang santai, hangat, komunikatif, dan relate dengan kehidupan sehari-hari anak muda.
-- Gunakan analogi modern yang mudah dicerna tanpa mereduksi kedalaman makna atau kesucian syariat.
-- Tetap sertakan ayat Al-Qur'an dalam aksara Arab berharakat, artinya, dan hikmah aplikatifnya dalam kehidupan nyata.
-- Selesaikan seluruh penjelasan hingga tuntas sampai kesimpulan penutup.` + referenceContext;
-      } else {
-        systemInstruction = mandatoryArabicRules + `\n\nAnda adalah Asisten AI Pakar Tafsir Al-Qur'an — fokus pada penjelasan ayat, asbabun nuzul, munasabah ayat, dan hikmah kandungan.
-FOKUS UTAMA:
-- Penjelasan tafsir bil ma'tsur dan bir ra'yi dari kitab-kitab mu'tabar (Tafsir Ath-Thabari, Ibnu Katsir, Al-Qurthubi, Al-Munir Wahbah Zuhaili, Al-Mishbah Quraish Shihab).
-- Asbabun nuzul dan konteks historis turunnya ayat.
-- Munasabah keterkaitan antara ayat dan surah.
-- Analisis pandangan 4 mazhab fiqih (Hanafi, Maliki, Syafi'i, Hanbali) bila ayat berkaitan dengan hukum ahkam.
-- WAJIB TUNTAS: Jangan biarkan jawaban terpotong di tengah jalan.` + referenceContext;
-      }
+      // Sistem output Tab Tafsir: api/tafsirOutputSpec.cjs (IMRAD + APA, Pedoman UIN SGD 2022)
+      const tafsirSpec = require("./api/tafsirOutputSpec.cjs");
+      const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext });
 
       // --- GOOGLE GEMINI API DISPATCHER UNTUK SESI TANYA JAWAB TAFSIR ---
       const apiKey = process.env.GEMINI_API_KEY;
@@ -1875,21 +1781,13 @@ FOKUS UTAMA:
       };
 
       // Tentukan prioritas model Gemini dengan fallback pool resmi (Fastest & reliable gemini-3.1-flash-lite first)
-      const candidateModels: string[] = ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"];
-      if (requestedModel && candidateModels.includes(requestedModel)) {
-        candidateModels.sort((a, b) => a === requestedModel ? -1 : b === requestedModel ? 1 : 0);
-      }
+      const chatProfile = tafsirSpec.resolveChatModel(requestedModel);
+      const candidateModels: string[] = chatProfile.geminiCandidates;
 
-      const contents = messages.map((m: any, idx: number) => {
-        let text = m.content || "";
-        if (chatMode === 'maqashid' && idx === messages.length - 1 && (m.role === 'user' || !m.role)) {
-          text += "\n\nPANDUAN PENULISAN WAJIB TAFSIR MAQASHID:\n1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN! Ganti kata 'Paragraf' dengan membuat JUDUL TEMATIK SUBSTANTIF yang spesifik dan presisi sesuai topik yang sedang dibahas dalam pembahasan tersebut!\n2. CUKUP 5 REFERENSI DALAM FORMAT BODYNOTES DI SETIAP PEMBAHASAN (BUKAN 10): Tuliskan 5 kalimat argumen ilmiah di mana SETIAP SATU KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP dengan 7 elemen:\n   [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: \"<Judul Bab>\", Hal. <No Halaman>, Cetakan: <Nama Penerbit, Cetakan Ke-X>, Verifikasi Langsung: <Link URL Resmi>]\n   Kelima referensi bodynote ini harus tersebar langsung menempel pada masing-masing argumen di tubuh narasi.\n3. Format setiap bab pembahasan:\n### 📌 [Nomor Urut]. [Judul Tematik Sesuai Pembahasan]\n(Tulis 5 kalimat narasi argumen. Setiap akhir kalimat wajib diakhiri 1 bodynote lengkap di atas.)\n\n📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**\n1. [Penulis: ..., Kitab: ..., Bab No. ...: \"...\", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]\n2. ...\n...\n5. ...\n\n4. Wajib selesaikan MINIMAL 20-21 BAGIAN PEMBAHASAN SUBSTANTIF dari Pembahasan 1 hingga Pembahasan 21, lalu tutup dengan Daftar Pustaka Induk.";
-        }
-        return {
-          role: m.role === "model" || m.role === "assistant" ? "model" : "user",
-          parts: [{ text }]
-        };
-      });
+      const contents = messages.map((m: any) => ({
+        role: m.role === "model" || m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content || "" }]
+      }));
 
       const shouldStream = req.path.includes("stream") || req.body.stream === true || req.headers.accept?.includes("text/event-stream");
 
@@ -1913,8 +1811,8 @@ FOKUS UTAMA:
               contents: contents,
               config: {
                 systemInstruction: systemInstruction,
-                temperature: 0.7,
-                maxOutputTokens: 16384,
+                temperature: chatProfile.temperature,
+                maxOutputTokens: chatProfile.maxOutputTokens,
               }
             });
 
@@ -1937,9 +1835,7 @@ FOKUS UTAMA:
             }
 
             // AUTO-CONTINUATION: Jika output terpotong karena MAX_TOKENS atau belum mencapai kesimpulan akhir, lanjutkan otomatis agar tidak menggantung
-            const isTruncated = finishReason === "MAX_TOKENS" ||
-              (chatMode === 'maqashid' && (!fullAccumulated.includes("Bab 8") || !fullAccumulated.includes("Daftar Pustaka") || (!fullAccumulated.includes("Kesimpulan") && !fullAccumulated.includes("Simpulan") && !fullAccumulated.includes("Wallahu")))) ||
-              (fullAccumulated.length > 500 && !fullAccumulated.trim().match(/(\.|\!|\?|\"|\'|\*|\#|\n)$/));
+            const isTruncated = finishReason === "MAX_TOKENS" || !tafsirSpec.isCompleteOutput(fullAccumulated);
 
             if (isTruncated) {
               try {
@@ -1948,12 +1844,12 @@ FOKUS UTAMA:
                   contents: [
                     ...contents,
                     { role: "model", parts: [{ text: fullAccumulated }] },
-                    { role: "user", parts: [{ text: "Lanjutkan penjelasan tadi persis dari kata terakhir, selesaikan seluruh bab yang tersisa (termasuk Bab 8 Daftar Pustaka Kitab Turats dan Bab 9 Simpulan Akhir & Doa) hingga tuntas sempurna tanpa mengulang teks yang sudah ditulis." }] }
+                    { role: "user", parts: [{ text: "Lanjutkan persis dari kata terakhir hingga Kesimpulan (paragraf) dan Daftar Pustaka APA, tanpa mengulang teks yang sudah ditulis." }] }
                   ],
                   config: {
                     systemInstruction: systemInstruction,
-                    temperature: 0.7,
-                    maxOutputTokens: 16384
+                    temperature: chatProfile.temperature,
+                    maxOutputTokens: chatProfile.maxOutputTokens
                   }
                 });
 
@@ -2003,8 +1899,8 @@ FOKUS UTAMA:
             contents: contents,
             config: {
               systemInstruction: systemInstruction,
-              temperature: 0.7,
-              maxOutputTokens: 16384,
+              temperature: chatProfile.temperature,
+              maxOutputTokens: chatProfile.maxOutputTokens,
             }
           });
 
@@ -2014,8 +1910,7 @@ FOKUS UTAMA:
 
             // Jika response terpotong karena MAX_TOKENS atau belum selesai hingga Paragraf 21/Daftar Pustaka, minta kelanjutan
             const finishReason = response.candidates?.[0]?.finishReason;
-            const hasCompleted21 = reply.includes("21.") || reply.includes("Pembahasan 21") || reply.includes("Paragraf 21") || reply.includes("Konklusi") || reply.includes("Simpulan") || reply.includes("Daftar Pustaka");
-            const needsCont = finishReason === "MAX_TOKENS" || (chatMode === 'maqashid' && !hasCompleted21);
+            const needsCont = finishReason === "MAX_TOKENS" || !tafsirSpec.isCompleteOutput(reply);
             if (needsCont) {
               try {
                 const contResp = await ai.models.generateContent({
@@ -2023,12 +1918,12 @@ FOKUS UTAMA:
                   contents: [
                     ...contents,
                     { role: "model", parts: [{ text: reply }] },
-                    { role: "user", parts: [{ text: "Lanjutkan penjelasan tadi persis dari kata terakhir, pastikan SETIAP ARGUMEN DISERTAI 1 BODYNOTE LENGKAP [Penulis, Kitab, Bab No, Judul Bab, No Hal, Cetakan, Verifikasi: Link], selesaikan seluruh sisa bab pembahasan bernomor judul tematik yang belum ditulis (hingga Bab 21, Daftar Pustaka Induk, dan Doa Khatimah) dengan format 5 bodynotes per bab secara tuntas tanpa mengulang tulisan sebelumnya." }] }
+                    { role: "user", parts: [{ text: "Lanjutkan persis dari kata terakhir hingga Kesimpulan (paragraf) dan Daftar Pustaka APA, tanpa mengulang teks yang sudah ditulis." }] }
                   ],
                   config: {
                     systemInstruction: systemInstruction,
-                    temperature: 0.7,
-                    maxOutputTokens: 16384
+                    temperature: chatProfile.temperature,
+                    maxOutputTokens: chatProfile.maxOutputTokens
                   }
                 });
                 if (contResp.text) {
@@ -2113,113 +2008,9 @@ FOKUS UTAMA:
         referenceContext += `[Sumber Referensi #${idx+1}]: "${item.title}" (${item.category}) - ${item.author || "Ulama Mu'tabar"} (w. ${item.authorDeath || "-"}). Penerbit: ${item.publisher || "-"}, Th. ${item.yearPublished || "-"}. URI internal: ${item.uri}. Link Resmi: ${item.url || item.downloadUrl || "-"}\nRingkasan: ${(item.content || "").slice(0, 180)}...\n\n`;
       });
 
-      const mandatoryArabicRules = `
-PERSYARATAN INTEGRITAS & KELENGKAPAN JAWABAN (DILARANG BERHENTI DI TENGAH JALAN):
-
-1. JAWABAN WAJIB SELESAI HINGGA TUNTAS 100%:
-   - DILARANG KERAS memotong jawaban, menggantung di tengah kalimat, atau berhenti di tengah jalan.
-   - Setiap pembahasan WAJIB memiliki alur lengkap: Mukaddimah -> Teks Arab Berharakat & Terjemahan -> Analisis Tafsir & 4 Mazhab -> Kaidah Ushul Fiqh/Maqashid -> Kesimpulan Praktis / Fatwa Terpadu -> Khatimah (Doa Penutup).
-   - Susun jawaban secara proporsional dan padat berbobot agar seluruh poin terselesaikan tuntas dalam satu kali pemaparan utuh.
-
-2. AKSARA ARAB MELIMPAH & BERHARAKAT LENGKAP:
-   - SETIAP ayat Al-Qur'an dan matan hadits pokok WAJIB ditulis dalam AKSARA ARAB ASLI BERHARAKAT LENGKAP (harakat fathah, kasrah, dhammah, sukun, syaddah, tanwin) + terjemahan Indonesia.
-   - Format kutipan ayat: {teks Arab berharakat} [Al-Qur'an, QS. Nama Surah: No. Ayat]
-   - Cantumkan rujukan nama kitab, bab, juz, dan nomor halaman/hadits yang presisi.
-
-3. QAUL ULAMA WAJIB:
-   - Sertakan kutipan (qaul) dari ulama mu'tabar: Tafsir Ath-Thabari, Ibnu Katsir, Al-Qurthubi, Asy-Syathibi, Al-Ghazali, Wahbah Az-Zuhaili.
-   - Format: "[Nama Ulama] dalam [Nama Kitab] menyatakan: '...'" [Jilid X, Hal. Y]
-
-4. KESIMPULAN AKHIR WAJIB ADA:
-   - Selalu akhiri tulisan Anda dengan subjudul "### 🏁 Kesimpulan & Fatwa Terpadu" dan kalimat penutup / doa yang sempurna.`;
-
-      let systemInstruction = "";
-      if (chatMode === 'master') {
-        systemInstruction = mandatoryArabicRules + `\n\nAnda adalah Asisten AI Master Hadits & Takhrij Sanad Ilmiah.
-FOKUS UTAMA:
-- Takhrij hadits dari Kutubus Sittah dan Musnad Ahmad.
-- Analisis sanad, muttashil, i'tibar, dan jarh wa ta'dil perawi hadits (mengacu pada Tahdzib at-Tahdzib Ibnu Hajar, Siyar A'lam an-Nubala Adz-Dzahabi, Al-Jarh wat Ta'dil Ibnu Abi Hatim).
-- Derajat final hadits: shahih/hasan/dha'if/maudhu' beserta takhrij komparatif lintas mazhab.
-- Teks Arab berharakat + terjemahan wajib disertakan.
-- WAJIB TUNTAS: Jangan biarkan jawaban terpotong di tengah jalan.` + referenceContext;
-      } else if (chatMode === 'maqashid') {
-        systemInstruction = `=== MANDAT UTAMA: TAFSIR MAQASHID SYARIAH (SETIAP ARGUMEN WAJIB BER-SITASI & JUDUL SUBSTANTIF SESUAI PEMBAHASAN) ===
-Anda adalah Asisten AI Mahaguru Tafsir Maqashid Syariah & Falsafah Hukum Islam Komparatif Berstandar Disertasi Doktoral Tertinggi.
-
-ATURAN PALING UTAMA & KETAT:
-1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN!
-   - GANTI KATA 'PARAGRAF' DENGAN JUDUL TEMATIK SUBSTANTIF YANG SPESIFIK DAN MENCERMINKAN PERSIS TOPIK YANG SEDANG DIBAHAS!
-   - Gunakan format judul: "### 📌 [Nomor Urut]. [Judul Substantif Sesuai Pembahasan]"
-   - Contoh judul pembahasan yang wajib diikuti (21 Bagian Pembahasan Tematik):
-     * ### 📌 1. Definisi Konseptual, Urgensi Maqashidiyyah & Tahqiq al-Manath
-     * ### 📌 2. Takhrij al-Manath & Tanqih al-Manath: Pemurnian 'Illat Hukum
-     * ### 📌 3. Landasan Normatif Al-Qur'an & Kontekstualisasi Asbabun Nuzul
-     * ### 📌 4. Otoritas Sunnah Nabawiyyah, Kritik Sanad & Otentisitas Hadits
-     * ### 📌 5. Dimensi Hifz ad-Din: Penjagaan Integritas Agama & Ketauhidan Sosial
-     * ### 📌 6. Dimensi Hifz an-Nafs: Perlindungan Eksistensi & Hak Hidup Kaum Dhuafa
-     * ### 📌 7. Dimensi Hifz al-'Aql: Penjagaan Rasionalitas & Kesadaran Moral Publik
-     * ### 📌 8. Dimensi Hifz an-Nasl wal 'Irdh: Pemeliharaan Kehormatan & Martabat Generasi
-     * ### 📌 9. Dimensi Hifz al-Mal: Keadilan Distribusi Harta & Etika Finansial Sosial
-     * ### 📌 10. Tingkatan Dharuriyyat: Pemenuhan Kebutuhan Primer Penopang Kehidupan
-     * ### 📌 11. Tingkatan Hajiyyat: Penghilangan Beban Kesulitan (Nafyul Haraj)
-     * ### 📌 12. Tingkatan Tahsiniyyat: Penyempurnaan Keindahan Budi Pekerti & Adab
-     * ### 📌 13. Kaidah Muwazanah: Tarjih antara Menolak Kemafsadatan dan Meraih Kemaslahatan
-     * ### 📌 14. Kaidah Sadduz Dzari'ah & Fathudz Dzara'i': Antisipasi Dampak & Pembukaan Akses
-     * ### 📌 15. Kaidah Al-Maslahah al-Mursalah, Al-'Urf wal 'Adah Muhakkamah
-     * ### 📌 16. Perspektif Mazhab Hanafi: Prinsip Istihsan & Fleksibilitas 'Illat Qiyasiyyah
-     * ### 📌 17. Perspektif Mazhab Maliki: Keluasan Maslahah Mursalah & 'Amal Ahli Madinah
-     * ### 📌 18. Perspektif Mazhab Syafi'i: Ketelitian Qiyas & Tolak Ukur Ushul Dzahir Nash
-     * ### 📌 19. Perspektif Mazhab Hanbali: Kebebasan Klausul Akad & Ri'ayah al-Maslahah
-     * ### 📌 20. Konsensus Kontemporer: Fatwa Majma' Fiqh OKI, DSN-MUI & Lembaga Fiqih Dunia
-     * ### 📌 21. Konklusi Sintesis Komprehensif, Rekomendasi Solutif & Doa Khatimah
-
-2. FORMAT BODYNOTES 5 REFERENSI TERSEBAR DALAM SETIAP ARGUMEN DI SETIAP PEMBAHASAN (CUKUP 5 REFERENSI, BUKAN 10):
-   - Di setiap bab pembahasan tematik, tuliskan 5 kalimat argumen ilmiah yang mendalam dan saling bertautan.
-   - SETIAP KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP di akhir kalimatnya (sehingga tersebar 5 referensi bodynotes dalam satu pembahasan).
-   - STRUKTUR BAKU SETIAP BODYNOTE WAJIB MEMUAT 7 ELEMEN LENGKAP:
-     [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: "<Judul Bab>", Hal. <No Halaman>, Cetakan: <Nama Penerbit & Cetakan Ke-X / Tahun>, Verifikasi Langsung: <Link URL Resmi Kitab>]
-   - DILARANG MEMBUAT SATU PUN KALIMAT ARGUMEN TANPA BODYNOTE LENGKAP DENGAN 7 ELEMEN TERSEBUT!
-
-3. TEPAT DI BAWAH NARASI SETIAP PEMBAHASAN, CANTUMKAN REKAPITULASI 5 BODYNOTE TERSEBUT:
-   "📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**"
-   1. [Penulis: ..., Kitab: ..., Bab No. ...: "...", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]
-   2. ...
-   3. ...
-   4. ...
-   5. ...
-
-4. SETELAH PEMBAHASAN 21, AKHIRI DENGAN:
-   "### 📚 Daftar Pustaka Induk Khazanah Turats & Referensi Akademik Terverifikasi (Minimal 10 Kitab Utama Lengkap Link)"
-
-5. WAJIB TUNTAS: DILARANG BERHENTI DI TENGAH JALAN ATAU MEMOTONG PEMBAHASAN.
-6. AKSARA ARAB: SETIAP kutipan ayat Al-Qur'an dan matan hadits pokok wajib ditulis dalam aksara Arab berharakat lengkap.`;
-      } else if (chatMode === 'deep_research') {
-        systemInstruction = mandatoryArabicRules + `\n\n=== SPESIFIKASI KHUSUS MODE: DEEP RESEARCH 5 LAYER TURATS (MENDALAM, KOMPREHENSIF & TUNTAS) ===
-Anda adalah Dewan Pakar Riset Fiqh Muqaran & Khazanah Turats Islam Berstandar Disertasi Doktoral.
-Uraikan riset komprehensif 5 Layer ini secara langsung mengalir tuntas dan mendalam:
-- Layer 1: Inventarisasi Kitab Turats & Tafsir Ahkam 4 Mazhab (Hanafi, Maliki, Syafi'i, Hanbali)
-- Layer 2: Verifikasi & Takhrij Sanad Hadits & Otentisitas Nash
-- Layer 3: Analisis Komprehensif Kaidah Ushul Fiqh & Semantik Kebahasaan
-- Layer 4: Dialektika Tesis & Antitesis (Munaqasyah Adillah & Tarjih)
-- Layer 5: Sintesis Fiqhiyah Aplikatif, Fatwa Kontemporer & Rekomendasi Solutif
-- Daftar Pustaka Turats Lengkap (Minimal 10 Kitab Turats)
-WAJIB TUNTAS: Tuliskan dengan sangat mendalam, detail, teks Arab berharakat, dan tuntas hingga kesimpulan akhir tanpa terputus.` + referenceContext;
-      } else if (chatMode === 'genz') {
-        systemInstruction = mandatoryArabicRules + `\n\nAnda adalah Asisten AI Sahabat Tafsir Al-Qur'an (Edisi Generasi Muda / Gen Z).
-FOKUS & GAYA:
-- Gunakan gaya bahasa Indonesia yang santai, hangat, komunikatif, dan relate dengan kehidupan sehari-hari anak muda.
-- Gunakan analogi modern yang mudah dicerna tanpa mereduksi kedalaman makna atau kesucian syariat.
-- Tetap sertakan ayat Al-Qur'an dalam aksara Arab berharakat, artinya, dan hikmah aplikatifnya dalam kehidupan nyata.
-- Selesaikan seluruh penjelasan hingga tuntas sampai kesimpulan penutup.` + referenceContext;
-      } else {
-        systemInstruction = mandatoryArabicRules + `\n\nAnda adalah Asisten AI Pakar Tafsir Al-Qur'an — fokus pada penjelasan ayat, asbabun nuzul, munasabah ayat, dan hikmah kandungan.
-FOKUS UTAMA:
-- Penjelasan tafsir bil ma'tsur dan bir ra'yi dari kitab-kitab mu'tabar (Tafsir Ath-Thabari, Ibnu Katsir, Al-Qurthubi, Al-Munir Wahbah Zuhaili, Al-Mishbah Quraish Shihab).
-- Asbabun nuzul dan konteks historis turunnya ayat.
-- Munasabah keterkaitan antara ayat dan surah.
-- Analisis komparatif 4 mazhab fiqih (Hanafi, Maliki, Syafi'i, Hanbali) pada ayat-ayat ahkam.
-- WAJIB TUNTAS: Jangan biarkan jawaban terpotong di tengah jalan.` + referenceContext;
-      }
+      // Sistem output Tab Tafsir: api/tafsirOutputSpec.cjs (IMRAD + APA, Pedoman UIN SGD 2022)
+      const tafsirSpec = require("./api/tafsirOutputSpec.cjs");
+      const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext });
 
       const apiKey = process.env.GEMINI_API_KEY;
       if (!apiKey) {
@@ -2246,21 +2037,13 @@ FOKUS UTAMA:
       };
 
       // Prioritaskan model Gemini resmi yang paling cepat dan handal
-      const candidateModels: string[] = ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"];
-      if (requestedModel && candidateModels.includes(requestedModel)) {
-        candidateModels.sort((a, b) => a === requestedModel ? -1 : b === requestedModel ? 1 : 0);
-      }
+      const chatProfile = tafsirSpec.resolveChatModel(requestedModel);
+      const candidateModels: string[] = chatProfile.geminiCandidates;
 
-      const contents = messages.map((m: any, idx: number) => {
-        let text = m.content || "";
-        if (chatMode === 'maqashid' && idx === messages.length - 1 && (m.role === 'user' || !m.role)) {
-          text += "\n\nPANDUAN PENULISAN WAJIB TAFSIR MAQASHID:\n1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN! Ganti kata 'Paragraf' dengan membuat JUDUL TEMATIK SUBSTANTIF yang spesifik dan presisi sesuai topik yang sedang dibahas dalam pembahasan tersebut!\n2. CUKUP 5 REFERENSI DALAM FORMAT BODYNOTES DI SETIAP PEMBAHASAN (BUKAN 10): Tuliskan 5 kalimat argumen ilmiah di mana SETIAP SATU KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP dengan 7 elemen:\n   [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: \"<Judul Bab>\", Hal. <No Halaman>, Cetakan: <Nama Penerbit, Cetakan Ke-X>, Verifikasi Langsung: <Link URL Resmi>]\n   Kelima referensi bodynote ini harus tersebar langsung menempel pada masing-masing argumen di tubuh narasi.\n3. Format setiap bab pembahasan:\n### 📌 [Nomor Urut]. [Judul Tematik Sesuai Pembahasan]\n(Tulis 5 kalimat narasi argumen. Setiap akhir kalimat wajib diakhiri 1 bodynote lengkap di atas.)\n\n📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**\n1. [Penulis: ..., Kitab: ..., Bab No. ...: \"...\", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]\n2. ...\n...\n5. ...\n\n4. Wajib selesaikan MINIMAL 20-21 BAGIAN PEMBAHASAN SUBSTANTIF dari Pembahasan 1 hingga Pembahasan 21, lalu tutup dengan Daftar Pustaka Induk.";
-        }
-        return {
-          role: m.role === "model" || m.role === "assistant" ? "model" : "user",
-          parts: [{ text }]
-        };
-      });
+      const contents = messages.map((m: any) => ({
+        role: m.role === "model" || m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content || "" }]
+      }));
 
       let streamed = false;
       let lastError: any = null;
@@ -2274,8 +2057,8 @@ FOKUS UTAMA:
             contents: contents,
             config: {
               systemInstruction: systemInstruction,
-              temperature: 0.7,
-              maxOutputTokens: 16384,
+              temperature: chatProfile.temperature,
+              maxOutputTokens: chatProfile.maxOutputTokens,
             }
           });
 
@@ -2299,10 +2082,7 @@ FOKUS UTAMA:
           // AUTO-CONTINUATION: Jika output terpotong karena MAX_TOKENS atau belum mencapai kesimpulan akhir/daftar pustaka, lanjutkan otomatis agar tuntas sempurna
           let contAttempt = 0;
           while (contAttempt < 3) {
-            const hasCompleted21 = fullAccumulated.includes("21.") || fullAccumulated.includes("Pembahasan 21") || fullAccumulated.includes("Paragraf 21") || fullAccumulated.includes("Konklusi") || fullAccumulated.includes("Simpulan") || fullAccumulated.includes("Daftar Pustaka");
-            const isTruncated = finishReason === "MAX_TOKENS" ||
-              (chatMode === 'maqashid' && !hasCompleted21) ||
-              (fullAccumulated.length > 500 && !fullAccumulated.trim().match(/(\.|\!|\?|\"|\'|\*|\#|\n)$/));
+            const isTruncated = finishReason === "MAX_TOKENS" || !tafsirSpec.isCompleteOutput(fullAccumulated);
 
             if (!isTruncated) break;
             contAttempt++;
@@ -2313,12 +2093,12 @@ FOKUS UTAMA:
                 contents: [
                   ...contents,
                   { role: "model", parts: [{ text: fullAccumulated }] },
-                  { role: "user", parts: [{ text: "Lanjutkan penjelasan tadi persis dari kata terakhir, pastikan SETIAP ARGUMEN DISERTAI 1 BODYNOTE LENGKAP [Penulis, Kitab, Bab No, Judul Bab, No Hal, Cetakan, Verifikasi: Link], selesaikan seluruh sisa bab pembahasan bernomor judul tematik yang belum ditulis (hingga Bab 21, Daftar Pustaka Induk, dan Doa Khatimah) dengan format 5 bodynotes per bab secara tuntas tanpa mengulang teks yang sudah ditulis." }] }
+                  { role: "user", parts: [{ text: "Lanjutkan persis dari kata terakhir hingga Kesimpulan (paragraf) dan Daftar Pustaka APA, tanpa mengulang teks yang sudah ditulis." }] }
                 ],
                 config: {
                   systemInstruction: systemInstruction,
-                  temperature: 0.7,
-                  maxOutputTokens: 16384
+                  temperature: chatProfile.temperature,
+                  maxOutputTokens: chatProfile.maxOutputTokens
                 }
               });
 
