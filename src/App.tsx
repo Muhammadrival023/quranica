@@ -27,12 +27,9 @@ import { analyzeVerse, getQiraatSummary, READERS, type VerseQiraat, type QiraatW
 import { QIRAAT_10, QIRAAT_10_STATS, getAllTransmitters } from './data/qiraat10Database';
 import { getVerseComparison, type VerseQiraatFull } from './data/qiraatComparison';
 import { getAllReadings, type PerReaderReading } from './data/qiraatPerReader';
-import { REGIONAL_LANGUAGES, type RegionalLanguage } from './data/regionalTranslations';
+import { REGIONAL_TRANSLATION_LANGS, REGIONAL_LANG_STORAGE_KEY, loadRegionalTranslations, getRegionalTranslation, getAvailableSurahs, formatAvailableSurahsLabel, type RegionalLangKey, type RegionalTranslationsMap } from './services/regionalTranslations';
 import { UIN_SGD_PROFILE, CAPAIAN_AKADEMIK } from './data/uinSgdProfile';
 import { exportDocumentToPdf } from './utils/pdfExport';
-
-// Sunda translations — loaded directly from JSON (bypasses tree-shaking)
-import sundaJson from '../public/sunda_30juz.json';
 
 // --- KONFIGURASI ENVIRONMENT VARIABLES ---
 const HF_TOKEN = typeof import.meta !== 'undefined' && import.meta.env ? (import.meta.env.VITE_HF_TOKEN || "hf_token_placeholder") : "hf_token_placeholder";
@@ -395,7 +392,19 @@ function App() {
   const [quranAudioPlaying, setQuranAudioPlaying] = useState<number | null>(null); // surah number
   const quranAudioRef = useRef<HTMLAudioElement | null>(null);
   // Qira'at Panel State
-  const [quranRegionalLang, setQuranRegionalLang] = useState<string>(''); // '' = Indonesia (default)
+  // Terjemahan daerah DRAF — pemilih 6 bahasa, pilihan tersimpan di localStorage
+  const [quranRegionalLang, setQuranRegionalLang] = useState<RegionalLangKey | ''>(() => {
+    try {
+      const saved = localStorage.getItem(REGIONAL_LANG_STORAGE_KEY) || '';
+      return REGIONAL_TRANSLATION_LANGS.some((l) => l.key === saved) ? (saved as RegionalLangKey) : '';
+    } catch { return ''; }
+  });
+  const [regionalTranslations, setRegionalTranslations] = useState<RegionalTranslationsMap>(new Map());
+  const [regionalLoaded, setRegionalLoaded] = useState(false);
+  const selectRegionalLang = (lang: RegionalLangKey | '') => {
+    setQuranRegionalLang(lang);
+    try { localStorage.setItem(REGIONAL_LANG_STORAGE_KEY, lang); } catch { /* abaikan */ }
+  };
   const [quranShowQiraat, setQuranShowQiraat] = useState(false);
   const [quranScript, setQuranScript] = useState<ArabicScriptId>('uthmani');
   const [quranScriptTexts, setQuranScriptTexts] = useState<string[]>([]);
@@ -486,6 +495,15 @@ function App() {
     } else { setQuranApiTranslationTexts([]); }
     return () => { cancelled = true; };
   }, [quranSelectedSurah, quranTranslitOn, quranTranslationSource]);
+
+  /* Terjemahan daerah DRAF — fetch runtime dari /data/terjemahan-daerah/ (sekali, di-cache di service) */
+  useEffect(() => {
+    let cancelled = false;
+    loadRegionalTranslations()
+      .then((map) => { if (!cancelled) { setRegionalTranslations(new Map(map)); setRegionalLoaded(true); } })
+      .catch(() => { if (!cancelled) setRegionalLoaded(true); });
+    return () => { cancelled = true; };
+  }, []);
 
   // Smooth scroll to top on tab change
   useEffect(() => {
@@ -5928,20 +5946,6 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                   </button>
                 </div>
               </div>
-              {/* Regional Language Selector */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] text-slate-500">🌐</span>
-                <select
-                  value={quranRegionalLang}
-                  onChange={e => setQuranRegionalLang(e.target.value)}
-                  className="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-300"
-                >
-                  <option value="">🇮🇩 Indonesia (default)</option>
-                  {REGIONAL_LANGUAGES.map(l => (
-                    <option key={l.code} value={l.code}>{l.flag} {l.name} — {l.region}</option>
-                  ))}
-                </select>
-              </div>
               {/* quran-api: transliterasi + sumber terjemahan */}
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] text-slate-500">📚 quran-api</span>
@@ -5961,6 +5965,22 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                 </select>
                 {quranApiArabicFallback && (
                   <span className="text-[9px] text-amber-400">⚠️ Teks Arab dari quran-api (cadangan — sumber utama gagal)</span>
+                )}
+              </div>
+              {/* Terjemahan daerah DRAF — 6 bahasa, data runtime dari /data/terjemahan-daerah/ */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[10px] text-slate-500">🗣️ Bahasa daerah</span>
+                {REGIONAL_TRANSLATION_LANGS.map((l) => (
+                  <button
+                    key={l.key}
+                    onClick={() => selectRegionalLang(quranRegionalLang === l.key ? '' : l.key)}
+                    className={`text-[10px] font-bold px-2 py-1 rounded-full transition-all ${quranRegionalLang === l.key ? 'bg-teal-500 text-white' : 'bg-slate-700 text-slate-400 hover:text-slate-200'}`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+                {quranRegionalLang && (
+                  <span className="text-[9px] text-amber-400">Terjemahan kontekstual — perlu validasi penutur asli/ulama</span>
                 )}
               </div>
               {/* Skrip Arab + Info Surah (QUL: Arabic Scripts / Surah info) */}
@@ -6060,6 +6080,11 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
               })()}
               {quranLoading ? <p className="text-slate-500 text-sm">Memuat ayat...</p> : (
                 <>
+                {quranRegionalLang && regionalLoaded && quranSelectedSurah !== null && !regionalTranslations.has(quranSelectedSurah) && (
+                  <p className="text-[10px] text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+                    Terjemahan daerah belum tersedia untuk surah ini — tersedia: {formatAvailableSurahsLabel(getAvailableSurahs(regionalTranslations))}; Juz 30 (78–108) sedang dikerjakan.
+                  </p>
+                )}
                 <div className="space-y-3 ">
                   {quranAyahs.map((ayah: any, idx: number) => {
                     const arabicText = quranScript === 'uthmani' ? (ayah.arabic || ayah.text?.arab || "") : (quranScriptTexts[idx] || ayah.arabic || ayah.text?.arab || "");
@@ -6106,19 +6131,24 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                                   const indoText = quranTranslationSource === 'cloud'
                                     ? (ayah.translation?.id || "")
                                     : (quranApiTranslationTexts[idx] || ayah.translation?.id || "");
-                                  const key = quranSelectedSurah + ':' + (ayah.number?.inSurah || idx+1) + ':su';
-                                  const regionalText = (sundaJson as any)[key] || '';
-                                  const showRegional = !!quranRegionalLang && !!regionalText;
-                                  const langInfo = quranRegionalLang ? REGIONAL_LANGUAGES.find(l => l.code === quranRegionalLang) : null;
+                                  /* Terjemahan daerah DRAF — dipetakan per NOMOR ayat, bukan indeks */
+                                  const ayahNo = ayah.number?.inSurah || idx + 1;
+                                  const regionalText = quranRegionalLang
+                                    ? getRegionalTranslation(regionalTranslations, quranSelectedSurah ?? 0, ayahNo, quranRegionalLang)
+                                    : undefined;
+                                  const langInfo = quranRegionalLang
+                                    ? REGIONAL_TRANSLATION_LANGS.find((l) => l.key === quranRegionalLang)
+                                    : undefined;
                                   return (
                                     <>
                                       {quranTranslitOn && quranTranslitTexts[idx] && (
                                         <p className="text-sm text-amber-200/80 italic mt-1">{quranTranslitTexts[idx]}</p>
                                       )}
                                       <p className="text-sm text-slate-300 italic">{indoText}</p>
-                                      {showRegional && (
-                                        <p className={`text-sm mt-1 ${quranRegionalLang === 'su' ? 'text-teal-300' : quranRegionalLang === 'jv' ? 'text-amber-300' : 'text-blue-300'} italic`}>
-                                          {langInfo?.flag} <span className="text-[10px] opacity-70">{langInfo?.nativeName}:</span> {regionalText}
+                                      {quranRegionalLang && regionalText && (
+                                        <p className="text-sm mt-1 text-teal-300 italic">
+                                          <span className="text-[10px] not-italic font-bold bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded-full mr-1">{langInfo?.label} · DRAF</span>
+                                          {regionalText}
                                         </p>
                                       )}
                                     </>
