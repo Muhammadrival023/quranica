@@ -2650,9 +2650,9 @@ function App() {
                         ? 'bg-indigo-600 text-white shadow-sm' 
                         : 'text-slate-400 hover:text-slate-200'
                     }`}
-                    title="Maqashid Syariah: Judul Tematik Sesuai Pembahasan, Tiap Argumen Wajib Disertai Referensi Langsung, 5-10 Referensi Kitab Turats"
+                    title="Maqashid Syariah: 5 Bodynotes per Argumen (Penulis, Kitab, Bab, Hal, Cetakan & Link Verifikasi Langsung)"
                   >
-                    🌍 Maqashid (Judul Tematik & Rujukan)
+                    🌍 Maqashid (5 Bodynotes & Link)
                   </button>
                   <button
                     onClick={() => setQaMode('genz')}

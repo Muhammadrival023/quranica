@@ -471,7 +471,7 @@ export default function TanyaTafsirSection({
                 <span className="flex items-center gap-2">
                   <ShieldCheck size={14} className="text-indigo-400 shrink-0" />
                   <span>
-                    <strong>Standar Maqashid Syariah:</strong> Judul tematik spesifik sesuai pembahasan &middot; Tiap argumen wajib disertai referensi langsung &middot; 5&ndash;10 referensi kitab turats per pembahasan.
+                    <strong>Standar Maqashid Syariah:</strong> 5 Bodynotes per Argumen (Kitab, Penulis, Bab, No Hal, Cetakan &amp; Link Verifikasi) &middot; Judul tematik spesifik per pembahasan.
                   </span>
                 </span>
                 <span className="hidden sm:inline-block text-[10px] font-mono bg-indigo-500/20 text-indigo-200 px-2 py-0.5 rounded-full border border-indigo-500/30">

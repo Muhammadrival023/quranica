@@ -157,7 +157,7 @@ export class QuranicaApiClient {
    */
   async sendChatMessage(
     messages: { role: string; content: string }[],
-    mode: 'tafsir' | 'master' | 'maqashid' | 'genz' = 'tafsir',
+    mode: 'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research' = 'tafsir',
     userTier?: string,
     model: string = 'gemini-3.8-flash'
   ): Promise<{ reply: string; usedModel?: string }> {

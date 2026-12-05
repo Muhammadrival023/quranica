@@ -1814,15 +1814,20 @@ ATURAN PALING UTAMA & KETAT:
      * ### 📌 20. Konsensus Kontemporer: Fatwa Majma' Fiqh OKI, DSN-MUI & Lembaga Fiqih Dunia
      * ### 📌 21. Konklusi Sintesis Komprehensif, Rekomendasi Solutif & Doa Khatimah
 
-2. SETIAP KALIMAT ARGUMEN WAJIB DIAKHIRI SITASI RUJUKAN DALAM KURUNG SIKU [Penulis/Ulama, Nama Kitab, Juz X, Hal Y]:
-   - Di dalam narasi setiap pembahasan, SETIAP SATU KALIMAT argumen, klaim hukum, dan penafsiran WAJIB DIAKHIRI DENGAN SITASI RUJUKAN PRIMER [Penulis, Nama Kitab, Juz X, Hal Y].
-   - TIDAK BOLEH ADA SATU KALIMAT NARASI PUN TANPA SITASI RUJUKAN DI UJUNG KALIMATNYA!
+2. FORMAT BODYNOTES 5 REFERENSI TERSEBAR DALAM SETIAP ARGUMEN DI SETIAP PEMBAHASAN (CUKUP 5 REFERENSI, BUKAN 10):
+   - Di setiap bab pembahasan tematik, tuliskan 5 kalimat argumen ilmiah yang mendalam dan saling bertautan.
+   - SETIAP KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP di akhir kalimatnya (sehingga tersebar 5 referensi bodynotes dalam satu pembahasan).
+   - STRUKTUR BAKU SETIAP BODYNOTE WAJIB MEMUAT 7 ELEMEN LENGKAP:
+     [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: "<Judul Bab>", Hal. <No Halaman>, Cetakan: <Nama Penerbit & Cetakan Ke-X / Tahun>, Verifikasi Langsung: <Link URL Resmi Kitab>]
+   - DILARANG MEMBUAT SATU PUN KALIMAT ARGUMEN TANPA BODYNOTE LENGKAP DENGAN 7 ELEMEN TERSEBUT!
 
-3. TEPAT DI BAWAH NARASI SETIAP PEMBAHASAN, CANTUMKAN REKAPITULASI 5-10 RUJUKAN:
-   "📚 **Rujukan Otentik & Sumber Kitab Terverifikasi (10 Rujukan):**"
-   1. [Nama Kitab], [Penulis] (w. [Tahun H]), [Juz/Bab/Hal / QS. Surah:Ayat / HR. Rawi No. Hadits] [Pranala Kitab Asli]
+3. TEPAT DI BAWAH NARASI SETIAP PEMBAHASAN, CANTUMKAN REKAPITULASI 5 BODYNOTE TERSEBUT:
+   "📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**"
+   1. [Penulis: ..., Kitab: ..., Bab No. ...: "...", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]
    2. ...
-   (Lanjutkan hingga 10 rujukan per pembahasan dengan menyertakan kitab Ushul Fiqh, Tafsir Ahkam, Kutubus Sittah, kaidah fiqhiyyah, dan fatwa kontemporer).
+   3. ...
+   4. ...
+   5. ...
 
 4. SETELAH PEMBAHASAN 21, AKHIRI DENGAN:
    "### 📚 Daftar Pustaka Induk Khazanah Turats & Referensi Akademik Terverifikasi (Minimal 10 Kitab Utama Lengkap Link)"
@@ -1878,7 +1883,7 @@ FOKUS UTAMA:
       const contents = messages.map((m: any, idx: number) => {
         let text = m.content || "";
         if (chatMode === 'maqashid' && idx === messages.length - 1 && (m.role === 'user' || !m.role)) {
-          text += "\n\nPANDUAN PENULISAN WAJIB TAFSIR MAQASHID:\n1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN! Ganti kata 'Paragraf' dengan membuat JUDUL TEMATIK SUBSTANTIF yang spesifik dan presisi sesuai topik yang sedang dibahas dalam pembahasan tersebut!\n2. SETIAP KALIMAT ARGUMEN DI DALAM TUBUH NARASI PEMBAHASAN HARUS DIAKHIRI DENGAN RUJUKAN DALAM KURUNG SIKU [Penulis/Ulama, Nama Kitab, Juz X, Hal Y]. JANGAN membuat satu kalimat pun tanpa rujukan di ujungnya!\n3. Format setiap judul pembahasan:\n### 📌 [Nomor Urut]. [Judul Tematik Sesuai Pembahasan]\n(Tulis 4-5 kalimat narasi argumen. Setiap akhir kalimat wajib diakhiri sitasi rujukan [Penulis, Nama Kitab, Juz X, Hal Y].)\n\n📚 **Rujukan Otentik & Sumber Kitab Terverifikasi (10 Rujukan):**\n1. [Kitab 1]\n2. [Kitab 2]\n...\n10. [Kitab 10]\n\n4. Wajib selesaikan MINIMAL 20-21 BAGIAN PEMBAHASAN SUBSTANTIF dari Pembahasan 1 hingga Pembahasan 21, lalu tutup dengan Daftar Pustaka Induk.";
+          text += "\n\nPANDUAN PENULISAN WAJIB TAFSIR MAQASHID:\n1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN! Ganti kata 'Paragraf' dengan membuat JUDUL TEMATIK SUBSTANTIF yang spesifik dan presisi sesuai topik yang sedang dibahas dalam pembahasan tersebut!\n2. CUKUP 5 REFERENSI DALAM FORMAT BODYNOTES DI SETIAP PEMBAHASAN (BUKAN 10): Tuliskan 5 kalimat argumen ilmiah di mana SETIAP SATU KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP dengan 7 elemen:\n   [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: \"<Judul Bab>\", Hal. <No Halaman>, Cetakan: <Nama Penerbit, Cetakan Ke-X>, Verifikasi Langsung: <Link URL Resmi>]\n   Kelima referensi bodynote ini harus tersebar langsung menempel pada masing-masing argumen di tubuh narasi.\n3. Format setiap bab pembahasan:\n### 📌 [Nomor Urut]. [Judul Tematik Sesuai Pembahasan]\n(Tulis 5 kalimat narasi argumen. Setiap akhir kalimat wajib diakhiri 1 bodynote lengkap di atas.)\n\n📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**\n1. [Penulis: ..., Kitab: ..., Bab No. ...: \"...\", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]\n2. ...\n...\n5. ...\n\n4. Wajib selesaikan MINIMAL 20-21 BAGIAN PEMBAHASAN SUBSTANTIF dari Pembahasan 1 hingga Pembahasan 21, lalu tutup dengan Daftar Pustaka Induk.";
         }
         return {
           role: m.role === "model" || m.role === "assistant" ? "model" : "user",
@@ -2018,7 +2023,7 @@ FOKUS UTAMA:
                   contents: [
                     ...contents,
                     { role: "model", parts: [{ text: reply }] },
-                    { role: "user", parts: [{ text: "Lanjutkan penjelasan tadi persis dari kata terakhir, pastikan SETIAP ARGUMEN DISERTAI SITASI REFERENSI LANGSUNG [Kitab, Jilid, Hal], selesaikan seluruh sisa bab pembahasan bernomor judul tematik yang belum ditulis (hingga Bab 21, Daftar Pustaka Induk, dan Doa Khatimah) dengan format rujukan 5-10 referensi di tiap bab secara tuntas tanpa mengulang tulisan sebelumnya." }] }
+                    { role: "user", parts: [{ text: "Lanjutkan penjelasan tadi persis dari kata terakhir, pastikan SETIAP ARGUMEN DISERTAI 1 BODYNOTE LENGKAP [Penulis, Kitab, Bab No, Judul Bab, No Hal, Cetakan, Verifikasi: Link], selesaikan seluruh sisa bab pembahasan bernomor judul tematik yang belum ditulis (hingga Bab 21, Daftar Pustaka Induk, dan Doa Khatimah) dengan format 5 bodynotes per bab secara tuntas tanpa mengulang tulisan sebelumnya." }] }
                   ],
                   config: {
                     systemInstruction: systemInstruction,
@@ -2168,15 +2173,20 @@ ATURAN PALING UTAMA & KETAT:
      * ### 📌 20. Konsensus Kontemporer: Fatwa Majma' Fiqh OKI, DSN-MUI & Lembaga Fiqih Dunia
      * ### 📌 21. Konklusi Sintesis Komprehensif, Rekomendasi Solutif & Doa Khatimah
 
-2. SETIAP KALIMAT ARGUMEN WAJIB DIAKHIRI SITASI RUJUKAN DALAM KURUNG SIKU [Penulis/Ulama, Nama Kitab, Juz X, Hal Y]:
-   - Di dalam narasi setiap pembahasan, SETIAP SATU KALIMAT argumen, klaim hukum, dan penafsiran WAJIB DIAKHIRI DENGAN SITASI RUJUKAN PRIMER [Penulis, Nama Kitab, Juz X, Hal Y].
-   - TIDAK BOLEH ADA SATU KALIMAT NARASI PUN TANPA SITASI RUJUKAN DI UJUNG KALIMATNYA!
+2. FORMAT BODYNOTES 5 REFERENSI TERSEBAR DALAM SETIAP ARGUMEN DI SETIAP PEMBAHASAN (CUKUP 5 REFERENSI, BUKAN 10):
+   - Di setiap bab pembahasan tematik, tuliskan 5 kalimat argumen ilmiah yang mendalam dan saling bertautan.
+   - SETIAP KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP di akhir kalimatnya (sehingga tersebar 5 referensi bodynotes dalam satu pembahasan).
+   - STRUKTUR BAKU SETIAP BODYNOTE WAJIB MEMUAT 7 ELEMEN LENGKAP:
+     [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: "<Judul Bab>", Hal. <No Halaman>, Cetakan: <Nama Penerbit & Cetakan Ke-X / Tahun>, Verifikasi Langsung: <Link URL Resmi Kitab>]
+   - DILARANG MEMBUAT SATU PUN KALIMAT ARGUMEN TANPA BODYNOTE LENGKAP DENGAN 7 ELEMEN TERSEBUT!
 
-3. TEPAT DI BAWAH NARASI SETIAP PEMBAHASAN, CANTUMKAN REKAPITULASI 5-10 RUJUKAN:
-   "📚 **Rujukan Otentik & Sumber Kitab Terverifikasi (10 Rujukan):**"
-   1. [Nama Kitab], [Penulis] (w. [Tahun H]), [Juz/Bab/Hal / QS. Surah:Ayat / HR. Rawi No. Hadits] [Pranala Kitab Asli]
+3. TEPAT DI BAWAH NARASI SETIAP PEMBAHASAN, CANTUMKAN REKAPITULASI 5 BODYNOTE TERSEBUT:
+   "📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**"
+   1. [Penulis: ..., Kitab: ..., Bab No. ...: "...", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]
    2. ...
-   (Lanjutkan hingga 10 rujukan per pembahasan dengan menyertakan kitab Ushul Fiqh, Tafsir Ahkam, Kutubus Sittah, kaidah fiqhiyyah, dan fatwa kontemporer).
+   3. ...
+   4. ...
+   5. ...
 
 4. SETELAH PEMBAHASAN 21, AKHIRI DENGAN:
    "### 📚 Daftar Pustaka Induk Khazanah Turats & Referensi Akademik Terverifikasi (Minimal 10 Kitab Utama Lengkap Link)"
@@ -2244,7 +2254,7 @@ FOKUS UTAMA:
       const contents = messages.map((m: any, idx: number) => {
         let text = m.content || "";
         if (chatMode === 'maqashid' && idx === messages.length - 1 && (m.role === 'user' || !m.role)) {
-          text += "\n\nPANDUAN PENULISAN WAJIB TAFSIR MAQASHID:\n1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN! Ganti kata 'Paragraf' dengan membuat JUDUL TEMATIK SUBSTANTIF yang spesifik dan presisi sesuai topik yang sedang dibahas dalam pembahasan tersebut!\n2. SETIAP KALIMAT ARGUMEN DI DALAM TUBUH NARASI PEMBAHASAN HARUS DIAKHIRI DENGAN RUJUKAN DALAM KURUNG SIKU [Penulis/Ulama, Nama Kitab, Juz X, Hal Y]. JANGAN membuat satu kalimat pun tanpa rujukan di ujungnya!\n3. Format setiap judul pembahasan:\n### 📌 [Nomor Urut]. [Judul Tematik Sesuai Pembahasan]\n(Tulis 4-5 kalimat narasi argumen. Setiap akhir kalimat wajib diakhiri sitasi rujukan [Penulis, Nama Kitab, Juz X, Hal Y].)\n\n📚 **Rujukan Otentik & Sumber Kitab Terverifikasi (10 Rujukan):**\n1. [Kitab 1]\n2. [Kitab 2]\n...\n10. [Kitab 10]\n\n4. Wajib selesaikan MINIMAL 20-21 BAGIAN PEMBAHASAN SUBSTANTIF dari Pembahasan 1 hingga Pembahasan 21, lalu tutup dengan Daftar Pustaka Induk.";
+          text += "\n\nPANDUAN PENULISAN WAJIB TAFSIR MAQASHID:\n1. DILARANG MENGGUNAKAN KATA 'PARAGRAF' PADA JUDUL PEMBAHASAN! Ganti kata 'Paragraf' dengan membuat JUDUL TEMATIK SUBSTANTIF yang spesifik dan presisi sesuai topik yang sedang dibahas dalam pembahasan tersebut!\n2. CUKUP 5 REFERENSI DALAM FORMAT BODYNOTES DI SETIAP PEMBAHASAN (BUKAN 10): Tuliskan 5 kalimat argumen ilmiah di mana SETIAP SATU KALIMAT ARGUMEN WAJIB DITEMPELI 1 BODYNOTE RUJUKAN LENGKAP dengan 7 elemen:\n   [Penulis: <Nama Penulis>, Kitab: <Judul Kitab>, Bab No. <No Bab>: \"<Judul Bab>\", Hal. <No Halaman>, Cetakan: <Nama Penerbit, Cetakan Ke-X>, Verifikasi Langsung: <Link URL Resmi>]\n   Kelima referensi bodynote ini harus tersebar langsung menempel pada masing-masing argumen di tubuh narasi.\n3. Format setiap bab pembahasan:\n### 📌 [Nomor Urut]. [Judul Tematik Sesuai Pembahasan]\n(Tulis 5 kalimat narasi argumen. Setiap akhir kalimat wajib diakhiri 1 bodynote lengkap di atas.)\n\n📚 **Rekapitulasi 5 Bodynote Rujukan Terverifikasi:**\n1. [Penulis: ..., Kitab: ..., Bab No. ...: \"...\", Hal. ..., Cetakan: ..., Verifikasi Langsung: ...]\n2. ...\n...\n5. ...\n\n4. Wajib selesaikan MINIMAL 20-21 BAGIAN PEMBAHASAN SUBSTANTIF dari Pembahasan 1 hingga Pembahasan 21, lalu tutup dengan Daftar Pustaka Induk.";
         }
         return {
           role: m.role === "model" || m.role === "assistant" ? "model" : "user",
@@ -2303,7 +2313,7 @@ FOKUS UTAMA:
                 contents: [
                   ...contents,
                   { role: "model", parts: [{ text: fullAccumulated }] },
-                  { role: "user", parts: [{ text: "Lanjutkan penjelasan tadi persis dari kata terakhir, pastikan SETIAP ARGUMEN DISERTAI SITASI REFERENSI LANGSUNG [Kitab, Jilid, Hal], selesaikan seluruh sisa bab pembahasan bernomor judul tematik yang belum ditulis (hingga Bab 21, Daftar Pustaka Induk, dan Doa Khatimah) dengan format rujukan 5-10 referensi di tiap bab secara tuntas tanpa mengulang teks yang sudah ditulis." }] }
+                  { role: "user", parts: [{ text: "Lanjutkan penjelasan tadi persis dari kata terakhir, pastikan SETIAP ARGUMEN DISERTAI 1 BODYNOTE LENGKAP [Penulis, Kitab, Bab No, Judul Bab, No Hal, Cetakan, Verifikasi: Link], selesaikan seluruh sisa bab pembahasan bernomor judul tematik yang belum ditulis (hingga Bab 21, Daftar Pustaka Induk, dan Doa Khatimah) dengan format 5 bodynotes per bab secara tuntas tanpa mengulang teks yang sudah ditulis." }] }
                 ],
                 config: {
                   systemInstruction: systemInstruction,
