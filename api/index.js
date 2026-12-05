@@ -817,6 +817,7 @@ app.post("/api/chat", async (req, res) => {
     const ytVideos = await searchYouTubeVideos(lastMsg);
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
     const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx });
+    let lastProviderError = "";
 
     // 1) OpenAI dulu
     if (process.env.OPENAI_API_KEY) {
@@ -825,6 +826,7 @@ app.post("/api/chat", async (req, res) => {
         return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
       } catch (e) {
         console.log("[Chat] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
+        lastProviderError = e?.message || String(e);
       }
     }
     // 2) Gemini (model pilihan UI benar-benar dipakai)
@@ -834,6 +836,7 @@ app.post("/api/chat", async (req, res) => {
         return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
       } catch (e) {
         console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
+        lastProviderError = e?.message || String(e);
       }
     }
     // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN)
@@ -844,10 +847,14 @@ app.post("/api/chat", async (req, res) => {
         return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
       } catch (e) {
         console.log("[Chat] GitHub Models gagal, fallback Sumopod:", e?.message || e);
+        lastProviderError = e?.message || String(e);
       }
     }
     // 4) Fallback Sumopod
-    if (!process.env.SUMOPOD_API_KEY) return res.status(500).json({ error: "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" });
+    if (!process.env.SUMOPOD_API_KEY) {
+      const noKeysAtAll = !process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY && !process.env.GITHUB_TOKEN;
+      return res.status(500).json({ error: noKeysAtAll ? "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" : ("Semua provider gagal. Terakhir: " + (lastProviderError || "tidak diketahui")) });
+    }
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
     res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
   } catch(e) {
@@ -881,6 +888,7 @@ app.post("/api/chat/stream", async (req, res) => {
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
     const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx });
     if (ytVideos.length) send({ videos: ytVideos });
+    let lastProviderError = "";
 
     // Penjaga chunk: bila satu percobaan kehabisan waktu lalu tetap mengirim
     // potongan terlambat, potongan itu dibuang supaya tidak tercampur dengan
@@ -897,6 +905,7 @@ app.post("/api/chat/stream", async (req, res) => {
         return res.end();
       } catch (e) {
         console.log("[Chat Stream] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
+        lastProviderError = e?.message || String(e);
       }
     }
     if (process.env.GEMINI_API_KEY) {
@@ -909,6 +918,7 @@ app.post("/api/chat/stream", async (req, res) => {
         return res.end();
       } catch (e) {
         console.log("[Chat Stream] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
+        lastProviderError = e?.message || String(e);
       }
     }
     if (process.env.GITHUB_TOKEN) {
@@ -922,9 +932,10 @@ app.post("/api/chat/stream", async (req, res) => {
         return res.end();
       } catch (e) {
         console.log("[Chat Stream] GitHub Models gagal, fallback Sumopod:", e?.message || e);
+        lastProviderError = e?.message || String(e);
       }
     }
-    if (!process.env.SUMOPOD_API_KEY) { send({ error: "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" }); return res.end(); }
+    if (!process.env.SUMOPOD_API_KEY) { const noKeysAtAll = !process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY && !process.env.GITHUB_TOKEN; send({ error: noKeysAtAll ? "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" : ("Semua provider gagal. Terakhir: " + (lastProviderError || "tidak diketahui")) }); return res.end(); }
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
     send({ chunk: out.reply, text: out.reply, model: out.usedModel });
     send({ done: true, model: out.usedModel });
