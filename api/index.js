@@ -5,6 +5,17 @@ const app = express();
 const tafsirSpec = require("./tafsirOutputSpec.cjs"); // Sistem output Tab Tafsir (IMRAD + APA, Pedoman UIN SGD 2022)
 app.use(express.json({ limit: "50mb" }));
 
+// Batas waktu per percobaan provider. Tanpa ini, satu panggilan model yang
+// menggantung membuat function Vercel menunggu sampai dibunuh (tanpa
+// maxDuration, batas default paket Hobby 10 dtk) dan rantai fallback tidak
+// sempat jalan. Timeout dibikin lebih pendek dari maxDuration (60 dtk) supaya
+// provider cadangan masih sempat dicoba.
+function withTimeout(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label)), ms); });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 // ===== PERSISTENT DB (file-based — tahan update/deploy) =====
 const fs = require("fs");
 const DB_FILE = path.join(__dirname, "..", "data", "userDatabase.json");
@@ -615,7 +626,7 @@ async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, st
 
 async function runSumopodChat({ apiKey, systemInstruction, messages }) {
   const response = await fetch("https://ai.sumopod.com/v1/chat/completions", {
-    method: "POST",
+    method: "POST", signal: AbortSignal.timeout(15000),
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
     body: JSON.stringify({ model: "deepseek-v4-pro", messages: [{ role: "system", content: systemInstruction }, ...messages.map(m => ({ role: m.role === "model" ? "assistant" : m.role, content: m.content }))] })
   });
@@ -668,7 +679,7 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
   for (const modelCandidate of candidates) {
     try {
       const response = await fetch(baseUrl, {
-        method: "POST",
+        method: "POST", signal: AbortSignal.timeout(15000),
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
         body: JSON.stringify({ ...body, model: modelCandidate }),
       });
@@ -760,21 +771,9 @@ app.post("/api/chat", async (req, res) => {
       }
     }
     // 2) Gemini (model pilihan UI benar-benar dipakai)
-    if (process.env.OPENAI_API_KEY) {
-      try {
-        const out = await runOpenAIChat({
-          apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
-          onChunk: (t, modelCandidate) => send({ chunk: t, text: t, model: modelCandidate }),
-        });
-        send({ done: true, model: out.usedModel });
-        return res.end();
-      } catch (e) {
-        console.log("[Chat Stream] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
-      }
-    }
     if (process.env.GEMINI_API_KEY) {
       try {
-        const out = await runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false });
+        const out = await withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false }), 30000, "Gemini timeout 30 dtk");
         return res.json({ reply: out.reply, usedModel: out.usedModel });
       } catch (e) {
         console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
@@ -823,12 +822,29 @@ app.post("/api/chat/stream", async (req, res) => {
     const profile = tafsirSpec.resolveChatModel(requestedModel);
     send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0] });
 
+    // Penjaga chunk: bila satu percobaan kehabisan waktu lalu tetap mengirim
+    // potongan terlambat, potongan itu dibuang supaya tidak tercampur dengan
+    // jawaban provider cadangan.
+    let attempt = 0;
+    const guardedChunk = () => { const mine = ++attempt; return (t, m) => { if (mine === attempt) send({ chunk: t, text: t, model: m }); }; };
+    if (process.env.OPENAI_API_KEY) {
+      try {
+        const out = await runOpenAIChat({
+          apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
+          onChunk: guardedChunk(),
+        });
+        send({ done: true, model: out.usedModel });
+        return res.end();
+      } catch (e) {
+        console.log("[Chat Stream] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
+      }
+    }
     if (process.env.GEMINI_API_KEY) {
       try {
-        const out = await runGeminiChat({
+        const out = await withTimeout(runGeminiChat({
           apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
-          onChunk: (t, modelCandidate) => send({ chunk: t, text: t, model: modelCandidate }),
-        });
+          onChunk: guardedChunk(),
+        }), 30000, "Gemini timeout 30 dtk");
         send({ done: true, model: out.usedModel });
         return res.end();
       } catch (e) {
@@ -840,7 +856,7 @@ app.post("/api/chat/stream", async (req, res) => {
         const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext });
         const out = await runGithubModelsChat({
           apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: true,
-          onChunk: (t, modelCandidate) => send({ chunk: t, text: t, model: modelCandidate }),
+          onChunk: guardedChunk(),
         });
         send({ done: true, model: out.usedModel });
         return res.end();

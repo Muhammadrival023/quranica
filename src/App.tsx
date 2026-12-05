@@ -1920,11 +1920,15 @@ function App() {
             return next;
           });
         } catch (fallbackError: any) {
+          const rawMsg = fallbackError.message || String(fallbackError);
+          const isi = rawMsg.includes('FUNCTION_INVOCATION_FAILED')
+            ? 'Server Vercel mati sebelum Gemini sempat menjawab (function kehabisan batas waktu). Bukan salah Gemini — coba lagi setelah redeploy perbaikan.'
+            : rawMsg;
           setChatMessages(prev => {
             const next = [...prev];
             const lastIdx = next.length - 1;
             if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], content: `[Gagal menghubungi Google Gemini API (${selectedChatModel})]: ${fallbackError.message || fallbackError}` };
+              next[lastIdx] = { ...next[lastIdx], content: `[Gagal menghubungi Google Gemini API (${selectedChatModel})]: ${isi}` };
             }
             return next;
           });
