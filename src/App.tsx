@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube } from 'lucide-react';
+import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, GraduationCap, X, Scale, ExternalLink, Sun, Moon, Youtube } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
 import { apiClient, type YouTubeVideo, type WebResult, type CrossCheckResult } from './services/apiClient';
@@ -13,6 +13,7 @@ import LandingPage from './components/LandingPage';
 import CarouselGenerator from './components/CarouselGenerator';
 import BidayatulMutafaqqihViewer from './components/BidayatulMutafaqqihViewer';
 import RasmQiraatVerify from './components/RasmQiraatVerify';
+import UlumulQuran from './components/UlumulQuran';
 import { QURAN_RECITERS, getAudioUrl, type Reciter } from './data/quranReciters';
 import { QIRAAT_READERS, SHADHDH_SOURCES, VERSE_VARIANTS, type VerseVariant } from './data/qiraatVariants';
 import { MANUSCRIPTS, MANUSCRIPT_ARCHIVES, MANUSCRIPT_STATS, getManuscriptUrl, type Manuscript } from './data/manuscriptCoranica';
@@ -117,7 +118,7 @@ function App() {
   }, [isDark]);
 
   // Q&A, Research, & MCP Client State
-  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm'>('landing');
+  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm' | 'ulum'>('landing');
   const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[], webResults?: WebResult[], archiveResults?: CrossCheckResult[], turathResults?: CrossCheckResult[], scholarResults?: CrossCheckResult[], scopusResults?: CrossCheckResult[]}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
@@ -202,11 +203,11 @@ function App() {
     },
     { 
       id: 'hijaiyah', 
-      label: 'Makhraj Huruf', 
-      shortLabel: 'Makhraj',
+      label: 'Belajar Ngaji', 
+      shortLabel: 'Ngaji',
       icon: Activity, 
-      desc: 'Titik artikulasi anatomis 28 huruf hijaiyah dilengkapi rekaman audio VN asli',
-      badge: 'Fonetik',
+      desc: 'Belajar huruf hijaiyah: audio per huruf, kuis, latihan menulis & progres — dilengkapi makhraj dan rekaman VN asli',
+      badge: 'Ngaji',
       category: 'Tartil',
       accentColor: 'text-cyan-400',
       activeGradient: 'from-cyan-500/25 to-blue-600/25 border-cyan-500/50 text-cyan-300 shadow-cyan-500/20'
@@ -2226,7 +2227,7 @@ function App() {
             onClick={() => setActiveTab('hijaiyah')} 
             className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'hijaiyah' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-500 hover:text-slate-300'}`}
           >
-            <span className="text-lg">ا</span> Huruf Hijaiyah
+            <span className="text-lg">ا</span> Belajar Ngaji
           </button>
           <button 
             onClick={() => setActiveTab('research')} 
@@ -2251,6 +2252,12 @@ function App() {
             className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'rasm' ? 'text-teal-400 border-b-2 border-teal-400' : 'text-slate-500 hover:text-slate-300'}`}
           >
             <BookText size={18} /> Rasm–Qira'at Verify
+          </button>
+          <button 
+            onClick={() => setActiveTab('ulum')} 
+            className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'ulum' ? 'text-violet-400 border-b-2 border-violet-400' : 'text-slate-500 hover:text-slate-300'}`}
+          >
+            <GraduationCap size={18} /> Ulumul Qur'an
           </button>
         </div>
         )}
@@ -6471,6 +6478,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
         <BidayatulMutafaqqihViewer onNavigateToTab={(tab: any) => setActiveTab(tab)} isDark={isDark} />
       )}
       {activeTab === 'hijaiyah' && <HijaiyahPanel />}
+      {activeTab === 'ulum' && <UlumulQuran onNavigateToTab={(tab: any) => setActiveTab(tab)} />}
       {activeTab === 'carousel' && <CarouselGenerator />}
       {activeTab === 'profile' && (
         <div className="space-y-6">
@@ -6737,6 +6745,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                 { id: 'mcp', label: 'Pustaka', icon: Database, color: 'text-blue-400' },
                 { id: 'impl', label: 'Kode', icon: TerminalIcon, color: 'text-orange-400' },
                 { id: 'rasm', label: 'Rasm', icon: BookText, color: 'text-teal-400' },
+                { id: 'ulum', label: 'Ulum', icon: GraduationCap, color: 'text-violet-400' },
               ].map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
