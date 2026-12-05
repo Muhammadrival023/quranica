@@ -1660,18 +1660,19 @@ function App() {
   };
 
   const handleConfirmSelection = async () => {
+    const ayah = selectedAyah === "" ? "1" : selectedAyah;
     setConfirmedSurah(selectedSurah);
-    setConfirmedAyah(selectedAyah);
-    fetchTahsinVerseText(selectedSurah, selectedAyah); // fetch for qira'at engine
+    setConfirmedAyah(ayah);
+    fetchTahsinVerseText(selectedSurah, ayah); // fetch for qira'at engine
     const surahName = surahs.find(s => s.number.toString() === selectedSurah)?.englishName || "";
-    addLog(`[System] Target diatur ke Surah ${surahName} (${selectedSurah}), Ayat ${selectedAyah}.`);
+    addLog(`[System] Target diatur ke Surah ${surahName} (${selectedSurah}), Ayat ${ayah}.`);
     
     setIsFetchingMcp(true);
     setMcpData(null);
     setEvaluation(null);
     try {
       addLog("[MCP] Menghubungi https://mcp.quran.ai/ untuk data RAG...");
-      const mcpResult = await fetchQuranMcpData(selectedSurah, selectedAyah);
+      const mcpResult = await fetchQuranMcpData(selectedSurah, ayah);
       setMcpData(mcpResult);
       addLog("[MCP] Data RAG berhasil ditarik.");
     } catch (err: any) {
@@ -1692,9 +1693,17 @@ function App() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("Browser Anda tidak mendukung fitur rekaman suara di halaman ini.");
       }
+      // Rekaman tanpa RAG akan dibuang pipeline, jadi muat RAG dulu bila belum ada.
+      if (!mcpData) {
+        addLog("[System] Memuat data RAG dulu sebelum merekam...");
+        await handleConfirmSelection();
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true } });
-      const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
-      mediaRecorder.current = new MediaRecorder(stream, { mimeType });
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
+        : MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '';
+      mediaRecorder.current = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
       audioChunks.current = [];
 
       mediaRecorder.current.ondataavailable = (e) => {
@@ -1710,8 +1719,13 @@ function App() {
       addLog(`[Tier 0] Mikrofon aktif. Merekam Surah ${confirmedSurah}:${confirmedAyah}...`);
     } catch (err: any) {
       console.error("Microphone error:", err);
-      setMicError(`Browser Anda memblokir popup izin mikrofon secara otomatis. Anda harus mengizinkannya secara manual melalui pengaturan browser (ikon gembok di sebelah alamat web).`);
-      addLog(`[Error] Akses mikrofon gagal: ${err.message || 'Ditolak oleh browser'}.`);
+      const reason = err?.name === 'NotAllowedError'
+        ? "Browser Anda memblokir izin mikrofon. Izinkan secara manual melalui pengaturan browser (ikon gembok di sebelah alamat web)."
+        : err?.name === 'NotFoundError'
+        ? "Tidak ada mikrofon yang ditemukan di perangkat ini."
+        : err?.message || 'Gagal mengakses mikrofon.';
+      setMicError(reason);
+      addLog(`[Error] Akses mikrofon gagal: ${err?.message || 'Ditolak oleh browser'}.`);
     }
   };
 
@@ -1928,7 +1942,7 @@ function App() {
     if (!evaluation) return;
     window.speechSynthesis.cancel(); // Clear any stuck speech
     const msg = new SpeechSynthesisUtterance();
-    msg.text = `Hasil evaluasi Tabayyun. Terdeteksi ${evaluation.status}. ${evaluation.detail}. Posisi makhraj seharusnya di ${evaluation.makhraj}. Perhatikan sifat huruf yaitu ${evaluation.sifat}. Sebagaimana disebutkan dalam Matan Al Jazariyah: ${evaluation.terjemahMatan}.`;
+    msg.text = `Hasil evaluasi Tabayyun. Terdeteksi ${evaluation.status || 'selesai'}. ${evaluation.detail || ''}. Posisi makhraj seharusnya di ${evaluation.makhraj || ''}. Perhatikan sifat huruf yaitu ${evaluation.sifat || ''}. Sebagaimana disebutkan dalam Matan Al Jazariyah: ${evaluation.terjemahMatan || ''}.`;
     msg.lang = 'id-ID';
     msg.rate = 0.9;
     window.speechSynthesis.speak(msg);
@@ -2175,7 +2189,7 @@ function App() {
                 className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 w-16 text-center focus:ring-2 ring-emerald-500/50 outline-none text-slate-200 text-sm" 
                 value={selectedAyah}
                 onChange={(e) => {
-                  const maxAyah = surahs.find(s => s.number.toString() === selectedSurah)?.numberOfAyahs || 1;
+                  const maxAyah = surahs.find(s => s.number.toString() === selectedSurah)?.numberOfVerses || 1;
                   const val = parseInt(e.target.value);
                   if (!isNaN(val) && val >= 1 && val <= maxAyah) {
                     setSelectedAyah(e.target.value);
@@ -2185,7 +2199,7 @@ function App() {
                 }}
                 onBlur={() => { if (selectedAyah === "") setSelectedAyah("1"); }}
                 min="1"
-                max={surahs.find(s => s.number.toString() === selectedSurah)?.numberOfAyahs || 1}
+                max={surahs.find(s => s.number.toString() === selectedSurah)?.numberOfVerses || 1}
               />
               <button 
                 onClick={handleConfirmSelection}
@@ -2347,7 +2361,7 @@ function App() {
                           key={i}
                           onClick={() => {
                             const audio = new Audio(`/vn/vn_${kv.vn}.mp3`);
-                            audio.play();
+                            audio.play().catch(() => addLog(`[Error] Gagal memutar VN-${kv.vn}.`));
                           }}
                           className="flex items-center gap-2 bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-lg font-bold text-sm transition-all active:scale-95"
                         >
@@ -2380,7 +2394,7 @@ function App() {
                               key={item.v}
                               onClick={() => {
                                 const a = new Audio(`/vn/vn_${item.v}.mp3`);
-                                a.play();
+                                a.play().catch(() => addLog(`[Error] Gagal memutar ${item.h} (${item.n}).`));
                                 addLog(`[Ref] Memutar ${item.h} (${item.n})`);
                               }}
                               title={`${item.n}${isSalah ? ' — PERLU KOREKSI' : ''}`}
