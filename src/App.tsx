@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
-import { apiClient, type YouTubeVideo } from './services/apiClient';
+import { apiClient, type YouTubeVideo, type WebResult } from './services/apiClient';
 import { initAuth, googleSignIn, logout, getAccessToken } from './services/firebaseAuth';
 import Markdown from 'react-markdown';
 import HijaiyahPanel from './components/HijaiyahPanel';
@@ -115,7 +115,7 @@ function App() {
 
   // Q&A, Research, & MCP Client State
   const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm'>('landing');
-  const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[]}[]>([]);
+  const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[], webResults?: WebResult[]}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isChatStreaming, setIsChatStreaming] = useState(false);
@@ -257,7 +257,7 @@ function App() {
   };
 
   // Riwayat Chat
-  interface ChatHistory { id: string; title: string; messages: {role:string;content:string;videos?: YouTubeVideo[]}[]; createdAt: string; }
+  interface ChatHistory { id: string; title: string; messages: {role:string;content:string;videos?: YouTubeVideo[];webResults?: WebResult[]}[]; createdAt: string; }
   const [chatHistories, setChatHistories] = useState<ChatHistory[]>([]);
   const [showHistoryPanel, setShowHistoryPanel] = useState(false);
   const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null);
@@ -1911,6 +1911,16 @@ function App() {
             }
             return next;
           });
+        },
+        (results) => {
+          setChatMessages(prev => {
+            const next = [...prev];
+            const lastIdx = next.length - 1;
+            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+              next[lastIdx] = { ...next[lastIdx], webResults: results };
+            }
+            return next;
+          });
         }
       );
     } catch (error: any) {
@@ -1931,6 +1941,7 @@ function App() {
                 ...next[lastIdx],
                 content: data.reply,
                 ...(data.videos && data.videos.length > 0 ? { videos: data.videos } : {}),
+                ...(data.webResults && data.webResults.length > 0 ? { webResults: data.webResults } : {}),
               };
             }
             return next;
@@ -2941,6 +2952,31 @@ function App() {
                               </a>
                             );
                           })}
+                        </div>
+                      </div>
+                    )}
+
+                    {msg.role !== 'user' && msg.webResults && msg.webResults.length > 0 && (
+                      <div className="mt-4 pt-3 border-t border-slate-700/50">
+                        <p className="text-[11px] font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                          <Globe size={13} className="text-sky-400" /> Referensi Web
+                        </p>
+                        <div className="space-y-2">
+                          {msg.webResults.map((r) => (
+                            <a
+                              key={r.url}
+                              href={r.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="block rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-teal-500/40 p-2.5 transition-all group"
+                            >
+                              <span className="block text-xs font-semibold text-slate-100 group-hover:text-teal-300 leading-snug">{r.title}</span>
+                              <span className="block text-[11px] text-sky-400 mt-0.5">{r.domain}</span>
+                              {r.snippet && (
+                                <span className="block text-[11px] text-slate-400 mt-1 leading-snug line-clamp-2">{r.snippet}</span>
+                              )}
+                            </a>
+                          ))}
                         </div>
                       </div>
                     )}

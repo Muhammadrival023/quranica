@@ -52,6 +52,18 @@ export interface YouTubeVideo {
   description?: string;
 }
 
+/**
+ * Hasil pencarian web ber-link yang dikembalikan backend bersama jawaban chat
+ * (POST /api/chat: field `webResults`; SSE /api/chat/stream: event `{"webResults": [...]}`).
+ */
+export interface WebResult {
+  title: string;
+  url: string;
+  domain: string;
+  snippet?: string;
+  rank?: number;
+}
+
 export class QuranicaApiClient {
   private baseUrl: string;
 
@@ -174,7 +186,7 @@ export class QuranicaApiClient {
     mode: 'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research' = 'tafsir',
     userTier?: string,
     model: string = 'gemini-3.8-flash'
-  ): Promise<{ reply: string; usedModel?: string; videos?: YouTubeVideo[] }> {
+  ): Promise<{ reply: string; usedModel?: string; videos?: YouTubeVideo[]; webResults?: WebResult[] }> {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -200,7 +212,8 @@ export class QuranicaApiClient {
     onDone?: (activeModel?: string) => void,
     onError?: (errorMsg: string) => void,
     uid?: string,
-    onVideos?: (videos: YouTubeVideo[]) => void
+    onVideos?: (videos: YouTubeVideo[]) => void,
+    onWebResults?: (results: WebResult[]) => void
   ): Promise<string> {
     const res = await fetch(`${this.baseUrl}/api/chat/stream`, {
       method: "POST",
@@ -262,6 +275,9 @@ export class QuranicaApiClient {
               if (Array.isArray(payload.videos) && payload.videos.length > 0) {
                 onVideos?.(payload.videos);
               }
+              if (Array.isArray(payload.webResults) && payload.webResults.length > 0) {
+                onWebResults?.(payload.webResults);
+              }
               const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
               if (chunkText) {
                 accumulatedText += chunkText;
@@ -291,6 +307,9 @@ export class QuranicaApiClient {
               const payload = JSON.parse(rawJson);
               if (Array.isArray(payload.videos) && payload.videos.length > 0) {
                 onVideos?.(payload.videos);
+              }
+              if (Array.isArray(payload.webResults) && payload.webResults.length > 0) {
+                onWebResults?.(payload.webResults);
               }
               const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
               if (chunkText) {

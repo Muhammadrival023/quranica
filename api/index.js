@@ -544,12 +544,58 @@ app.get("/api/dauroh", (req, res) => {
 // aktif — key Gemini TIDAK bisa dipakai karena hanya untuk Generative Language API).
 // Tanpa key / gagal / kuota habis -> kembalikan [] (fallback ke daftar channel statis).
 const YT_SEARCH_CACHE = new Map();
-async function searchYouTubeVideos(query, maxResults = 6) {
-  const apiKey = process.env.YOUTUBE_API_KEY;
-  if (!apiKey || !query || !String(query).trim()) return [];
+// Fallback tanpa API key (cara yang sama dipakai MCP YouTube): scrape halaman
+// hasil pencarian youtube.com, ambil videoRenderer dari ytInitialData.
+async function searchYouTubeVideosScrape(query, maxResults = 6) {
   const q = String(query).trim().slice(0, 100);
-  const cached = YT_SEARCH_CACHE.get(q);
-  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.videos;
+  try {
+    const res = await fetch("https://www.youtube.com/results?search_query=" + encodeURIComponent(q) + "&hl=id", {
+      signal: AbortSignal.timeout(8000),
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Accept-Language": "id,en;q=0.9" },
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+    if (!m) return [];
+    let data;
+    try { data = JSON.parse(m[1]); } catch (e) { return []; }
+    const out = [];
+    const walk = (node) => {
+      if (!node || out.length >= maxResults) return;
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+      if (typeof node !== "object") return;
+      if (node.videoRenderer) {
+        const vr = node.videoRenderer;
+        const id = vr.videoId;
+        const title = (vr.title && vr.title.runs && vr.title.runs[0] && vr.title.runs[0].text) || (vr.title && vr.title.simpleText) || "";
+        const channel = (vr.ownerText && vr.ownerText.runs && vr.ownerText.runs[0] && vr.ownerText.runs[0].text) || (vr.ownerText && vr.ownerText.simpleText) || "";
+        const published = (vr.publishedTimeText && (vr.publishedTimeText.simpleText || (vr.publishedTimeText.runs && vr.publishedTimeText.runs[0] && vr.publishedTimeText.runs[0].text))) || "";
+        if (id && title) out.push({ videoId: id, title, channel, channelId: "", publishedAt: published, description: "", url: "https://www.youtube.com/watch?v=" + id });
+        return;
+      }
+      Object.values(node).forEach(walk);
+    };
+    walk(data);
+    return out;
+  } catch (e) {
+    console.log("[YouTube] scrape gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+}
+async function searchYouTubeVideos(query, maxResults = 6) {
+  if (!query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  const cached = YT_SEARCH_CACHE.get("scrape:" + q);
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  if (!apiKey) {
+    if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.videos;
+    const videos = await searchYouTubeVideosScrape(q, maxResults);
+    if (YT_SEARCH_CACHE.size > 50) YT_SEARCH_CACHE.clear();
+    YT_SEARCH_CACHE.set("scrape:" + q, { at: Date.now(), videos });
+    return videos;
+  }
+  const cachedApi = YT_SEARCH_CACHE.get(q);
+  if (cachedApi && Date.now() - cachedApi.at < 10 * 60 * 1000) return cachedApi.videos;
   try {
     const url = "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=relevance&maxResults=" + maxResults + "&q=" + encodeURIComponent(q) + "&key=" + encodeURIComponent(apiKey);
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
@@ -586,6 +632,62 @@ function buildYouTubeSearchCtx(videos, query) {
     s += (i + 1) + ". \"" + v.title + "\" — " + v.channel + " (" + year + ") — " + v.url + "\n";
   });
   s += "WAJIB: bila video di atas relevan dengan pertanyaan, SITASI video itu di jawaban dengan format inline (Nama Channel, Tahun) dan cantumkan judul + link-nya di Daftar Pustaka. Video YouTube dihitung sebagai rujukan — total Daftar Pustaka tetap minimal 10.";
+  return s;
+}
+
+// ===== WEB SEARCH (search engine ber-link, tanpa API key) =====
+// Cara yang sama dipakai MCP web-search: scrape hasil DuckDuckGo (HTML endpoint).
+// Tanpa key, tanpa browser headless — cukup fetch + parse. Gagal -> [] (aman).
+const WEB_SEARCH_CACHE = new Map();
+async function searchWeb(query, maxResults = 6) {
+  if (!query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  const cached = WEB_SEARCH_CACHE.get(q);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.results;
+  try {
+    const res = await fetch("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q), {
+      signal: AbortSignal.timeout(8000),
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Accept-Language": "id,en;q=0.9" },
+    });
+    if (!res.ok) { console.log("[WebSearch] gagal HTTP", res.status); return []; }
+    const html = await res.text();
+    const results = [];
+    const linkRe = /class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs;
+    const snipRe = /class="result__snippet"[^>]*>(.*?)<\/a>/gs;
+    const snippets = [];
+    let sm;
+    while ((sm = snipRe.exec(html)) && snippets.length < maxResults) {
+      snippets.push(sm[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").trim());
+    }
+    let lm, i = 0;
+    while ((lm = linkRe.exec(html)) && results.length < maxResults) {
+      let href = lm[1].replace(/&amp;/g, "&");
+      const ud = href.match(/[?&]uddg=([^&]+)/);
+      if (ud) { try { href = decodeURIComponent(ud[1]); } catch (e) { /* pakai href apa adanya */ } }
+      if (!/^https?:\/\//.test(href)) continue;
+      const title = lm[2].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").trim();
+      let domain = "";
+      try { domain = new URL(href).hostname.replace(/^www\./, ""); } catch (e) { domain = ""; }
+      if (!title || !domain) continue;
+      results.push({ title, url: href, domain, snippet: snippets[i] || "", rank: i + 1 });
+      i++;
+    }
+    if (WEB_SEARCH_CACHE.size > 50) WEB_SEARCH_CACHE.clear();
+    WEB_SEARCH_CACHE.set(q, { at: Date.now(), results });
+    return results;
+  } catch (e) {
+    console.log("[WebSearch] gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+}
+
+function buildWebSearchCtx(results, query) {
+  if (!results || !results.length) return "";
+  let s = "\n\n=== HASIL PENCARIAN WEB — REFERENSI KONTEMPORER BER-LINK (live, topik: " + String(query).slice(0, 80) + ") ===\n";
+  results.forEach((r, i) => {
+    s += (i + 1) + ". \"" + r.title + "\" — " + r.domain + " — " + r.url + (r.snippet ? "\n   Ringkasan: " + r.snippet.slice(0, 200) : "") + "\n";
+  });
+  s += "WAJIB: bila hasil di atas relevan, SITASI dengan link-nya di jawaban (format inline: Judul/Situs, Tahun bila diketahui) dan cantumkan judul + link di Daftar Pustaka. Hasil web ini dihitung sebagai rujukan kontemporer — total Daftar Pustaka tetap minimal 10. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
   return s;
 }
 
@@ -814,16 +916,17 @@ app.post("/api/chat", async (req, res) => {
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
     const ctx = buildChatContexts(lastMsg);
-    const ytVideos = await searchYouTubeVideos(lastMsg);
+    const [ytVideos, webResults] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg)]);
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx });
+    const webSearchCtx = buildWebSearchCtx(webResults, lastMsg);
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx });
     let lastProviderError = "";
 
     // 1) OpenAI dulu
     if (process.env.OPENAI_API_KEY) {
       try {
         const out = await runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
       } catch (e) {
         console.log("[Chat] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -833,7 +936,7 @@ app.post("/api/chat", async (req, res) => {
     if (process.env.GEMINI_API_KEY) {
       try {
         const out = await withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false }), 30000, "Gemini timeout 30 dtk");
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
       } catch (e) {
         console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -842,9 +945,9 @@ app.post("/api/chat", async (req, res) => {
     // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN)
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx });
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx });
         const out = await runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
       } catch (e) {
         console.log("[Chat] GitHub Models gagal, fallback Sumopod:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -856,7 +959,7 @@ app.post("/api/chat", async (req, res) => {
       return res.status(500).json({ error: noKeysAtAll ? "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" : ("Semua provider gagal. Terakhir: " + (lastProviderError || "tidak diketahui")) });
     }
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
-    res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos });
+    res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
   } catch(e) {
     res.status(500).json({ error: e.message });
   }
@@ -884,10 +987,12 @@ app.post("/api/chat/stream", async (req, res) => {
     const ctx = buildChatContexts(lastMsg);
     const profile = tafsirSpec.resolveChatModel(requestedModel);
     send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0] });
-    const ytVideos = await searchYouTubeVideos(lastMsg);
+    const [ytVideos, webResults] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg)]);
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx });
+    const webSearchCtx = buildWebSearchCtx(webResults, lastMsg);
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx });
     if (ytVideos.length) send({ videos: ytVideos });
+    if (webResults.length) send({ webResults });
     let lastProviderError = "";
 
     // Penjaga chunk: bila satu percobaan kehabisan waktu lalu tetap mengirim
@@ -923,7 +1028,7 @@ app.post("/api/chat/stream", async (req, res) => {
     }
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx });
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx });
         const out = await runGithubModelsChat({
           apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: true,
           onChunk: guardedChunk(),

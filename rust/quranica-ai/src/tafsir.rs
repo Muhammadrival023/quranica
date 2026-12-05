@@ -81,7 +81,7 @@ pub fn resolve_chat_model(requested: &str) -> ModelProfile {
 
 /// Kaidah akademik bersama (semua mode, semua model).
 /// Sama kata-per-kata dengan `ACADEMIC_RULES` versi JS.
-pub const ACADEMIC_RULES: &str = "KAIDAH AKADEMIK (Pedoman Penulisan Skripsi & Tugas Akhir Fak. Ushuluddin UIN Sunan Gunung Djati Bandung, 2022 + Pedoman Kelas Menulis 2020) — WAJIB dipatuhi:\n1. STRUKTUR IMRAD: susun jawaban sebagai (a) Pendahuluan — latar belakang singkat + rumusan masalah dalam 1 pertanyaan, (b) Metode & Sumber — sebut pendekatan (kualitatif, library research), sumber primer (Al-Qur'an, hadits) dan sekunder (kitab/rujukan), serta teknik analisis (inventarisasi, klasifikasi, interpretasi), (c) Hasil & Pembahasan — deskripsi data dulu (tampilkan apa adanya), lalu interpretasi dengan kacamata teori yang sudah disebut, bandingkan pendapat ulama bila ada perbedaan, (d) Kesimpulan.\n2. SITASI APA STYLE — MINIMAL 10 SITASI: setiap klaim faktual WAJIB disertai sitasi inline format (Nama Penulis, Tahun), contoh: (Ibnu Katsir, 2003). Setiap jawaban WAJIB memuat minimal 10 sitasi inline dan Daftar Pustaka minimal 10 rujukan untuk SEMUA mode (ringkas, seimbang, mendalam) — gabungan kitab primer, buku Perpustakaan Mahasiswa Cungkring, dan video YouTube hasil pencarian. Video YouTube disitasi sebagai (Nama Channel, Tahun) dan dicantumkan di Daftar Pustaka dengan judul + link video. Akhiri jawaban dengan subjudul \"### 📚 Daftar Pustaka\" berisi daftar lengkap format APA: Penulis, Tahun. Judul. Penerbit.\n3. ANTI-PLAGIASI: parafrase dengan bahasa sendiri. Kutipan langsung (qaul ulama / matan) WAJIB dalam tanda kutip + sumber. Jangan menyalin mentah teks panjang dari satu sumber.\n4. LARANGAN MENGARANG RUJUKAN: nomor halaman, jilid, dan tahun terbit hanya ditulis bila Anda yakin benar. Bila tidak yakin, tulis \"tanpa nomor halaman\" dan JANGAN mengarang angka. Tautan verifikasi hanya dicantumkan bila URL-nya nyata (mis. shamela.ws, waqfeya.net); bila tidak yakin, tulis \"—\". Bila suatu informasi tidak ditemukan dalam sumber yang tersedia, katakan terus terang \"tidak ditemukan dalam sumber yang tersedia\" — JANGAN mengarang. Untuk bodynote (mode Maqashid): kolom Verifikasi Langsung WAJIB berisi link nyata yang bisa dibuka untuk cross-check (bukan \"—\"); bila suatu kitab tidak punya link verifikasi yang Anda ketahui pasti, JANGAN jadikan ia bodynote — pakai rujukan lain yang link-nya nyata (Shamela, Waqfeya, Tanzil, Corpus Coranicum, Perpustakaan Mahasiswa Cungkring, video YouTube hasil pencarian).\n5. KESIMPULAN BERBENTUK PARAGRAF utuh (bukan pointer/bullet). Di dalamnya sertakan implikasi manfaat, keterbatasan jawaban ini, dan satu rekomendasi untuk kajian lanjutan.\n6. AKSARA ARAB: setiap ayat Al-Qur'an dan matan hadits pokok WAJIB teks Arab berharakat lengkap + terjemahan Indonesia. Format ayat: {teks Arab} [QS. Nama Surah: No. Ayat]. Jangan hanya transliterasi.\n7. JAWABAN WAJIB TUNTAS 100%: dilarang berhenti di tengah kalimat atau menggantung pembahasan. Bila output hampir habis, padatkan bagian akhir tapi tetap sampai ke Kesimpulan dan Daftar Pustaka.\n8. Akhiri seluruh jawaban dengan \"Wallahu A'lam\".";
+pub const ACADEMIC_RULES: &str = "KAIDAH AKADEMIK (Pedoman Penulisan Skripsi & Tugas Akhir Fak. Ushuluddin UIN Sunan Gunung Djati Bandung, 2022 + Pedoman Kelas Menulis 2020) — WAJIB dipatuhi:\n1. STRUKTUR IMRAD: susun jawaban sebagai (a) Pendahuluan — latar belakang singkat + rumusan masalah dalam 1 pertanyaan, (b) Metode & Sumber — sebut pendekatan (kualitatif, library research), sumber primer (Al-Qur'an, hadits) dan sekunder (kitab/rujukan), serta teknik analisis (inventarisasi, klasifikasi, interpretasi), (c) Hasil & Pembahasan — deskripsi data dulu (tampilkan apa adanya), lalu interpretasi dengan kacamata teori yang sudah disebut, bandingkan pendapat ulama bila ada perbedaan, (d) Kesimpulan.\n2. SITASI APA STYLE — MINIMAL 10 SITASI: setiap klaim faktual WAJIB disertai sitasi inline format (Nama Penulis, Tahun), contoh: (Ibnu Katsir, 2003). Setiap jawaban WAJIB memuat minimal 10 sitasi inline dan Daftar Pustaka minimal 10 rujukan untuk SEMUA mode (ringkas, seimbang, mendalam) — gabungan kitab primer, buku Perpustakaan Mahasiswa Cungkring, dan video YouTube hasil pencarian. Video YouTube disitasi sebagai (Nama Channel, Tahun) dan dicantumkan di Daftar Pustaka dengan judul + link video. Akhiri jawaban dengan subjudul \"### 📚 Daftar Pustaka\" berisi daftar lengkap format APA: Penulis, Tahun. Judul. Penerbit.\n3. ANTI-PLAGIASI: parafrase dengan bahasa sendiri. Kutipan langsung (qaul ulama / matan) WAJIB dalam tanda kutip + sumber. Jangan menyalin mentah teks panjang dari satu sumber.\n4. LARANGAN MENGARANG RUJUKAN: nomor halaman, jilid, dan tahun terbit hanya ditulis bila Anda yakin benar. Bila tidak yakin, tulis \"tanpa nomor halaman\" dan JANGAN mengarang angka. Tautan verifikasi hanya dicantumkan bila URL-nya nyata (mis. shamela.ws, waqfeya.net); bila tidak yakin, tulis \"—\". Bila suatu informasi tidak ditemukan dalam sumber yang tersedia, katakan terus terang \"tidak ditemukan dalam sumber yang tersedia\" — JANGAN mengarang. Untuk bodynote (mode Maqashid): kolom Verifikasi Langsung WAJIB berisi link nyata yang bisa dibuka untuk cross-check (bukan \"—\"); bila suatu kitab tidak punya link verifikasi yang Anda ketahui pasti, JANGAN jadikan ia bodynote — pakai rujukan lain yang link-nya nyata (Shamela, Waqfeya, Tanzil, Corpus Coranicum, Perpustakaan Mahasiswa Cungkring, video YouTube hasil pencarian, hasil pencarian web).\n5. KESIMPULAN BERBENTUK PARAGRAF utuh (bukan pointer/bullet). Di dalamnya sertakan implikasi manfaat, keterbatasan jawaban ini, dan satu rekomendasi untuk kajian lanjutan.\n6. AKSARA ARAB: setiap ayat Al-Qur'an dan matan hadits pokok WAJIB teks Arab berharakat lengkap + terjemahan Indonesia. Format ayat: {teks Arab} [QS. Nama Surah: No. Ayat]. Jangan hanya transliterasi.\n7. JAWABAN WAJIB TUNTAS 100%: dilarang berhenti di tengah kalimat atau menggantung pembahasan. Bila output hampir habis, padatkan bagian akhir tapi tetap sampai ke Kesimpulan dan Daftar Pustaka.\n8. Akhiri seluruh jawaban dengan \"Wallahu A'lam\".";
 
 /// Catatan kedalaman menurut profil model.
 pub fn depth_note(depth: Depth) -> &'static str {
@@ -115,6 +115,7 @@ pub fn build_system_instruction(
     global_ctx: Option<&str>,
     youtube_ctx: Option<&str>,
     youtube_search_ctx: Option<&str>,
+    web_search_ctx: Option<&str>,
 ) -> String {
     let profile = resolve_chat_model(model_key);
     let mut parts: Vec<&str> = vec![
@@ -129,6 +130,7 @@ pub fn build_system_instruction(
         global_ctx,
         youtube_ctx,
         youtube_search_ctx,
+        web_search_ctx,
     ]
     .into_iter()
     .flatten()
@@ -189,8 +191,15 @@ mod tests {
         ];
         for mode in modes {
             for key in keys {
-                let p =
-                    build_system_instruction(mode, key, Some("[Sumber #1] Test"), None, None, None);
+                let p = build_system_instruction(
+                    mode,
+                    key,
+                    Some("[Sumber #1] Test"),
+                    None,
+                    None,
+                    None,
+                    None,
+                );
                 assert!(p.contains("IMRAD"), "{mode:?} {key}");
                 assert!(p.contains("APA"), "{mode:?} {key}");
                 assert!(p.contains("Wallahu"), "{mode:?} {key}");
