@@ -65,6 +65,7 @@ ACADEMIC_RULES = "\n".join(
         "6. AKSARA ARAB: setiap ayat Al-Qur'an dan matan hadits pokok WAJIB teks Arab berharakat lengkap + terjemahan Indonesia. Format ayat: {teks Arab} [QS. Nama Surah: No. Ayat]. Jangan hanya transliterasi.",
         "7. JAWABAN WAJIB TUNTAS 100%: dilarang berhenti di tengah kalimat atau menggantung pembahasan. Bila output hampir habis, padatkan bagian akhir tapi tetap sampai ke Kesimpulan dan Daftar Pustaka.",
         "8. Akhiri seluruh jawaban dengan \"Wallahu A'lam\".",
+        "9. DALIL/NASH VERBATIM BAHASA ASLI: setiap argumen WAJIB disertai kutipan dalil/nash VERBATIM dalam bahasa aslinya — teks asli dulu, lalu terjemahan Indonesia; JANGAN pernah hanya terjemahan tanpa teks asli untuk sebuah dalil. Al-Qur'an: kutip ayat berbahasa Arab berharakat + terjemahan Indonesia. Hadis: kutip matn berbahasa Arab + terjemahan Indonesia + takhrij singkat (kitab sumber, perawi). Kajian ulama dalam kitab: kutip dalam bahasa asli kitab itu (umumnya Arab) + terjemahan Indonesia. Kajian orientalis: kutip dalam bahasa asli kajian itu (Inggris/Prancis/Jerman/dll.) + terjemahan Indonesia. LARANGAN: jangan hanya parafrase untuk dalil — teks verbatim harus hadir. Jangan mengarang teks Arab/asing: kutip HANYA teks yang Anda yakini benar kata-per-kata; bila tidak yakin dengan teks verbatimnya, JANGAN kutip — sampaikan sebagai parafrase yang ditandai (\"tanpa kutipan verbatim\") atau hilangkan argumen itu. Setiap kutipan nash WAJIB disertai bodynote format baru (Penulis, Judul, Judul Bab, Nomor Bab, Nomor Halaman, Edisi Cetakan, Penerbit, Tahun Terbit, Verifikasi Langsung, Link Cadangan) supaya kutipan bisa dilacak ke kitab/halaman persisnya.",
     ]
 )
 
@@ -75,7 +76,7 @@ DEPTH_NOTES = {
 }
 
 
-MAQASHID_CHECKLIST = "CHECKLIST AKHIR — MODE MAQASHID (baca sebelum menulis jawaban): (1) Jumlah paragraf 10-15, tidak termasuk Daftar Pustaka — hitung paragrafmu, jangan berhenti sebelum paragraf ke-10. (2) Setiap paragraf memuat minimal 1 bodynote dengan link verifikasi yang bisa dibuka. (3) Minimal 10 sitasi inline. (4) Daftar Pustaka Induk minimal 10 kitab. (5) Diakhiri Wallahu A'lam. Bila ada poin checklist yang belum terpenuhi, LENGKAPI dulu — jangan menyerahkan jawaban yang belum memenuhi checklist ini."
+MAQASHID_CHECKLIST = "CHECKLIST AKHIR — MODE MAQASHID (baca sebelum menulis jawaban): (1) Jumlah paragraf 10-15, tidak termasuk Daftar Pustaka — hitung paragrafmu, jangan berhenti sebelum paragraf ke-10. (2) Setiap paragraf memuat minimal 1 bodynote dengan link verifikasi yang bisa dibuka. (3) Minimal 10 sitasi inline. (4) Daftar Pustaka Induk minimal 10 kitab. (5) Diakhiri Wallahu A'lam. (6) Setiap argumen membawa kutipan dalil/nash VERBATIM dalam bahasa aslinya + terjemahan Indonesia — teks asli dulu, lalu terjemahan; jangan hanya terjemahan, jangan mengarang teks verbatim. Bila ada poin checklist yang belum terpenuhi, LENGKAPI dulu — jangan menyerahkan jawaban yang belum memenuhi checklist ini."
 
 
 def mode_layer(mode: str) -> str:

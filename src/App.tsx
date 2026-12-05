@@ -3527,7 +3527,7 @@ function App() {
 
             {/* Kaidah — sama di semua bahasa */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-              <div className="font-bold text-sm mb-3">8 Kaidah Akademik (Pedoman UIN SGD 2022 + Pedoman Kelas Menulis 2020)</div>
+              <div className="font-bold text-sm mb-3">9 Kaidah Akademik (Pedoman UIN SGD 2022 + Pedoman Kelas Menulis 2020)</div>
               <ol className="grid md:grid-cols-2 gap-2 text-xs text-slate-300 list-decimal list-inside">
                 <li>Struktur IMRAD: Pendahuluan → Metode &amp; Sumber → Hasil &amp; Pembahasan → Kesimpulan</li>
                 <li>Sitasi APA (Nama, Tahun) + Daftar Pustaka lengkap di akhir</li>
@@ -3537,6 +3537,7 @@ function App() {
                 <li>Ayat &amp; matan hadits wajib Arab berharakat lengkap + terjemahan</li>
                 <li>Jawaban wajib tuntas 100% sampai Kesimpulan dan Daftar Pustaka</li>
                 <li>Akhiri jawaban dengan &quot;Wallahu A&apos;lam&quot;</li>
+                <li>Dalil/nash verbatim bahasa asli + terjemahan Indonesia — teks asli dulu, jangan hanya terjemahan; jangan mengarang teks</li>
               </ol>
             </div>
 
