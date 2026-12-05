@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { BookText, ExternalLink, ShieldCheck, AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
-import { ADAD_AL_AY, DEEP_LINK_DASAR, FATIHAH_RASM } from '../data/rasmQiraatFatihah';
+import { BookText, ExternalLink, ShieldCheck, AlertTriangle, CheckCircle2, FileText, Library } from 'lucide-react';
+import { ADAD_AL_AY, CORPUS_CORANICUM_LINKS, DEEP_LINK_DASAR, FATIHAH_RASM, PEDOMAN_RUJUKAN } from '../data/rasmQiraatFatihah';
 
 export default function RasmQiraatVerify() {
   const [ayat, setAyat] = useState(4);
@@ -139,6 +139,51 @@ export default function RasmQiraatVerify() {
             ))}
           </div>
           <p className="text-[11px] text-slate-500 mt-2">Domain di atas terverifikasi hidup (HTTP 200, 2026-12-05). Path per ayat/kitab di luar Tanzil masih perlu verifikasi satu per satu.</p>
+          <div className="flex flex-wrap gap-2 mt-3">
+            {CORPUS_CORANICUM_LINKS.map(d => (
+              <a key={d.nama} href={d.tautan} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-500/30 hover:bg-teal-500/25">
+                {d.nama} <ExternalLink size={12} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Pedoman rujukan — kitab Qira'at 'Asyarah + Corpus Coranicum */}
+      <div className="bg-slate-900 p-5 md:p-6 rounded-2xl border border-slate-800">
+        <div className="flex items-center gap-2 mb-1">
+          <Library size={18} className="text-teal-400" />
+          <div className="font-bold text-sm">Pedoman Rujukan — Kitab Qira&apos;at &apos;Asyarah</div>
+        </div>
+        <p className="text-xs text-slate-400 leading-relaxed mb-4">
+          Setiap varian di modul ini dirujuk langsung ke kitab di bawah ini, ditambah manuskrip lewat Corpus Coranicum
+          (Berlin-Brandenburg Academy of Sciences). Tidak ada rujukan yang dikarang oleh AI.
+        </p>
+        <div className="space-y-2">
+          {PEDOMAN_RUJUKAN.map(k => (
+            <div key={k.kitab} className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs leading-relaxed">
+              <div className="font-bold text-slate-100">{k.kitab}</div>
+              <div className="text-slate-400 mt-0.5">{k.pengarang}</div>
+              <p className="text-slate-300 mt-1">{k.peran}</p>
+              <a href={k.tautan} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-teal-300 font-bold mt-2 hover:underline">
+                Buka di Syamilah <ExternalLink size={11} />
+              </a>
+            </div>
+          ))}
+          <div className="bg-slate-950 border border-teal-500/30 rounded-xl p-4 text-xs leading-relaxed">
+            <div className="font-bold text-slate-100">Corpus Coranicum — rujukan manuskrip &amp; varian teks awal</div>
+            <p className="text-slate-300 mt-1">
+              Basis data manuskrip Qur&apos;an awal dan komentar teks. Dipakai untuk membandingkan rasm mushaf dengan
+              bukti manuskrip, bukan sebagai pengganti kitab qira&apos;at.
+            </p>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {CORPUS_CORANICUM_LINKS.map(d => (
+                <a key={d.nama} href={d.tautan} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-teal-300 font-bold hover:underline">
+                  {d.nama} <ExternalLink size={11} />
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

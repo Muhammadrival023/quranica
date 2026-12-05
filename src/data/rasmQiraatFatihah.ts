@@ -61,6 +61,54 @@ export const DEEP_LINK_DASAR = [
   { nama: 'NQuran', tautan: 'https://www.nquran.com/', terverifikasi: true },
 ];
 
+// Pedoman rujukan modul — langsung ke kitab Qira'at 'Asyarah + Corpus Coranicum.
+// Tautan Syamilah di bawah ini mengarah ke beranda (tautan per kitab [PERLU BUKTI] ID kitab);
+// tautan Corpus Coranicum terverifikasi hidup (HTTP 200, 2026-12-05).
+export interface PedomanRujukan {
+  kitab: string;
+  pengarang: string;
+  peran: string;
+  tautan: string;
+}
+
+export const PEDOMAN_RUJUKAN: PedomanRujukan[] = [
+  {
+    kitab: "Al-Nasyr fi al-Qira'at al-'Asyr",
+    pengarang: 'Ibn al-Jazari (w. 833 H)',
+    peran: 'Rujukan utama Qira\'at \'Asyarah: sanad tiap qari, ushul, dan farsy huruf per ayat.',
+    tautan: 'https://shamela.ws/',
+  },
+  {
+    kitab: "Kitab al-Sab'ah fi al-Qira'at",
+    pengarang: 'Ibn Mujahid (w. 324 H)',
+    peran: 'Penetap tujuh qira\'at (Sab\'ah); dasar klasifikasi qari dan riwayat.',
+    tautan: 'https://shamela.ws/',
+  },
+  {
+    kitab: "Al-Durrah al-Mudiyyah fi al-Qira'at al-Tsalats al-Mardiyyah",
+    pengarang: 'Ibn al-Jazari (w. 833 H)',
+    peran: 'Tiga qira\'at pelengkap sepuluh: Abu Ja\'far, Ya\'qub, Khalaf al-\'Asyir.',
+    tautan: 'https://shamela.ws/',
+  },
+  {
+    kitab: "Al-Muqni' fi Rasm Masahif al-Amsar",
+    pengarang: 'Al-Dani (w. 444 H)',
+    peran: 'Rujukan rasm mushaf: penulisan huruf, alif, dan tanda baca mushaf Uthmani.',
+    tautan: 'https://shamela.ws/',
+  },
+  {
+    kitab: "Al-Budur al-Zahirah fi al-Qira'at al-'Asyr al-Mutawatirah",
+    pengarang: 'Al-Qadi',
+    peran: 'Ringkasan sepuluh qira\'at mutawatir; dipakai sebagai pembanding cepat.',
+    tautan: 'https://shamela.ws/',
+  },
+];
+
+export const CORPUS_CORANICUM_LINKS = [
+  { nama: 'Corpus Coranicum — Verse Navigator', tautan: 'https://corpuscoranicum.de/en/verse-navigator', terverifikasi: true },
+  { nama: 'Corpus Coranicum — Manuskrip', tautan: 'https://corpuscoranicum.de/en/manuscripts', terverifikasi: true },
+];
+
 export const FATIHAH_RASM: AyatRasm[] = [
   {
     nomor: 1,
