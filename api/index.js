@@ -628,6 +628,89 @@ async function runSumopodChat({ apiKey, systemInstruction, messages }) {
   return { reply: data.choices?.[0]?.message?.content || "Tidak ada respon", usedModel: "deepseek-v4-pro (Sumopod)" };
 }
 
+// ===== GITHUB MODELS (gratis, OpenAI-compatible) =====
+// Endpoint: https://models.github.ai/inference/chat/completions
+// Auth: GitHub Personal Access Token (classic, tanpa scope; atau
+// fine-grained dengan scope models:read) sebagai Bearer, env GITHUB_TOKEN.
+// Kuota gratis (per akun GitHub): model low-tier 15 req/menit, 150 req/hari,
+// maks 8.000 token input & 4.000 token output per request — karena itu
+// system instruction di sini dibuat RINGKAS (tanpa konteks global/YouTube)
+// dan riwayat dipotong 6 pesan terakhir. Gratis untuk prototyping; GitHub
+// melarang pemakaian produksi di tier gratis (tanpa SLA).
+const GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions";
+const GITHUB_MODEL_CANDIDATES = {
+  ringkas: ["openai/gpt-4o-mini", "deepseek/DeepSeek-V3-0324"],
+  seimbang: ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"],
+  mendalam: ["deepseek/DeepSeek-V3-0324", "openai/gpt-4.1-mini", "openai/gpt-4o-mini"],
+};
+
+function githubMessages(systemInstruction, messages) {
+  const slim = messages.slice(-6).map(m => ({ role: m.role === "model" ? "assistant" : m.role, content: m.content || "" }));
+  return [{ role: "system", content: systemInstruction }, ...slim];
+}
+
+async function runGithubModelsChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk }) {
+  const profile = tafsirSpec.resolveChatModel(modelKey);
+  const candidates = GITHUB_MODEL_CANDIDATES[profile.depth] || GITHUB_MODEL_CANDIDATES.seimbang;
+  const body = {
+    messages: githubMessages(systemInstruction, messages),
+    temperature: profile.temperature,
+    max_tokens: Math.min(profile.maxOutputTokens, 4000),
+    stream: !!stream,
+  };
+  let lastError = null;
+  for (const modelCandidate of candidates) {
+    try {
+      const response = await fetch(GITHUB_MODELS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+        body: JSON.stringify({ ...body, model: modelCandidate }),
+      });
+      if (response.status === 401) throw new Error("GitHub Models: token tidak valid (401). Periksa GITHUB_TOKEN.");
+      if (response.status === 429) { lastError = new Error(`GitHub Models ${modelCandidate}: kuota habis (429)`); continue; }
+      if (!response.ok) {
+        const t = (await response.text().catch(() => "")).slice(0, 200);
+        lastError = new Error(`GitHub Models ${modelCandidate}: HTTP ${response.status} ${t}`);
+        continue;
+      }
+      if (!stream) {
+        const data = await response.json().catch(() => null);
+        const reply = data?.choices?.[0]?.message?.content;
+        if (!reply) throw new Error(`GitHub Models ${modelCandidate}: respon kosong`);
+        return { reply, usedModel: `${modelCandidate} (GitHub Models)` };
+      }
+      // Streaming OpenAI-compatible (SSE): data: {"choices":[{"delta":{"content":"..."}}]}
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "", full = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (!line.startsWith("data:")) continue;
+          const raw = line.slice(5).trim();
+          if (raw === "[DONE]") break;
+          let parsed = null;
+          try { parsed = JSON.parse(raw); } catch { continue; }
+          const delta = parsed?.choices?.[0]?.delta?.content || "";
+          if (delta) { full += delta; onChunk(delta, modelCandidate); }
+        }
+      }
+      if (!full) throw new Error(`GitHub Models ${modelCandidate}: stream kosong`);
+      return { reply: full, usedModel: `${modelCandidate} (GitHub Models)` };
+    } catch (e) {
+      if (e && /token tidak valid/.test(e.message)) throw e;
+      lastError = e;
+      console.log(`[GitHub Models] ${modelCandidate} gagal (${e?.message || e}), coba cadangan...`);
+    }
+  }
+  throw lastError || new Error("GitHub Models gagal");
+}
+
 app.post("/api/chat", async (req, res) => {
   try {
     const { messages, mode, userTier, model: requestedModel } = req.body;
@@ -652,8 +735,18 @@ app.post("/api/chat", async (req, res) => {
         console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
       }
     }
-    // 2) Fallback Sumopod
-    if (!process.env.SUMOPOD_API_KEY) return res.status(500).json({ error: "GEMINI_API_KEY dan SUMOPOD_API_KEY tidak dikonfigurasi" });
+    // 2) GitHub Models gratis (PAT sebagai GITHUB_TOKEN)
+    if (process.env.GITHUB_TOKEN) {
+      try {
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext });
+        const out = await runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: false });
+        return res.json({ reply: out.reply, usedModel: out.usedModel });
+      } catch (e) {
+        console.log("[Chat] GitHub Models gagal, fallback Sumopod:", e?.message || e);
+      }
+    }
+    // 3) Fallback Sumopod
+    if (!process.env.SUMOPOD_API_KEY) return res.status(500).json({ error: "GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" });
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
     res.json({ reply: out.reply, usedModel: out.usedModel });
   } catch(e) {
@@ -697,7 +790,20 @@ app.post("/api/chat/stream", async (req, res) => {
         console.log("[Chat Stream] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
       }
     }
-    if (!process.env.SUMOPOD_API_KEY) { send({ error: "GEMINI_API_KEY dan SUMOPOD_API_KEY tidak dikonfigurasi" }); return res.end(); }
+    if (process.env.GITHUB_TOKEN) {
+      try {
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext });
+        const out = await runGithubModelsChat({
+          apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: true,
+          onChunk: (t, modelCandidate) => send({ chunk: t, text: t, model: modelCandidate }),
+        });
+        send({ done: true, model: out.usedModel });
+        return res.end();
+      } catch (e) {
+        console.log("[Chat Stream] GitHub Models gagal, fallback Sumopod:", e?.message || e);
+      }
+    }
+    if (!process.env.SUMOPOD_API_KEY) { send({ error: "GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" }); return res.end(); }
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
     send({ chunk: out.reply, text: out.reply, model: out.usedModel });
     send({ done: true, model: out.usedModel });

@@ -3326,6 +3326,17 @@ function App() {
               <p className="px-5 py-3 text-[11px] text-slate-500">Bila semua kandidat Gemini gagal, server fallback ke Sumopod deepseek dengan system prompt yang sama. Model gemini-2.5-flash sudah tidak dipakai (404 untuk pengguna baru).</p>
             </div>
 
+            {/* Rantai provider — GitHub Models gratis */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+              <div className="font-bold text-sm mb-2">Rantai Provider (server Vercel, dicoba berurutan)</div>
+              <ol className="text-xs text-slate-300 list-decimal list-inside space-y-1">
+                <li><strong className="text-slate-100">Gemini</strong> — model UI benar-benar dipakai (env <code className="font-mono text-[11px] text-emerald-300">GEMINI_API_KEY</code>)</li>
+                <li><strong className="text-slate-100">GitHub Models (gratis)</strong> — PAT GitHub sebagai key (env <code className="font-mono text-[11px] text-emerald-300">GITHUB_TOKEN</code>). Ringkas → <code className="font-mono text-[11px]">openai/gpt-4o-mini</code>, <code className="font-mono text-[11px]">deepseek/DeepSeek-V3-0324</code>; Seimbang → <code className="font-mono text-[11px]">openai/gpt-4.1-mini</code>, <code className="font-mono text-[11px]">openai/gpt-4o-mini</code>; Mendalam → <code className="font-mono text-[11px]">deepseek/DeepSeek-V3-0324</code>, <code className="font-mono text-[11px]">openai/gpt-4.1-mini</code>, <code className="font-mono text-[11px]">openai/gpt-4o-mini</code></li>
+                <li><strong className="text-slate-100">Sumopod</strong> deepseek-v4-pro (env <code className="font-mono text-[11px] text-emerald-300">SUMOPOD_API_KEY</code>)</li>
+              </ol>
+              <p className="text-[11px] text-slate-500 mt-2">Batas gratis GitHub Models: model ringan 15 req/menit, 150 req/hari, maks 8.000 token input per request — karena itu prompt GitHub Models dibuat ringkas (tanpa konteks global/YouTube) dan riwayat dipotong 6 pesan. Tier gratis untuk prototyping, tanpa SLA.</p>
+            </div>
+
             {/* Kaidah — sama di semua bahasa */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
               <div className="font-bold text-sm mb-3">8 Kaidah Akademik (Pedoman UIN SGD 2022 + Pedoman Kelas Menulis 2020)</div>
