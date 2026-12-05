@@ -629,7 +629,7 @@ function buildYouTubeSearchCtx(videos, query) {
   let s = "\n\n=== HASIL PENCARIAN YOUTUBE — VIDEO KAJIAN TERKAIT (live, topik: " + String(query).slice(0, 80) + ") ===\n";
   videos.forEach((v, i) => {
     const year = (v.publishedAt || "").slice(0, 4) || "tanpa tahun";
-    s += (i + 1) + ". \"" + v.title + "\" — " + v.channel + " (" + year + ") — " + v.url + "\n";
+    s += (i + 1) + ". \"" + v.title + "\" — " + v.channel + " (" + year + ") — " + v.url + (v.backupLink ? " — Arsip cadangan: " + v.backupLink : "") + "\n";
   });
   s += "RUJUKAN UTAMA: video di atas adalah rujukan bodynote UTAMA (search engine MCP YouTube). Bila relevan dengan pertanyaan, SITASI video itu di jawaban dengan format inline (Nama Channel, Tahun) dan cantumkan judul + link-nya di Daftar Pustaka dan bodynote. Video YouTube dihitung sebagai rujukan — total Daftar Pustaka tetap minimal 10.";
   return s;
@@ -639,56 +639,480 @@ function buildYouTubeSearchCtx(videos, query) {
 // Cara yang sama dipakai MCP web-search: scrape hasil DuckDuckGo (HTML endpoint).
 // Tanpa key, tanpa browser headless — cukup fetch + parse. Gagal -> [] (aman).
 const WEB_SEARCH_CACHE = new Map();
-async function searchWeb(query, maxResults = 6) {
-  if (!query || !String(query).trim()) return [];
-  const q = String(query).trim().slice(0, 100);
-  const cached = WEB_SEARCH_CACHE.get(q);
-  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.results;
+// Kata umum Bahasa Indonesia — dibuang dari query kata kunci supaya tidak
+// meracuni pencarian (dipakai searchWeb + searchArchive).
+const ID_STOPWORDS = new Set(["jelaskan", "dalam", "tentang", "adalah", "yang", "dengan", "untuk", "dari", "sebuah", "bagaimana", "mengapa", "apakah", "antara", "serta", "atau", "juga", "akan", "sudah", "telah", "dapat", "bisa", "seperti", "ketika", "kepada", "oleh", "pada", "kajian", "hikmah", "hukum", "menurut", "perspektif"]);
+// Bila endpoint HTML diblokir (halaman tantangan bot / HTTP 202 tanpa hasil —
+// sering terjadi dari IP datacenter Vercel/sandbox), fallback ke DuckDuckGo
+// Lite (lite.duckduckgo.com/lite/) yang markup-nya lebih sederhana dan masih
+// mengembalikan hasil dari IP yang sama. Gagal -> [] (aman).
+function decodeEntities(s) {
+  return s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&#x2F;/g, "/").trim();
+}
+function decodeDdgHref(href) {
+  let h = href.replace(/&amp;/g, "&");
+  const ud = h.match(/[?&]uddg=([^&]+)/);
+  if (ud) { try { h = decodeURIComponent(ud[1]); } catch (e) { /* pakai href apa adanya */ } }
+  if (h.startsWith("//")) h = "https:" + h;
+  return h;
+}
+async function searchWebHtml(q, maxResults) {
   try {
     const res = await fetch("https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q), {
       signal: AbortSignal.timeout(8000),
       headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Accept-Language": "id,en;q=0.9" },
     });
-    if (!res.ok) { console.log("[WebSearch] gagal HTTP", res.status); return []; }
+    if (!res.ok) { console.log("[WebSearch] HTML gagal HTTP", res.status); return []; }
     const html = await res.text();
-    const results = [];
-    const linkRe = /class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs;
-    const snipRe = /class="result__snippet"[^>]*>(.*?)<\/a>/gs;
-    const snippets = [];
-    let sm;
-    while ((sm = snipRe.exec(html)) && snippets.length < maxResults) {
-      snippets.push(sm[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").trim());
-    }
-    let lm, i = 0;
-    while ((lm = linkRe.exec(html)) && results.length < maxResults) {
-      let href = lm[1].replace(/&amp;/g, "&");
-      const ud = href.match(/[?&]uddg=([^&]+)/);
-      if (ud) { try { href = decodeURIComponent(ud[1]); } catch (e) { /* pakai href apa adanya */ } }
-      if (!/^https?:\/\//.test(href)) continue;
-      const title = lm[2].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").trim();
-      let domain = "";
-      try { domain = new URL(href).hostname.replace(/^www\./, ""); } catch (e) { domain = ""; }
-      if (!title || !domain) continue;
-      results.push({ title, url: href, domain, snippet: snippets[i] || "", rank: i + 1 });
-      i++;
-    }
-    if (WEB_SEARCH_CACHE.size > 50) WEB_SEARCH_CACHE.clear();
-    WEB_SEARCH_CACHE.set(q, { at: Date.now(), results });
-    return results;
+    return parseDdgHtml(html, maxResults);
   } catch (e) {
-    console.log("[WebSearch] gagal:", e && e.message ? e.message : e);
+    console.log("[WebSearch] HTML gagal:", e && e.message ? e.message : e);
     return [];
   }
+}
+async function searchWebLite(q, maxResults) {
+  try {
+    const res = await fetch("https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(q), {
+      signal: AbortSignal.timeout(8000),
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Accept-Language": "id,en;q=0.9" },
+    });
+    if (!res.ok) { console.log("[WebSearch] Lite gagal HTTP", res.status); return []; }
+    const html = await res.text();
+    return parseDdgLite(html, maxResults);
+  } catch (e) {
+    console.log("[WebSearch] Lite gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+}
+function parseDdgHtml(html, maxResults) {
+  const results = [];
+  const linkRe = /class="result__a"[^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs;
+  const snipRe = /class="result__snippet"[^>]*>(.*?)<\/a>/gs;
+  const snippets = [];
+  let sm;
+  while ((sm = snipRe.exec(html)) && snippets.length < maxResults) {
+    snippets.push(decodeEntities(sm[1]));
+  }
+  let lm, i = 0;
+  while ((lm = linkRe.exec(html)) && results.length < maxResults) {
+    const href = decodeDdgHref(lm[1]);
+    if (!/^https?:\/\//.test(href)) continue;
+    const title = decodeEntities(lm[2]);
+    let domain = "";
+    try { domain = new URL(href).hostname.replace(/^www\./, ""); } catch (e) { domain = ""; }
+    if (!title || !domain) continue;
+    results.push({ title, url: href, domain, snippet: snippets[i] || "", rank: i + 1 });
+    i++;
+  }
+  return results;
+}
+function parseDdgLite(html, maxResults) {
+  const results = [];
+  const linkRe = /<a[^>]*href="([^"]+)"[^>]*class=['"]result-link['"][^>]*>(.*?)<\/a>/gs;
+  const snipRe = /class=['"]result-snippet['"][^>]*>([\s\S]*?)<\/td>/gs;
+  const snippets = [];
+  let sm;
+  while ((sm = snipRe.exec(html)) && snippets.length < maxResults) {
+    snippets.push(decodeEntities(sm[1]));
+  }
+  let lm, i = 0;
+  while ((lm = linkRe.exec(html)) && results.length < maxResults) {
+    const href = decodeDdgHref(lm[1]);
+    if (!/^https?:\/\//.test(href)) continue;
+    const title = decodeEntities(lm[2]);
+    let domain = "";
+    try { domain = new URL(href).hostname.replace(/^www\./, ""); } catch (e) { domain = ""; }
+    if (!title || !domain) continue;
+    results.push({ title, url: href, domain, snippet: snippets[i] || "", rank: i + 1 });
+    i++;
+  }
+  return results;
+}
+async function searchWeb(query, maxResults = 6) {
+  if (!query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  const cached = WEB_SEARCH_CACHE.get(q);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.results;
+  let results = await searchWebHtml(q, maxResults);
+  if (!results.length) results = await searchWebLite(q, maxResults);
+  if (!results.length) {
+    // Sekali lagi dengan kata kunci saja: kadang endpoint DDG menolak
+    // kalimat panjang / rate-limit IP — query pendek sering lolos.
+    const keywords = q.toLowerCase().split(/\s+/).filter(w => w.length > 4 && !ID_STOPWORDS.has(w)).slice(0, 4).join(" ");
+    if (keywords && keywords !== q) results = await searchWebLite(keywords, maxResults);
+  }
+  if (WEB_SEARCH_CACHE.size > 50) WEB_SEARCH_CACHE.clear();
+  WEB_SEARCH_CACHE.set(q, { at: Date.now(), results });
+  return results;
 }
 
 function buildWebSearchCtx(results, query) {
   if (!results || !results.length) return "";
   let s = "\n\n=== HASIL PENCARIAN WEB — REFERENSI KONTEMPORER BER-LINK (live, topik: " + String(query).slice(0, 80) + ") ===\n";
   results.forEach((r, i) => {
-    s += (i + 1) + ". \"" + r.title + "\" — " + r.domain + " — " + r.url + (r.snippet ? "\n   Ringkasan: " + r.snippet.slice(0, 200) : "") + "\n";
+    s += (i + 1) + ". \"" + r.title + "\" — " + r.domain + " — " + r.url + (r.backupLink ? " — Arsip cadangan: " + r.backupLink : "") + (r.snippet ? "\n   Ringkasan: " + r.snippet.slice(0, 200) : "") + "\n";
   });
   s += "RUJUKAN UTAMA: hasil di atas adalah rujukan bodynote UTAMA (search engine MCP web). Bila relevan, SITASI dengan link-nya di jawaban (format inline: Judul/Situs, Tahun bila diketahui) dan cantumkan judul + link di Daftar Pustaka dan bodynote. Hasil web ini dihitung sebagai rujukan kontemporer — total Daftar Pustaka tetap minimal 10. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
   return s;
+}
+
+// ===== CROSS-CHECK: INTERNET ARCHIVE (tanpa key) =====
+// API advancedsearch archive.org — gratis, tanpa key. Mencari kitab/buku
+// teks (mediatype:texts) yang bisa jadi cross-check bodynote klasik.
+// Gagal -> [] (aman). Cache 10 menit seperti searchWeb.
+const ARCHIVE_SEARCH_CACHE = new Map();
+async function searchArchiveOnce(q, maxResults) {
+  try {
+    const url = "https://archive.org/advancedsearch.php?q=" + encodeURIComponent(q + " AND mediatype:texts") + "&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&rows=" + maxResults + "&output=json";
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "QuranicaAI/1.0 (cross-check)" } });
+    if (!res.ok) { console.log("[Archive] gagal HTTP", res.status); return []; }
+    const data = await res.json();
+    const docs = (data && data.response && data.response.docs) || [];
+    return docs.filter(d => d && d.identifier && d.title).map((d, i) => ({
+      title: String(d.title),
+      author: d.creator ? String(d.creator) : "",
+      year: d.year ? String(d.year) : "",
+      identifier: String(d.identifier),
+      url: "https://archive.org/details/" + d.identifier,
+      domain: "archive.org",
+      snippet: (d.creator ? String(d.creator) : "") + (d.year ? " (" + d.year + ")" : ""),
+      rank: i + 1,
+      source: "internet-archive",
+    }));
+  } catch (e) {
+    console.log("[Archive] gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+}
+async function searchArchive(query, maxResults = 5) {
+  if (!query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  const cached = ARCHIVE_SEARCH_CACHE.get(q);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.results;
+  // Pencarian IA memakai AND antar kata — kalimat panjang hampir selalu
+  // kosong. Coba bertingkat: query utuh, lalu kata kunci (tanpa kata umum
+  // seperti "jelaskan"/"dalam"), lalu 2 kata, lalu 1 kata paling khas.
+  const keywords = q.toLowerCase().split(/\s+/).filter(w => w.length > 4 && !ID_STOPWORDS.has(w));
+  const attempts = [q];
+  if (keywords.length > 1) attempts.push(keywords.slice(0, 4).join(" "));
+  if (keywords.length > 2) attempts.push(keywords.slice(0, 2).join(" "));
+  if (keywords.length > 0) attempts.push(keywords[0]);
+  let results = [];
+  for (const attempt of [...new Set(attempts)]) {
+    results = await searchArchiveOnce(attempt, maxResults);
+    if (results.length) break;
+  }
+  if (ARCHIVE_SEARCH_CACHE.size > 50) ARCHIVE_SEARCH_CACHE.clear();
+  ARCHIVE_SEARCH_CACHE.set(q, { at: Date.now(), results });
+  return results;
+}
+
+function buildArchiveSearchCtx(results, query) {
+  if (!results || !results.length) return "";
+  let s = "\n\n=== HASIL PENCARIAN INTERNET ARCHIVE — KITAB/BUKU BER-LINK (live, topik: " + String(query).slice(0, 80) + ") ===\n";
+  results.forEach((r, i) => {
+    s += (i + 1) + ". \"" + r.title + "\"" + (r.author ? " — " + r.author : "") + (r.year ? " (" + r.year + ")" : "") + " — " + r.url + (r.backupLink ? " — Arsip cadangan: " + r.backupLink : "") + "\n";
+  });
+  s += "RUJUKAN CROSS-CHECK: hasil di atas adalah cross-check bodynote dari Internet Archive. Bila relevan, SITASI dengan link-nya (utama + cadangan bila ada) di bodynote dan Daftar Pustaka. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
+  return s;
+}
+
+// ===== CROSS-CHECK: WAQF / TURATH (gateway MCP hosted, tanpa key) =====
+// Gateway federasi https://mcp.waqf.app/mcp — JSON-RPC 2.0 lewat HTTP, tanpa
+// auth, tanpa handshake initialize. Wajib User-Agent khusus (Cloudflare WAF
+// memblokir UA generik). Gagal -> [] (aman). Cache 10 menit.
+// Katalog Turath berbahasa Arab — istilah Indonesia umum dipetakan ke Arab
+// (lihat AR_TERMS di searchTurath); judul kitab Arab memberi hasil terbaik.
+const WAQF_MCP_URL = "https://mcp.waqf.app/mcp";
+const TURATH_SEARCH_CACHE = new Map();
+async function parseMcpRpcResult(res) {
+  const text = await res.text();
+  const ct = res.headers.get("content-type") || "";
+  let msg = null;
+  if (ct.includes("text/event-stream") || text.trim().startsWith("data:")) {
+    for (const line of text.split("\n")) {
+      const t = line.trim();
+      if (t.startsWith("data:")) {
+        try { const m = JSON.parse(t.slice(5).trim()); if (m.result) msg = m.result; } catch (e) { /* abaikan baris rusak */ }
+      }
+    }
+    if (!msg) throw new Error("MCP SSE tanpa result");
+  } else {
+    const parsed = JSON.parse(text);
+    if (parsed.error) throw new Error("MCP JSON-RPC: " + JSON.stringify(parsed.error).slice(0, 200));
+    msg = parsed.result;
+  }
+  return msg;
+}
+async function waqfCall(tool, args) {
+  const res = await fetch(WAQF_MCP_URL, {
+    method: "POST",
+    signal: AbortSignal.timeout(10000),
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json, text/event-stream",
+      "User-Agent": "QuranicaAI/1.0 (cross-check)",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args || {} } }),
+  });
+  if (!res.ok) throw new Error("Waqf HTTP " + res.status);
+  const msg = await parseMcpRpcResult(res);
+  if (!msg || msg.isError) throw new Error("Waqf tool error");
+  return (msg.content || []).filter(c => c && c.type === "text").map(c => c.text || "").join("\n");
+}
+function parseWaqfText(text) {
+  // Bentuk: "[Source: Turath Library]\n{...json...}" — ambil JSON-nya.
+  if (!text) return null;
+  const jsonStart = text.indexOf("{");
+  if (jsonStart === -1) return null;
+  try { return JSON.parse(text.slice(jsonStart)); } catch (e) { return null; }
+}
+function extractMarkdownLink(md) {
+  // waqf_books_search menyematkan URL di citation_markdown:
+  // "[Judul (file p. 3)](https://aljam3.com/ar/28694/57647/3)".
+  if (!md) return "";
+  const m = String(md).match(/\]\((https?:\/\/[^)\s]+)\)/);
+  return m ? m[1] : "";
+}
+async function searchTurathOnce(searchQ, maxResults) {
+  const results = [];
+  const [booksText, passagesText] = await Promise.all([
+    waqfCall("waqf_turath_search_books", { query: searchQ }).catch(() => ""),
+    waqfCall("waqf_books_search", { query: searchQ, limit: 5 }).catch(() => ""),
+  ]);
+  const books = parseWaqfText(booksText);
+  if (books && Array.isArray(books.books)) {
+    for (const b of books.books) {
+      if (results.length >= maxResults) break;
+      if (!b || !b.link || !b.name) continue;
+      results.push({ title: String(b.name), author: b.author_name && b.author_name !== "-" ? String(b.author_name) : "", url: String(b.link), domain: "app.turath.io", snippet: "", rank: results.length + 1, source: "turath" });
+    }
+  }
+  const passages = parseWaqfText(passagesText);
+  const list = Array.isArray(passages) ? passages : (passages && Array.isArray(passages.results) ? passages.results : (passages && Array.isArray(passages.passages) ? passages.passages : []));
+  for (const p of list) {
+    if (results.length >= maxResults) break;
+    const url = p && (p.url || p.source_url || p.sourceUrl || p.pdf_url || p.pdfUrl || extractMarkdownLink(p.citation_markdown));
+    const title = p && (p.book_title || p.bookTitle || p.title);
+    if (!url || !title) continue;
+    if (results.some(r => r.url === url)) continue;
+    let domain = "turath.io";
+    try { domain = new URL(String(url)).hostname.replace(/^www\./, ""); } catch (e) { /* pakai default */ }
+    const snippet = ((p.verbatim || p.text || p.snippet || p.content || "").toString().slice(0, 200) + (p.page ? " — hal. " + p.page : "")).trim();
+    results.push({ title: String(title), author: p.author ? String(p.author) : "", url: String(url), domain, snippet, rank: results.length + 1, source: "turath" });
+  }
+  return results;
+}
+async function searchTurath(query, maxResults = 5) {
+  if (!query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  const cached = TURATH_SEARCH_CACHE.get(q);
+  if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached.results;
+  // Katalog Turath berbahasa Arab — petakan istilah Indonesia yang umum ke
+  // Arab supaya pertanyaan berbahasa Indonesia tetap dapat hasil. Pencarian
+  // Turath memakai AND antar kata — coba dari istilah terbanyak ke tersedikit
+  // sampai ada hasil; bila tidak ada istilah yang terpetakan, pakai query
+  // apa adanya (mis. sudah Arab).
+  const AR_TERMS = { maqashid: "مقاصد", maqasid: "مقاصد", syariah: "الشريعة", syari: "الشريعة", tafsir: "تفسير", fiqh: "فقه", fikih: "فقه", hadits: "حديث", hadis: "حديث", puasa: "الصوم", shalat: "الصلاة", salat: "الصلاة", zakat: "الزكاة", haji: "الحج", quran: "القرآن", sunnah: "السنة", aqidah: "العقيدة", tauhid: "التوحيد", ushul: "الأصول", ekologi: "البيئة", lingkungan: "البيئة", nikah: "النكاح", waris: "الميراث", riba: "الربا", halal: "الحلال", haram: "الحرام", jihad: "الجهاد", muwafaqat: "الموافقات", asbabun: "أسباب", nuzul: "النزول", munasabah: "المناسبة", qiraat: "القراءات", tajwid: "التجويد", ahkam: "الأحكام", muamalah: "المعاملات", ibadah: "العبادة", iman: "الإيمان", akhlak: "الأخلاق", sirah: "السيرة", sejarah: "التاريخ", baqarah: "البقرة" };
+  const arabicTerms = [...new Set(q.toLowerCase().split(/[^a-z\u0600-\u06FF]+/).map(w => AR_TERMS[w]).filter(Boolean))];
+  const attempts = [];
+  if (arabicTerms.length) {
+    attempts.push(arabicTerms.join(" "));
+    if (arabicTerms.length > 2) attempts.push(arabicTerms.slice(0, 2).join(" "));
+    if (arabicTerms.length > 1) attempts.push(arabicTerms[0]);
+  }
+  attempts.push(q);
+  let results = [];
+  try {
+    for (const searchQ of attempts) {
+      results = await searchTurathOnce(searchQ, maxResults);
+      if (results.length) break;
+    }
+  } catch (e) {
+    console.log("[Turath] gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+  if (TURATH_SEARCH_CACHE.size > 50) TURATH_SEARCH_CACHE.clear();
+  TURATH_SEARCH_CACHE.set(q, { at: Date.now(), results });
+  return results;
+}
+
+function buildTurathSearchCtx(results, query) {
+  if (!results || !results.length) return "";
+  let s = "\n\n=== HASIL PENCARIAN TURATH / WAQFEYA — KITAB KLASIK BER-LINK (live, topik: " + String(query).slice(0, 80) + ") ===\n";
+  results.forEach((r, i) => {
+    s += (i + 1) + ". \"" + r.title + "\"" + (r.author ? " — " + r.author : "") + " — " + r.url + (r.backupLink ? " — Arsip cadangan: " + r.backupLink : "") + (r.snippet ? "\n   Kutipan: " + r.snippet.slice(0, 200) : "") + "\n";
+  });
+  s += "RUJUKAN CROSS-CHECK: hasil di atas adalah cross-check bodynote dari Turath/Waqfeya (kitab klasik). Bila relevan, SITASI dengan link-nya (utama + cadangan bila ada) di bodynote dan Daftar Pustaka — judul, penulis, dan halaman (bila ada di kutipan) adalah field bodynote. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
+  return s;
+}
+
+// ===== CROSS-CHECK: GOOGLE SCHOLAR VIA HASDATA (butuh HASDATA_API_KEY) =====
+// Server hosted https://mcp.hasdata.com/mcp?apis=google_scholar (Streamable HTTP
+// MCP, auth header x-api-key). Tanpa key -> [] (fitur nonaktif, bukan error).
+// Free tier HasData: 1.000 kredit/bulan, tanpa kartu. BELUM terverifikasi live
+// (butuh key asli) — bila key salah/kuota habis, gagal bersih ke [].
+async function searchScholar(query, maxResults = 5) {
+  const apiKey = process.env.HASDATA_API_KEY;
+  if (!apiKey || !query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  try {
+    const HASDATA_MCP_URL = "https://mcp.hasdata.com/mcp?apis=google_scholar";
+    const baseHeaders = { "Content-Type": "application/json", "Accept": "application/json, text/event-stream", "x-api-key": apiKey };
+    const initRes = await fetch(HASDATA_MCP_URL, {
+      method: "POST",
+      signal: AbortSignal.timeout(10000),
+      headers: baseHeaders,
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "quranica-ai", version: "1.0" } } }),
+    });
+    if (!initRes.ok) { console.log("[Scholar] HasData init gagal HTTP", initRes.status); return []; }
+    const sessionId = initRes.headers.get("mcp-session-id") || "";
+    // Habiskan body init supaya koneksi tidak menggantung.
+    try { await initRes.text(); } catch (e) { /* abaikan */ }
+    const callHeaders = { ...baseHeaders };
+    if (sessionId) callHeaders["mcp-session-id"] = sessionId;
+    const res = await fetch(HASDATA_MCP_URL, {
+      method: "POST",
+      signal: AbortSignal.timeout(15000),
+      headers: callHeaders,
+      body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "hasdata_google_scholar_scholar_getScholarSearchResults", arguments: { q, num: maxResults } } }),
+    });
+    if (!res.ok) { console.log("[Scholar] HasData call gagal HTTP", res.status); return []; }
+    const msg = await parseMcpRpcResult(res);
+    if (!msg || msg.isError) return [];
+    const text = (msg.content || []).filter(c => c && c.type === "text").map(c => c.text || "").join("\n");
+    let parsed = null;
+    try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
+    const list = parsed && (Array.isArray(parsed.results) ? parsed.results : (Array.isArray(parsed.organic_results) ? parsed.organic_results : (Array.isArray(parsed) ? parsed : [])));
+    return list.filter(r => r && (r.title || r.link)).slice(0, maxResults).map((r, i) => {
+      const authors = Array.isArray(r.authors) ? r.authors.map(a => (typeof a === "string" ? a : (a && a.name) || "")).filter(Boolean).join(", ") : (typeof r.authors === "string" ? r.authors : "");
+      const url = r.link || r.url || "";
+      let domain = "scholar.google.com";
+      try { if (url) domain = new URL(url).hostname.replace(/^www\./, ""); } catch (e) { /* pakai default */ }
+      return { title: String(r.title || ""), author: authors, year: r.year ? String(r.year) : "", url: String(url), domain, snippet: (r.snippet || r.summary || "").toString().slice(0, 200), rank: i + 1, source: "google-scholar" };
+    }).filter(r => r.url && r.title);
+  } catch (e) {
+    console.log("[Scholar] gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+}
+
+function buildScholarSearchCtx(results, query) {
+  if (!results || !results.length) return "";
+  let s = "\n\n=== HASIL PENCARIAN GOOGLE SCHOLAR — ARTIKEL ILMIAH BER-LINK (live, topik: " + String(query).slice(0, 80) + ") ===\n";
+  results.forEach((r, i) => {
+    s += (i + 1) + ". \"" + r.title + "\"" + (r.author ? " — " + r.author : "") + (r.year ? " (" + r.year + ")" : "") + " — " + r.url + (r.backupLink ? " — Arsip cadangan: " + r.backupLink : "") + (r.snippet ? "\n   Ringkasan: " + r.snippet.slice(0, 200) : "") + "\n";
+  });
+  s += "RUJUKAN CROSS-CHECK: hasil di atas adalah cross-check bodynote dari Google Scholar. Bila relevan, SITASI dengan link-nya (utama + cadangan bila ada) di bodynote dan Daftar Pustaka. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
+  return s;
+}
+
+// ===== CROSS-CHECK: SCOPUS VIA ELSEVIER (butuh SCOPUS_API_KEY) =====
+// Scopus Search API (REST, header X-ELS-APIKey). Tanpa key -> [] (fitur
+// nonaktif, bukan error). Key Elsevier umumnya butuh langganan institusi.
+// BELUM terverifikasi live (butuh key asli) — bila key salah, gagal bersih.
+async function searchScopus(query, maxResults = 5) {
+  const apiKey = process.env.SCOPUS_API_KEY;
+  if (!apiKey || !query || !String(query).trim()) return [];
+  const q = String(query).trim().slice(0, 100);
+  try {
+    const url = "https://api.elsevier.com/content/search/scopus?query=" + encodeURIComponent("TITLE-ABS-KEY(" + q + ")") + "&count=" + maxResults + "&httpAccept=application/json";
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { "X-ELS-APIKey": apiKey, "Accept": "application/json" } });
+    if (!res.ok) { console.log("[Scopus] gagal HTTP", res.status); return []; }
+    const data = await res.json();
+    const entries = (data && data["search-results"] && data["search-results"].entry) || [];
+    return entries.filter(e => e && e["dc:title"]).map((e, i) => {
+      const links = Array.isArray(e.link) ? e.link : [];
+      const scopusLink = links.find(l => l && l["@ref"] === "scopus") || links[0] || {};
+      const doi = e["prism:doi"] || "";
+      const url = (scopusLink["@href"] || (doi ? "https://doi.org/" + doi : ""));
+      return {
+        title: String(e["dc:title"]),
+        author: e["dc:creator"] ? String(e["dc:creator"]) : "",
+        year: (e["prism:coverDate"] || "").slice(0, 4),
+        journal: e["prism:publicationName"] ? String(e["prism:publicationName"]) : "",
+        doi: doi ? String(doi) : "",
+        url: String(url),
+        domain: "scopus.com",
+        snippet: "",
+        rank: i + 1,
+        source: "scopus",
+      };
+    }).filter(r => r.url);
+  } catch (e) {
+    console.log("[Scopus] gagal:", e && e.message ? e.message : e);
+    return [];
+  }
+}
+
+function buildScopusSearchCtx(results, query) {
+  if (!results || !results.length) return "";
+  let s = "\n\n=== HASIL PENCARIAN SCOPUS — ARTIKEL TERINDEKS BER-LINK (live, topik: " + String(query).slice(0, 80) + ") ===\n";
+  results.forEach((r, i) => {
+    s += (i + 1) + ". \"" + r.title + "\"" + (r.author ? " — " + r.author : "") + (r.journal ? ", " + r.journal : "") + (r.year ? " (" + r.year + ")" : "") + " — " + r.url + (r.backupLink ? " — Arsip cadangan: " + r.backupLink : "") + "\n";
+  });
+  s += "RUJUKAN CROSS-CHECK: hasil di atas adalah cross-check bodynote dari Scopus (pengganti SJR — tidak ada MCP Scimago berlisensi). Bila relevan, SITASI dengan link-nya (utama + cadangan bila ada) di bodynote dan Daftar Pustaka. JANGAN mengarang link: hanya pakai URL yang tercantum di atas.";
+  return s;
+}
+
+// ===== LINK CHECK + WAYBACK BACKUP =====
+// Setiap hasil pencarian web dicek hidup-matinya (HEAD, lalu GET bila HEAD
+// gagal) dan diberi link cadangan Wayback Machine. Bila snapshot tersedia, pakai URL
+// snapshot-nya; bila tidak, pakai tautan arsip generik
+// https://web.archive.org/web/<url> (Wayback mengarahkan ke snapshot terbaru
+// bila ada). Link yang mati tetap ditampilkan — cadangan menjadi sitasinya.
+const WAYBACK_CACHE = new Map();
+function waybackGenericLink(url) { return "https://web.archive.org/web/" + url; }
+async function waybackSnapshot(url) {
+  if (!url || !/^https?:\/\//.test(url)) return null;
+  const cached = WAYBACK_CACHE.get(url);
+  if (cached && Date.now() - cached.at < 60 * 60 * 1000) return cached.snapshot;
+  let snapshot = null;
+  try {
+    const res = await fetch("https://archive.org/wayback/available?url=" + encodeURIComponent(url), { signal: AbortSignal.timeout(8000), headers: { "User-Agent": "QuranicaAI/1.0 (cross-check)" } });
+    if (res.ok) {
+      const data = await res.json();
+      const closest = data && data.archived_snapshots && data.archived_snapshots.closest;
+      if (closest && closest.available && closest.url) snapshot = String(closest.url);
+    }
+  } catch (e) { /* tanpa snapshot — pakai tautan generik */ }
+  if (WAYBACK_CACHE.size > 100) WAYBACK_CACHE.clear();
+  WAYBACK_CACHE.set(url, { at: Date.now(), snapshot });
+  return snapshot;
+}
+async function checkLinkLive(url) {
+  // HEAD ringan dulu; 405/501 berarti server menolak HEAD — anggap hidup.
+  const headers = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36" };
+  try {
+    const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(4000), redirect: "follow", headers });
+    if (res.ok) return true;
+    if (res.status === 405 || res.status === 501) return true;
+  } catch (e) { /* lanjut ke GET */ }
+  // Beberapa situs (mis. ResearchGate) menolak HEAD padahal halamannya hidup
+  // — verifikasi ulang dengan GET yang dibatalkan begitu header diterima.
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    const res = await fetch(url, { method: "GET", signal: ctrl.signal, redirect: "follow", headers });
+    clearTimeout(t);
+    if (res.body && typeof res.body.cancel === "function") { try { await res.body.cancel(); } catch (e) { /* abaikan */ } }
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+async function attachBackupLinks(items) {
+  if (!items || !items.length) return items || [];
+  return Promise.all(items.map(async (it) => {
+    if (!it || !it.url) return it;
+    const [live, snapshot] = await Promise.all([checkLinkLive(it.url), waybackSnapshot(it.url)]);
+    return { ...it, linkLive: live, backupLink: snapshot || waybackGenericLink(it.url) };
+  }));
+}
+function withGenericBackup(items) {
+  // Untuk hasil dari sumber arsip/katalog (sudah stabil): cadangan generik
+  // tanpa HEAD check tambahan, supaya tidak menambah panggilan per request.
+  return (items || []).map(it => (it && it.url && !it.backupLink) ? { ...it, backupLink: waybackGenericLink(it.url) } : it);
 }
 
 function buildChatContexts(lastMsg) {
@@ -916,17 +1340,28 @@ app.post("/api/chat", async (req, res) => {
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
     const ctx = buildChatContexts(lastMsg);
-    const [ytVideos, webResults] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg)]);
+    const [ytVideosRaw, webResultsRaw, archiveResultsRaw, turathResultsRaw, scholarResultsRaw, scopusResultsRaw] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg), searchArchive(lastMsg), searchTurath(lastMsg), searchScholar(lastMsg), searchScopus(lastMsg)]);
+    const webResults = await attachBackupLinks(webResultsRaw);
+    const ytVideos = withGenericBackup(ytVideosRaw);
+    const archiveResults = withGenericBackup(archiveResultsRaw);
+    const turathResults = withGenericBackup(turathResultsRaw);
+    const scholarResults = withGenericBackup(scholarResultsRaw);
+    const scopusResults = withGenericBackup(scopusResultsRaw);
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
     const webSearchCtx = buildWebSearchCtx(webResults, lastMsg);
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx });
+    const archiveSearchCtx = buildArchiveSearchCtx(archiveResults, lastMsg);
+    const turathSearchCtx = buildTurathSearchCtx(turathResults, lastMsg);
+    const scholarSearchCtx = buildScholarSearchCtx(scholarResults, lastMsg);
+    const scopusSearchCtx = buildScopusSearchCtx(scopusResults, lastMsg);
+    const extraCtx = { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx };
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx);
     let lastProviderError = "";
 
     // 1) OpenAI dulu
     if (process.env.OPENAI_API_KEY) {
       try {
         const out = await runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
       } catch (e) {
         console.log("[Chat] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -936,7 +1371,7 @@ app.post("/api/chat", async (req, res) => {
     if (process.env.GEMINI_API_KEY) {
       try {
         const out = await withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false }), 30000, "Gemini timeout 30 dtk");
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
       } catch (e) {
         console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -945,9 +1380,9 @@ app.post("/api/chat", async (req, res) => {
     // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN)
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx });
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx });
         const out = await runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
+        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
       } catch (e) {
         console.log("[Chat] GitHub Models gagal, fallback Sumopod:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -959,7 +1394,7 @@ app.post("/api/chat", async (req, res) => {
       return res.status(500).json({ error: noKeysAtAll ? "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" : ("Semua provider gagal. Terakhir: " + (lastProviderError || "tidak diketahui")) });
     }
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
-    res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults });
+    res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
   } catch(e) {
     res.status(500).json({ error: e.message });
   }
@@ -987,12 +1422,27 @@ app.post("/api/chat/stream", async (req, res) => {
     const ctx = buildChatContexts(lastMsg);
     const profile = tafsirSpec.resolveChatModel(requestedModel);
     send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0] });
-    const [ytVideos, webResults] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg)]);
+    const [ytVideosRaw, webResultsRaw, archiveResultsRaw, turathResultsRaw, scholarResultsRaw, scopusResultsRaw] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg), searchArchive(lastMsg), searchTurath(lastMsg), searchScholar(lastMsg), searchScopus(lastMsg)]);
+    const webResults = await attachBackupLinks(webResultsRaw);
+    const ytVideos = withGenericBackup(ytVideosRaw);
+    const archiveResults = withGenericBackup(archiveResultsRaw);
+    const turathResults = withGenericBackup(turathResultsRaw);
+    const scholarResults = withGenericBackup(scholarResultsRaw);
+    const scopusResults = withGenericBackup(scopusResultsRaw);
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
     const webSearchCtx = buildWebSearchCtx(webResults, lastMsg);
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx });
+    const archiveSearchCtx = buildArchiveSearchCtx(archiveResults, lastMsg);
+    const turathSearchCtx = buildTurathSearchCtx(turathResults, lastMsg);
+    const scholarSearchCtx = buildScholarSearchCtx(scholarResults, lastMsg);
+    const scopusSearchCtx = buildScopusSearchCtx(scopusResults, lastMsg);
+    const extraCtx = { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx };
+    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx);
     if (ytVideos.length) send({ videos: ytVideos });
     if (webResults.length) send({ webResults });
+    if (archiveResults.length) send({ archiveResults });
+    if (turathResults.length) send({ turathResults });
+    if (scholarResults.length) send({ scholarResults });
+    if (scopusResults.length) send({ scopusResults });
     let lastProviderError = "";
 
     // Penjaga chunk: bila satu percobaan kehabisan waktu lalu tetap mengirim
@@ -1028,7 +1478,7 @@ app.post("/api/chat/stream", async (req, res) => {
     }
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx });
+        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx });
         const out = await runGithubModelsChat({
           apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: true,
           onChunk: guardedChunk(),

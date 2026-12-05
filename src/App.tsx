@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
-import { apiClient, type YouTubeVideo, type WebResult } from './services/apiClient';
+import { apiClient, type YouTubeVideo, type WebResult, type CrossCheckResult } from './services/apiClient';
 import { initAuth, googleSignIn, logout, getAccessToken } from './services/firebaseAuth';
 import Markdown from 'react-markdown';
 import HijaiyahPanel from './components/HijaiyahPanel';
@@ -115,7 +115,7 @@ function App() {
 
   // Q&A, Research, & MCP Client State
   const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm'>('landing');
-  const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[], webResults?: WebResult[]}[]>([]);
+  const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[], webResults?: WebResult[], archiveResults?: CrossCheckResult[], turathResults?: CrossCheckResult[], scholarResults?: CrossCheckResult[], scopusResults?: CrossCheckResult[]}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isChatStreaming, setIsChatStreaming] = useState(false);
@@ -257,7 +257,7 @@ function App() {
   };
 
   // Riwayat Chat
-  interface ChatHistory { id: string; title: string; messages: {role:string;content:string;videos?: YouTubeVideo[];webResults?: WebResult[]}[]; createdAt: string; }
+  interface ChatHistory { id: string; title: string; messages: {role:string;content:string;videos?: YouTubeVideo[];webResults?: WebResult[];archiveResults?: CrossCheckResult[];turathResults?: CrossCheckResult[];scholarResults?: CrossCheckResult[];scopusResults?: CrossCheckResult[]}[]; createdAt: string; }
   const [chatHistories, setChatHistories] = useState<ChatHistory[]>([]);
   const [showHistoryPanel, setShowHistoryPanel] = useState(false);
   const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null);
@@ -1921,6 +1921,46 @@ function App() {
             }
             return next;
           });
+        },
+        (results) => {
+          setChatMessages(prev => {
+            const next = [...prev];
+            const lastIdx = next.length - 1;
+            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+              next[lastIdx] = { ...next[lastIdx], archiveResults: results };
+            }
+            return next;
+          });
+        },
+        (results) => {
+          setChatMessages(prev => {
+            const next = [...prev];
+            const lastIdx = next.length - 1;
+            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+              next[lastIdx] = { ...next[lastIdx], turathResults: results };
+            }
+            return next;
+          });
+        },
+        (results) => {
+          setChatMessages(prev => {
+            const next = [...prev];
+            const lastIdx = next.length - 1;
+            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+              next[lastIdx] = { ...next[lastIdx], scholarResults: results };
+            }
+            return next;
+          });
+        },
+        (results) => {
+          setChatMessages(prev => {
+            const next = [...prev];
+            const lastIdx = next.length - 1;
+            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+              next[lastIdx] = { ...next[lastIdx], scopusResults: results };
+            }
+            return next;
+          });
         }
       );
     } catch (error: any) {
@@ -1942,6 +1982,10 @@ function App() {
                 content: data.reply,
                 ...(data.videos && data.videos.length > 0 ? { videos: data.videos } : {}),
                 ...(data.webResults && data.webResults.length > 0 ? { webResults: data.webResults } : {}),
+                ...(data.archiveResults && data.archiveResults.length > 0 ? { archiveResults: data.archiveResults } : {}),
+                ...(data.turathResults && data.turathResults.length > 0 ? { turathResults: data.turathResults } : {}),
+                ...(data.scholarResults && data.scholarResults.length > 0 ? { scholarResults: data.scholarResults } : {}),
+                ...(data.scopusResults && data.scopusResults.length > 0 ? { scopusResults: data.scopusResults } : {}),
               };
             }
             return next;
@@ -2930,26 +2974,32 @@ function App() {
                           {msg.videos.map((video) => {
                             const year = video.publishedAt ? new Date(video.publishedAt).getFullYear() : NaN;
                             return (
-                              <a
-                                key={video.videoId}
-                                href={video.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="flex gap-2.5 items-start rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-teal-500/40 p-2 transition-all group"
-                              >
-                                <img
-                                  src={`https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`}
-                                  alt={video.title}
-                                  loading="lazy"
-                                  className="w-24 h-[68px] object-cover rounded-lg shrink-0"
-                                />
-                                <span className="min-w-0">
-                                  <span className="block text-xs font-semibold text-slate-100 group-hover:text-teal-300 leading-snug line-clamp-2">{video.title}</span>
-                                  <span className="block text-[11px] text-slate-400 mt-1">
-                                    {video.channel}{Number.isFinite(year) ? ` • ${year}` : ''}
+                              <div key={video.videoId}>
+                                <a
+                                  href={video.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="flex gap-2.5 items-start rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-teal-500/40 p-2 transition-all group"
+                                >
+                                  <img
+                                    src={`https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg`}
+                                    alt={video.title}
+                                    loading="lazy"
+                                    className="w-24 h-[68px] object-cover rounded-lg shrink-0"
+                                  />
+                                  <span className="min-w-0">
+                                    <span className="block text-xs font-semibold text-slate-100 group-hover:text-teal-300 leading-snug line-clamp-2">{video.title}</span>
+                                    <span className="block text-[11px] text-slate-400 mt-1">
+                                      {video.channel}{Number.isFinite(year) ? ` • ${year}` : ''}
+                                    </span>
                                   </span>
-                                </span>
-                              </a>
+                                </a>
+                                {video.backupLink && (
+                                  <a href={video.backupLink} target="_blank" rel="noreferrer" className="mt-1 px-1 text-[11px] text-sky-400 hover:text-sky-300 underline flex items-center gap-1">
+                                    <Link size={11} /> Arsip (Wayback)
+                                  </a>
+                                )}
+                              </div>
                             );
                           })}
                         </div>
@@ -2963,19 +3013,58 @@ function App() {
                         </p>
                         <div className="space-y-2">
                           {msg.webResults.map((r) => (
-                            <a
-                              key={r.url}
-                              href={r.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="block rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-teal-500/40 p-2.5 transition-all group"
-                            >
-                              <span className="block text-xs font-semibold text-slate-100 group-hover:text-teal-300 leading-snug">{r.title}</span>
-                              <span className="block text-[11px] text-sky-400 mt-0.5">{r.domain}</span>
+                            <div key={r.url}>
+                              <a
+                                href={r.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="block rounded-xl bg-slate-900/70 border border-slate-700/60 hover:border-teal-500/40 p-2.5 transition-all group"
+                              >
+                                <span className="block text-xs font-semibold text-slate-100 group-hover:text-teal-300 leading-snug">{r.title}</span>
+                                <span className="block text-[11px] text-sky-400 mt-0.5">{r.domain}</span>
+                                {r.snippet && (
+                                  <span className="block text-[11px] text-slate-400 mt-1 leading-snug line-clamp-2">{r.snippet}</span>
+                                )}
+                              </a>
+                              <div className="flex items-center gap-2 mt-1 px-1">
+                                {r.linkLive === false ? (
+                                  <span className="text-[11px] font-bold text-amber-400">Link utama tidak terverifikasi — pakai arsip</span>
+                                ) : r.backupLink ? (
+                                  <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1"><ShieldCheck size={11} /> Terverifikasi silang</span>
+                                ) : null}
+                                {r.backupLink && (
+                                  <a href={r.backupLink} target="_blank" rel="noreferrer" className="text-[11px] text-sky-400 hover:text-sky-300 underline flex items-center gap-1">
+                                    <Link size={11} /> Arsip (Wayback)
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {msg.role !== 'user' && ((msg.archiveResults && msg.archiveResults.length > 0) || (msg.turathResults && msg.turathResults.length > 0) || (msg.scholarResults && msg.scholarResults.length > 0) || (msg.scopusResults && msg.scopusResults.length > 0)) && (
+                      <div className="mt-4 pt-3 border-t border-slate-700/50">
+                        <p className="text-[11px] font-bold text-teal-300 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+                          <ShieldCheck size={13} className="text-emerald-400" /> Cross-Check Referensi
+                        </p>
+                        <div className="space-y-2">
+                          {[...(msg.archiveResults || []), ...(msg.turathResults || []), ...(msg.scholarResults || []), ...(msg.scopusResults || [])].map((r) => (
+                            <div key={r.source + ':' + r.url} className="rounded-xl bg-slate-900/70 border border-slate-700/60 p-2.5">
+                              <a href={r.url} target="_blank" rel="noreferrer" className="block text-xs font-semibold text-slate-100 hover:text-teal-300 leading-snug">{r.title}</a>
+                              <span className="block text-[11px] text-slate-400 mt-0.5">
+                                {r.source === 'internet-archive' ? 'Internet Archive' : r.source === 'turath' ? 'Turath / Waqfeya' : r.source === 'google-scholar' ? 'Google Scholar' : 'Scopus'}{r.author ? ` • ${r.author}` : ''}{r.year ? ` • ${r.year}` : ''}
+                              </span>
                               {r.snippet && (
                                 <span className="block text-[11px] text-slate-400 mt-1 leading-snug line-clamp-2">{r.snippet}</span>
                               )}
-                            </a>
+                              {r.backupLink && (
+                                <a href={r.backupLink} target="_blank" rel="noreferrer" className="mt-1 text-[11px] text-sky-400 hover:text-sky-300 underline flex items-center gap-1">
+                                  <Link size={11} /> Arsip (Wayback)
+                                </a>
+                              )}
+                            </div>
                           ))}
                         </div>
                       </div>
@@ -3463,7 +3552,7 @@ function App() {
 let prompt = build_system_instruction(
     ChatMode::Tafsir, "gemini-3.1-flash-lite",
     Some("[Sumber #1] Tafsir Ibnu Katsir ..."),
-    None, None, None,
+    None, None, None, None, None, None, None, None,
 );`}</pre>
                 <a href="https://github.com/Muhammadrival023/quranica/tree/main/rust/quranica-ai" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-xs font-bold text-orange-300 hover:text-orange-200">Lihat kode di GitHub ↗</a>
               </div>

@@ -50,6 +50,10 @@ export interface YouTubeVideo {
   publishedAt?: string;
   url: string;
   description?: string;
+  /** Tautan arsip Wayback Machine sebagai cadangan bila link utama mati. */
+  backupLink?: string;
+  /** Hasil HEAD check link utama (true = hidup; undefined = tidak dicek). */
+  linkLive?: boolean;
 }
 
 /**
@@ -62,7 +66,38 @@ export interface WebResult {
   domain: string;
   snippet?: string;
   rank?: number;
+  /** Tautan arsip Wayback Machine sebagai cadangan bila link utama mati. */
+  backupLink?: string;
+  /** Hasil HEAD check link utama (true = hidup, false = mati; undefined = tidak dicek). */
+  linkLive?: boolean;
 }
+
+/**
+ * Satu hasil cross-check referensi dari keluarga sumber verifikasi
+ * (Internet Archive, Turath/Waqfeya, Google Scholar, Scopus). Bentuk sama
+ * untuk keempatnya supaya kartu UI bisa dipakai bersama; `source` membedakan
+ * keluarga sumbernya. `backupLink` selalu ada (Wayback) — bila link utama
+ * mati, cadangan inilah yang menjadi sitasi.
+ */
+export interface CrossCheckResult {
+  title: string;
+  url: string;
+  domain: string;
+  snippet?: string;
+  author?: string;
+  year?: string;
+  journal?: string;
+  doi?: string;
+  rank?: number;
+  source: "internet-archive" | "turath" | "google-scholar" | "scopus";
+  backupLink?: string;
+  linkLive?: boolean;
+}
+
+export type ArchiveResult = CrossCheckResult;
+export type TurathResult = CrossCheckResult;
+export type ScholarResult = CrossCheckResult;
+export type ScopusResult = CrossCheckResult;
 
 export class QuranicaApiClient {
   private baseUrl: string;
@@ -186,7 +221,7 @@ export class QuranicaApiClient {
     mode: 'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research' = 'tafsir',
     userTier?: string,
     model: string = 'gemini-3.8-flash'
-  ): Promise<{ reply: string; usedModel?: string; videos?: YouTubeVideo[]; webResults?: WebResult[] }> {
+  ): Promise<{ reply: string; usedModel?: string; videos?: YouTubeVideo[]; webResults?: WebResult[]; archiveResults?: CrossCheckResult[]; turathResults?: CrossCheckResult[]; scholarResults?: CrossCheckResult[]; scopusResults?: CrossCheckResult[] }> {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -213,7 +248,11 @@ export class QuranicaApiClient {
     onError?: (errorMsg: string) => void,
     uid?: string,
     onVideos?: (videos: YouTubeVideo[]) => void,
-    onWebResults?: (results: WebResult[]) => void
+    onWebResults?: (results: WebResult[]) => void,
+    onArchiveResults?: (results: CrossCheckResult[]) => void,
+    onTurathResults?: (results: CrossCheckResult[]) => void,
+    onScholarResults?: (results: CrossCheckResult[]) => void,
+    onScopusResults?: (results: CrossCheckResult[]) => void
   ): Promise<string> {
     const res = await fetch(`${this.baseUrl}/api/chat/stream`, {
       method: "POST",
@@ -278,6 +317,18 @@ export class QuranicaApiClient {
               if (Array.isArray(payload.webResults) && payload.webResults.length > 0) {
                 onWebResults?.(payload.webResults);
               }
+              if (Array.isArray(payload.archiveResults) && payload.archiveResults.length > 0) {
+                onArchiveResults?.(payload.archiveResults);
+              }
+              if (Array.isArray(payload.turathResults) && payload.turathResults.length > 0) {
+                onTurathResults?.(payload.turathResults);
+              }
+              if (Array.isArray(payload.scholarResults) && payload.scholarResults.length > 0) {
+                onScholarResults?.(payload.scholarResults);
+              }
+              if (Array.isArray(payload.scopusResults) && payload.scopusResults.length > 0) {
+                onScopusResults?.(payload.scopusResults);
+              }
               const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
               if (chunkText) {
                 accumulatedText += chunkText;
@@ -310,6 +361,18 @@ export class QuranicaApiClient {
               }
               if (Array.isArray(payload.webResults) && payload.webResults.length > 0) {
                 onWebResults?.(payload.webResults);
+              }
+              if (Array.isArray(payload.archiveResults) && payload.archiveResults.length > 0) {
+                onArchiveResults?.(payload.archiveResults);
+              }
+              if (Array.isArray(payload.turathResults) && payload.turathResults.length > 0) {
+                onTurathResults?.(payload.turathResults);
+              }
+              if (Array.isArray(payload.scholarResults) && payload.scholarResults.length > 0) {
+                onScholarResults?.(payload.scholarResults);
+              }
+              if (Array.isArray(payload.scopusResults) && payload.scopusResults.length > 0) {
+                onScopusResults?.(payload.scopusResults);
               }
               const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
               if (chunkText) {
