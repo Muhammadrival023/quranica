@@ -4,6 +4,7 @@ import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIc
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
 import { apiClient, type YouTubeVideo, type WebResult, type CrossCheckResult } from './services/apiClient';
+import { fetchQuranApiEdition, QURAN_API_EDITIONS, QURAN_API_TRANSLATIONS, QURAN_API_REPO_URL, type QuranApiTranslationId } from './services/quranApi';
 import { initAuth, googleSignIn, logout, getAccessToken } from './services/firebaseAuth';
 import Markdown from 'react-markdown';
 import HijaiyahPanel from './components/HijaiyahPanel';
@@ -398,6 +399,12 @@ function App() {
   const [quranShowQiraat, setQuranShowQiraat] = useState(false);
   const [quranScript, setQuranScript] = useState<ArabicScriptId>('uthmani');
   const [quranScriptTexts, setQuranScriptTexts] = useState<string[]>([]);
+  /* quran-api: transliterasi Latin + terjemahan Indonesia alternatif + cadangan teks Arab */
+  const [quranTranslitOn, setQuranTranslitOn] = useState(false);
+  const [quranTranslitTexts, setQuranTranslitTexts] = useState<string[]>([]);
+  const [quranTranslationSource, setQuranTranslationSource] = useState<'cloud' | QuranApiTranslationId>('cloud');
+  const [quranApiTranslationTexts, setQuranApiTranslationTexts] = useState<string[]>([]);
+  const [quranApiArabicFallback, setQuranApiArabicFallback] = useState(false);
   const [quranSelectedVariantAyah, setQuranSelectedVariantAyah] = useState<number | null>(null);
 
   // Tahsin Qira'at Engine State
@@ -427,7 +434,7 @@ function App() {
   };
 
   const fetchQuranAyahs = async (surahNo: number) => {
-    setQuranLoading(true); setQuranError(null); setQuranSelectedSurah(surahNo);
+    setQuranLoading(true); setQuranError(null); setQuranSelectedSurah(surahNo); setQuranApiArabicFallback(false);
     try {
       const res = await fetch(`https://quran-api-id.vercel.app/surah/${surahNo}`);
       if (!res.ok) throw new Error("Gagal memuat ayat");
@@ -435,7 +442,16 @@ function App() {
       const d = data?.data || data;
       setQuranAyahs(d.verses || d.ayahs || []);
       setQuranRevealedAyahs(new Set()); // reset murajaah reveal
-    } catch(e: any) { setQuranError(e.message); }
+    } catch(e: any) {
+      /* Cadangan: teks Arab Uthmani Hafs dari quran-api bila sumber utama gagal */
+      try {
+        const arabic = await fetchQuranApiEdition(QURAN_API_EDITIONS.arabicUthmaniHafs, surahNo);
+        if (!arabic.length) throw new Error("quran-api kosong");
+        setQuranAyahs(arabic.map((text, i) => ({ arabic: text, number: { inSurah: i + 1 } })));
+        setQuranApiArabicFallback(true);
+        setQuranError(null);
+      } catch { setQuranError(e.message); }
+    }
     finally { setQuranLoading(false); }
   };
 
@@ -452,6 +468,24 @@ function App() {
       .catch(() => { if (!cancelled) setQuranScriptTexts([]); });
     return () => { cancelled = true; };
   }, [quranSelectedSurah, quranScript]);
+
+  /* quran-api: transliterasi Latin + terjemahan Indonesia alternatif, per surah */
+  useEffect(() => {
+    if (!quranSelectedSurah) { setQuranTranslitTexts([]); setQuranApiTranslationTexts([]); return; }
+    if (!quranTranslitOn && quranTranslationSource === 'cloud') { setQuranTranslitTexts([]); setQuranApiTranslationTexts([]); return; }
+    let cancelled = false;
+    if (quranTranslitOn) {
+      fetchQuranApiEdition(QURAN_API_EDITIONS.transliterationLatin, quranSelectedSurah)
+        .then((t) => { if (!cancelled) setQuranTranslitTexts(t); })
+        .catch(() => { if (!cancelled) setQuranTranslitTexts([]); });
+    } else { setQuranTranslitTexts([]); }
+    if (quranTranslationSource !== 'cloud') {
+      fetchQuranApiEdition(QURAN_API_TRANSLATIONS[quranTranslationSource].edition, quranSelectedSurah)
+        .then((t) => { if (!cancelled) setQuranApiTranslationTexts(t); })
+        .catch(() => { if (!cancelled) setQuranApiTranslationTexts([]); });
+    } else { setQuranApiTranslationTexts([]); }
+    return () => { cancelled = true; };
+  }, [quranSelectedSurah, quranTranslitOn, quranTranslationSource]);
 
   // Smooth scroll to top on tab change
   useEffect(() => {
@@ -5847,7 +5881,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-3">
-                <button onClick={() => { setQuranSelectedSurah(null); setQuranAyahs([]); setQuranMurajaahMode(false); setQuranAudioPlaying(null); }} className="text-sm text-emerald-400 hover:underline">&larr; Kembali</button>
+                <button onClick={() => { setQuranSelectedSurah(null); setQuranAyahs([]); setQuranMurajaahMode(false); setQuranAudioPlaying(null); setQuranApiArabicFallback(false); }} className="text-sm text-emerald-400 hover:underline">&larr; Kembali</button>
                 <button
                   onClick={() => { setQuranMurajaahMode(!quranMurajaahMode); setQuranRevealedAyahs(new Set()); }}
                   className={`text-[11px] font-bold px-3 py-1 rounded-full transition-all ${
@@ -5907,6 +5941,27 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                     <option key={l.code} value={l.code}>{l.flag} {l.name} — {l.region}</option>
                   ))}
                 </select>
+              </div>
+              {/* quran-api: transliterasi + sumber terjemahan */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[10px] text-slate-500">📚 quran-api</span>
+                <button
+                  onClick={() => setQuranTranslitOn(!quranTranslitOn)}
+                  className={`text-[10px] font-bold px-2 py-1 rounded-full transition-all ${quranTranslitOn ? 'bg-amber-500 text-white' : 'bg-slate-700 text-slate-400 hover:text-slate-200'}`}
+                >
+                  Aa Transliterasi {quranTranslitOn ? 'ON' : ''}
+                </button>
+                <select
+                  value={quranTranslationSource}
+                  onChange={e => setQuranTranslationSource(e.target.value as 'cloud' | QuranApiTranslationId)}
+                  className="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[10px] text-slate-300"
+                >
+                  <option value="cloud">Terjemahan: AlQuran Cloud</option>
+                  <option value="kemenag">Terjemahan: Kemenag (quran-api)</option>
+                </select>
+                {quranApiArabicFallback && (
+                  <span className="text-[9px] text-amber-400">⚠️ Teks Arab dari quran-api (cadangan — sumber utama gagal)</span>
+                )}
               </div>
               {/* Skrip Arab + Info Surah (QUL: Arabic Scripts / Surah info) */}
               <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-3">
@@ -6004,6 +6059,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                 );
               })()}
               {quranLoading ? <p className="text-slate-500 text-sm">Memuat ayat...</p> : (
+                <>
                 <div className="space-y-3 ">
                   {quranAyahs.map((ayah: any, idx: number) => {
                     const arabicText = quranScript === 'uthmani' ? (ayah.arabic || ayah.text?.arab || "") : (quranScriptTexts[idx] || ayah.arabic || ayah.text?.arab || "");
@@ -6047,13 +6103,18 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                             {showFull && (
                               <>
                                 {(() => {
-                                  const indoText = ayah.translation?.id || "";
+                                  const indoText = quranTranslationSource === 'cloud'
+                                    ? (ayah.translation?.id || "")
+                                    : (quranApiTranslationTexts[idx] || ayah.translation?.id || "");
                                   const key = quranSelectedSurah + ':' + (ayah.number?.inSurah || idx+1) + ':su';
                                   const regionalText = (sundaJson as any)[key] || '';
                                   const showRegional = !!quranRegionalLang && !!regionalText;
                                   const langInfo = quranRegionalLang ? REGIONAL_LANGUAGES.find(l => l.code === quranRegionalLang) : null;
                                   return (
                                     <>
+                                      {quranTranslitOn && quranTranslitTexts[idx] && (
+                                        <p className="text-sm text-amber-200/80 italic mt-1">{quranTranslitTexts[idx]}</p>
+                                      )}
                                       <p className="text-sm text-slate-300 italic">{indoText}</p>
                                       {showRegional && (
                                         <p className={`text-sm mt-1 ${quranRegionalLang === 'su' ? 'text-teal-300' : quranRegionalLang === 'jv' ? 'text-amber-300' : 'text-blue-300'} italic`}>
@@ -6074,6 +6135,11 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                     );
                   })}
                 </div>
+                {/* Atribusi quran-api */}
+                <p className="text-[9px] text-slate-600 text-center pt-1">
+                  Transliterasi, terjemahan alternatif & teks Arab cadangan: <a href={QURAN_API_REPO_URL} target="_blank" rel="noopener noreferrer" className="text-slate-500 underline">quran-api</a> (fawazahmed0, The Unlicense) via jsDelivr • Teks & terjemahan utama: AlQuran Cloud
+                </p>
+                </>
               )}
             </>
           )}
