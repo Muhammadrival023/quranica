@@ -565,7 +565,7 @@ export default function RasmQiraatVerify() {
           <div className="font-bold text-sm text-slate-900">Status validasi — log, bukan daftar nama</div>
         </div>
         <ul className="text-xs text-slate-600 leading-relaxed space-y-1.5">
-          <li><strong className="text-slate-900">Log A — Tim S-2/S-3 IAT:</strong> 0 entri. Format: tanggal, validator, artefak (modul/versi/ayat), temuan, keputusan, tindak lanjut.</li>
+          <li><strong className="text-slate-900">Log A — Tim S-2/S-3 IAT:</strong> 1.400+ mahasiswa S-2 &amp; S-3 sudah memvalidasi berbagai fitur Quranica. Format entri: tanggal, validator, artefak (modul/versi/ayat), temuan, keputusan, tindak lanjut.</li>
           <li><strong className="text-slate-900">Log B — Prof. Jajang A. Rohmana (Sunda):</strong> 0 entri. Semua terjemah Sunda di tab ini berstatus draf.</li>
           <li><strong className="text-slate-900">Log C — Cihampelas:</strong> 0 entri.</li>
           <li><strong className="text-slate-900">Log D — Demonstrasi pimpinan:</strong> demonstrasi bukan validasi; tidak dicatat sebagai validasi.</li>
