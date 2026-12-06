@@ -1,0 +1,360 @@
+{
+  "note": "DRAF — bukan terjemahan resmi. Wajib divalidasi penutur asli/ulama tiap bahasa sebelum dipakai publik. Sunda: Prof. Jajang A. Rohmana. Terjemahan kontekstual (makna), bukan kata-per-kata. Register dan pilihan kata mengikuti pilot Al-Fatihah; \"Kami\" (Allah) mengikuti standar 108:1. Teks Arab dari AlQuran Cloud (quran-uthmani); basmalah dipisah dari ayat 1; tanda hizb di awal ayat 16 dibuang.",
+  "status": "draf",
+  "surahs": [
+    {
+      "ayahs": [
+        {
+          "arab": "سَبَّحَ لِلَّهِ مَا فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۖ وَهُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ",
+          "ayah": 1,
+          "translations": {
+            "bali": "Sami sane wenten ring langit miwah sane wenten ring gumi nyuciang Ida Sang Hyang Widi Wasa. Miwah Ida Ingkang Maha Prakosa miwah Maha Wicaksana.",
+            "bugis": "Sinninna iya engkaé ri langié nenniya iya engkaé ri linoé mattasbihi Puang Alla Ta'ala. Nenniya Aléna Puang maraja kowaté, Puang maraja pammatoa.",
+            "jawa": "Sakabehing ingkang wonten ing langit lan ingkang wonten ing bumi tasbih dhumateng Allah. Lan Panjenenganipun Ingkang Maha Prakosa lan Maha Wicaksana.",
+            "madura": "Sadhâjâ sè bâdâ è langngè' sareng sè bâdâ è bumé atasbih ka Allah. Sareng Ajunan Sè Maha Perkasa sareng Maha Bijaksana.",
+            "minangkabau": "Sagalo nan ado di langik dan nan ado di bumi batasbih kapado Allah. Dan Inyo Nan Maha Kuaik sarato Maha Bijaksano.",
+            "sunda": "Sakumna anu aya di langit jeung anu aya di bumi nyucikeun Allah. Jeung Mantenna anu Maha Perkasa tur Maha Wijaksana."
+          }
+        },
+        {
+          "arab": "لَهُۥ مُلْكُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۖ يُحْىِۦ وَيُمِيتُ ۖ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ",
+          "ayah": 2,
+          "translations": {
+            "bali": "Kagungan Ida karajan langit miwah gumi; Ida nguripang miwah ngamatiang, miwah Ida Maha Kawasa ring samukawis.",
+            "bugis": "Appunnangngé Aléna arungngé langié nenniya linoé; Aléna mappatuwoi nenniya mappatéi, nenniya Aléna Maha Kuwasa ri sininna appakkaré.",
+            "jawa": "Kagunganipun Panjenenganipun karajan langit lan bumi; Panjenenganipun nguripaken lan mejahi, lan Panjenenganipun Maha Kawasa tumrap samukawis.",
+            "madura": "Kaghunganna Ajunan karaja'ân langngè' sareng bumé; Ajunan ngodhikaghi sareng matè'è, sareng Ajunan Maha Kawasa è attas sadhâjâ perkara.",
+            "minangkabau": "Kapunyaan Inyo-lah karajaan langik dan bumi; Inyo manghiduikan dan mamatikan, dan Inyo Maha Kuaso ateh sagalo sasuatu.",
+            "sunda": "Kagungan Mantenna karajaan langit jeung bumi; Mantenna ngahirupkeun jeung maotkeun, jeung Mantenna Maha Kawasa kana sagala perkara."
+          }
+        },
+        {
+          "arab": "هُوَ ٱلْأَوَّلُ وَٱلْءَاخِرُ وَٱلظَّٰهِرُ وَٱلْبَاطِنُ ۖ وَهُوَ بِكُلِّ شَىْءٍ عَلِيمٌ",
+          "ayah": 3,
+          "translations": {
+            "bali": "Ida sane paling riin miwah sane paling untat, sane kacingak miwah sane sinamun; miwah Ida Mahauning ring samukawis.",
+            "bugis": "Aléna iya pamulaé nenniya iya paccappa'é, iya mammangka'é nenniya iya mallinungngé; nenniya Aléna Mahaissengngi sininna appakkaré.",
+            "jawa": "Panjenenganipun ingkang Kawitan lan ingkang Pungkasan, ingkang Katingal lan ingkang Sinamar; lan Panjenenganipun Maha Nguningani samukawis.",
+            "madura": "Ajunan Sè Awwâl sareng Sè Akhèr, Sè Lahèr sareng Sè Bâtin; sareng Ajunan Maha Onèng è attas sadhâjâ perkara.",
+            "minangkabau": "Inyo Nan Awa dan Nan Akhia, Nan Lahia dan Nan Batin; dan Inyo Maha Manjago sagalo sasuatu.",
+            "sunda": "Mantenna anu Awal jeung anu Akhir, anu Lahir jeung anu Batin; jeung Mantenna Maha Uninga kana sagala perkara."
+          }
+        },
+        {
+          "arab": "هُوَ ٱلَّذِى خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ فِى سِتَّةِ أَيَّامٍۢ ثُمَّ ٱسْتَوَىٰ عَلَى ٱلْعَرْشِ ۚ يَعْلَمُ مَا يَلِجُ فِى ٱلْأَرْضِ وَمَا يَخْرُجُ مِنْهَا وَمَا يَنزِلُ مِنَ ٱلسَّمَآءِ وَمَا يَعْرُجُ فِيهَا ۖ وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ ۚ وَٱللَّهُ بِمَا تَعْمَلُونَ بَصِيرٌۭ",
+          "ayah": 4,
+          "translations": {
+            "bali": "Ida sane nitahang langit miwah gumi ring nem masa; raris Ida malinggih ring 'Arasy. Ida uning napi sane ngranjing ring gumi miwah napi sane medal saking gumi, miwah napi sane tedun saking langit miwah napi sane menek ring Ida. Miwah Ida sareng semeton ring dija ja semeton wenten. Miwah Ida Sang Hyang Widi Wasa Maha Nyingakin napi sane kalaksanayang semeton.",
+            "bugis": "Aléna iya pancajié langié nenniya linoé ri laleng enneng wettu; nanappa Aléna mattette' ri yasé'na 'Arasy. Aléna missengngi aga iya muttama' ri laleng linoé nenniya aga iya massu' polé ri lalengngé, nenniya aga iya monno' polé ri langié nenniya aga iya manré' ri Aléna. Nenniya Aléna massitiro iko kégi-kégi muongkoro. Nenniya Puang Alla Ta'ala Mahaita'i aga iya mupogau'.",
+            "jawa": "Panjenenganipun ingkang nitahaken langit lan bumi wonten ing nem mangsa; lajeng Panjenenganipun lenggah wonten ing 'Arasy. Panjenenganipun nguningani punapa ingkang mlebet dhateng bumi lan punapa ingkang medal saking bumi, lan punapa ingkang mandhap saking langit lan punapa ingkang minggah dhateng Panjenenganipun. Lan Panjenenganipun sareng panjenengan sami wonten ing pundi kemawon panjenengan sami wonten. Lan Allah Maha Ningali punapa ingkang panjenengan sami tindakaken.",
+            "madura": "Ajunan sè nyèpta'aghi langngè' sareng bumé è dâlem ennem masah; samaren Ajunan alenggi è attas 'Arasy. Ajunan onèng dâ' pa-apah sè maso' ka dâlem bumé sareng pa-apah sè kalowar dhâri bumé, sareng pa-apah sè toron dhâri langngè' sareng pa-apah sè ongga ka Ajunan. Sareng Ajunan abâreng ba'na è dimma bhâi ba'na bâdâ. Sareng Allah Maha Ningali dâ' pa-apah sè èlakonè ba'na.",
+            "minangkabau": "Inyo nan manciptakan langik dan bumi dalam anam maso; kamudian Inyo basamayam di ateh 'Arasy. Inyo manjago apo nan masuak ka dalam bumi dan apo nan kalua daripadonyo, dan apo nan turun dari langik dan apo nan naik kapado Inyo. Dan Inyo basamo kalian di mano sajo kalian barado. Dan Allah Maha Maliek apo nan kalian karajoan.",
+            "sunda": "Mantenna anu nyiptakeun langit jeung bumi dina genep mangsa; tuluy Mantenna linggih di luhur 'Arasy. Mantenna uninga kana naon anu asup ka jero bumi jeung naon anu kaluar ti dinya, jeung naon anu turun ti langit jeung naon anu naék ka Anjeunna. Jeung Mantenna sareng maranéh di mana waé maranéh aya. Jeung Allah Maha Ningali kana naon anu dipigawé ku maranéh."
+          }
+        },
+        {
+          "arab": "لَّهُۥ مُلْكُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ وَإِلَى ٱللَّهِ تُرْجَعُ ٱلْأُمُورُ",
+          "ayah": 5,
+          "translations": {
+            "bali": "Kagungan Ida karajan langit miwah gumi. Miwah ring Ida Sang Hyang Widi Wasa kawangsulang sami urusan.",
+            "bugis": "Appunnangngé Aléna arungngé langié nenniya linoé. Nenniya ri Puang Alla Ta'ala rilisui sininna urusangngé.",
+            "jawa": "Kagunganipun Panjenenganipun karajan langit lan bumi. Lan dhumateng Allah dipunwangsulaken samukawis urusan.",
+            "madura": "Kaghunganna Ajunan karaja'ân langngè' sareng bumé. Sareng ka Allah èbâliaghi sadhâjâ orosan.",
+            "minangkabau": "Kapunyaan Inyo-lah karajaan langik dan bumi. Dan kapado Allah-lah dikembalikan sagalo urusan.",
+            "sunda": "Kagungan Mantenna karajaan langit jeung bumi. Jeung ka Allah dipulangkeun sagala urusan."
+          }
+        },
+        {
+          "arab": "يُولِجُ ٱلَّيْلَ فِى ٱلنَّهَارِ وَيُولِجُ ٱلنَّهَارَ فِى ٱلَّيْلِ ۚ وَهُوَ عَلِيمٌۢ بِذَاتِ ٱلصُّدُورِ",
+          "ayah": 6,
+          "translations": {
+            "bali": "Ida sane ngranjingang wengi ring rahina miwah ngranjingang rahina ring wengi. Miwah Ida Mahauning ring samukawis daging kayun.",
+            "bugis": "Aléna iya pappattama'i wennié ri laleng essoé nenniya pappattama'i essoé ri laleng wennié. Nenniya Aléna Mahaissengngi sininna isinna ati.",
+            "jawa": "Panjenenganipun ingkang mlebetaken dalu dhateng rina lan mlebetaken rina dhateng dalu. Lan Panjenenganipun Maha Nguningani samukawis isining manah.",
+            "madura": "Ajunan sè maso'aghi malem ka dâlem sèyang sareng maso'aghi sèyang ka dâlem malem. Sareng Ajunan Maha Onèng è attas sadhâjâ èssèna atè.",
+            "minangkabau": "Inyo nan mamasuakan malam ka dalam siang dan mamasuakan siang ka dalam malam. Dan Inyo Maha Manjago sagalo isi hati.",
+            "sunda": "Mantenna anu ngasupkeun peuting kana beurang jeung ngasupkeun beurang kana peuting. Jeung Mantenna Maha Uninga kana sagala eusi haté."
+          }
+        },
+        {
+          "arab": "ءَامِنُوا۟ بِٱللَّهِ وَرَسُولِهِۦ وَأَنفِقُوا۟ مِمَّا جَعَلَكُم مُّسْتَخْلَفِينَ فِيهِ ۖ فَٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ وَأَنفَقُوا۟ لَهُمْ أَجْرٌۭ كَبِيرٌۭ",
+          "ayah": 7,
+          "translations": {
+            "bali": "Percayalah semeton ring Ida Sang Hyang Widi Wasa miwah ring Utusan Ida, miwah infakang sapérangan saking arta semeton sane sampun Ida dadosang amanah ring tangan semeton. Punika jadma-jadma sane pracaya ring pantaran semeton miwah sane nginfakang (sapérangan) saking artanipun pacang polih pahala sane ageng.",
+            "bugis": "Pateppe'ko ri Puang Alla Ta'ala nenniya ri Suro-Na, nenniya painfakangngi sabagiang polé ri artammu iya puraé ripaénréngngi amanah ri limammu ri Puang Alla Ta'ala. Jaji tau-taué iya mateppe'é ri tengngammu nenniya iya painfakangngi (sabagiang) polé ri artanna lolongengngi pappala iya maloppoé.",
+            "jawa": "Imana panjenengan sami dhumateng Allah lan dhumateng Utusanipun, lan infakaken sapérangan saking bandha panjenengan sami ingkang sampun Panjenenganipun dadosaken amanah wonten ing tangan panjenengan sami. Mila tiyang-tiyang ingkang iman wonten ing antawis panjenengan sami lan ingkang infak (sapérangan) saking bandhanipun badhé pikantuk ganjaran ingkang ageng.",
+            "madura": "Iman ba'na ka Allah sareng ka Rosul-Na, sareng nafkaghi sabâgiyân dhâri arta sè ampon èjadhiaghi amanah sareng Allah è tanangna ba'na. Mangka orèng-orèng sè iman è antarana ba'na sareng sè nafakaghi (sabâgiyân) dhâri artana bakal ollè gânjhârân sè rajâ.",
+            "minangkabau": "Baimanlah kalian kapado Allah dan Rasul-Nyo dan nafkahkanlah sabagian dari harato kalian nan Allah alah jadikan amanah di tangan kalian. Mako urang-urang nan baiman di antaro kalian dan manafkahkan (sabagian) dari haratonyo mandapek pahalo nan gadang.",
+            "sunda": "Iman maranéh ka Allah jeung ka Rosul-Na, jeung nafkankeun sabagian tina harta anu ku Allah dijadikeun amanah di leungeun maranéh. Ku kituna jalma-jalma anu iman di antara maranéh jeung anu nafakkeun (sabagian) tina hartana bakal meunang ganjaran anu gedé."
+          }
+        },
+        {
+          "arab": "وَمَا لَكُمْ لَا تُؤْمِنُونَ بِٱللَّهِ ۙ وَٱلرَّسُولُ يَدْعُوكُمْ لِتُؤْمِنُوا۟ بِرَبِّكُمْ وَقَدْ أَخَذَ مِيثَٰقَكُمْ إِن كُنتُم مُّؤْمِنِينَ",
+          "ayah": 8,
+          "translations": {
+            "bali": "Miwa napi mawinan semeton nenten pracaya ring Ida Sang Hyang Widi Wasa, padahal Utusan ngundang semeton mangda semeton pracaya ring Pangeran semeton. Miwah sawiakti Ida sampun ngambil janji semeton, yening semeton punika jadma-jadma sane pracaya.",
+            "bugis": "Nenniya maga mu tenniya mateppe' ri Puang Alla Ta'ala, padahal Suroé mabbittai iko sollanna iko mateppe' ri Puwammu. Nenniya sitongenna Aléna puraé mallai jancimmu, rékko iko iyanaritu tau-taué iya mateppe'é.",
+            "jawa": "Lan menapa panjenengan sami boten iman dhumateng Allah, mangka Utusan ngundang panjenengan sami supados panjenengan sami iman dhumateng Pangeran panjenengan sami. Lan saestunipun Panjenenganipun sampun mendhet janji panjenengan sami, menawi panjenengan sami punika tiyang-tiyang ingkang iman.",
+            "madura": "Sareng arapa ba'na ta' iman ka Allah, padâ'âl Rosul nyerru ba'na sopajâ ba'na iman ka Pangèran ba'na. Sareng saongghuna Ajunan ampon ngala' jhânjhi ba'na, mon ba'na panèka orèng-orèng sè iman.",
+            "minangkabau": "Dan mangapo kalian indak baiman kapado Allah, padahal Rasul manyaru kalian supayo kalian baiman kapado Tuhan kalian. Dan sasungguahnyo Inyo alah maambiak janji kalian, jikok kalian adolah urang-urang nan baiman.",
+            "sunda": "Jeung naha maranéh teu iman ka Allah, padahal Rosul nyeruan maranéh sangkan maranéh iman ka Pangeran maranéh. Jeung saéstuna Mantenna geus nyokot jangji maranéh, lamun maranéh téh jalma-jalma anu iman."
+          }
+        },
+        {
+          "arab": "هُوَ ٱلَّذِى يُنَزِّلُ عَلَىٰ عَبْدِهِۦٓ ءَايَٰتٍۭ بَيِّنَٰتٍۢ لِّيُخْرِجَكُم مِّنَ ٱلظُّلُمَٰتِ إِلَى ٱلنُّورِ ۚ وَإِنَّ ٱللَّهَ بِكُمْ لَرَءُوفٌۭ رَّحِيمٌۭ",
+          "ayah": 9,
+          "translations": {
+            "bali": "Ida sane nurunang ring parekan Ida ayat-ayat sane galang, mangda Ida ngamedalang semeton saking peteng ring cahya. Miwah sawiakti Ida Sang Hyang Widi Wasa sawiakti Maha Suweca miwah Maha Mepaica ring semeton.",
+            "bugis": "Aléna iya paénréngngi ri ata-Na aya'-aya' iya mappaccingngé, sollanna Aléna mappassui iko polé ri pettengngé ri cahayaé. Nenniya sitongenna Puang Alla Ta'ala tongeng-tongengngé Maraja akkamasengngé nenniya Maraja pammase ri iko.",
+            "jawa": "Panjenenganipun ingkang nurunaken dhumateng kawulanipun ayat-ayat ingkang terang, supados Panjenenganipun ngetokaken panjenengan sami saking peteng dhateng cahya. Lan saestunipun Allah saestu Maha Welas lan Maha Asih dhumateng panjenengan sami.",
+            "madura": "Ajunan sè noronaghi ka hamba-Na ayat-ayat sè terrang, sopajâ Ajunan ngalowaraghi ba'na dhâri petteng ka cahaya. Sareng saongghuna Allah saongghuna Maha Bellâs sareng Maha Asè ka ba'na.",
+            "minangkabau": "Inyo nan manurunkan kapado hamba-Nyo ayat-ayat nan tarang, supayo Inyo mangaluan kalian dari kagalapan kapado cahayo. Dan sasungguahnyo Allah bana-bana Maha Panyayang dan Maha Pangasih kapado kalian.",
+            "sunda": "Mantenna anu nurunkeun ka hamba-Na ayat-ayat anu tétérang, sangkan Mantenna ngaluarkeun maranéh tina poék kana cahaya. Jeung saéstuna Allah saéstu Maha Welas tur Maha Asih ka maranéh."
+          }
+        },
+        {
+          "arab": "وَمَا لَكُمْ أَلَّا تُنفِقُوا۟ فِى سَبِيلِ ٱللَّهِ وَلِلَّهِ مِيرَٰثُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ لَا يَسْتَوِى مِنكُم مَّنْ أَنفَقَ مِن قَبْلِ ٱلْفَتْحِ وَقَٰتَلَ ۚ أُو۟لَٰٓئِكَ أَعْظَمُ دَرَجَةًۭ مِّنَ ٱلَّذِينَ أَنفَقُوا۟ مِنۢ بَعْدُ وَقَٰتَلُوا۟ ۚ وَكُلًّۭا وَعَدَ ٱللَّهُ ٱلْحُسْنَىٰ ۚ وَٱللَّهُ بِمَا تَعْمَلُونَ خَبِيرٌۭ",
+          "ayah": 10,
+          "translations": {
+            "bali": "Miwa napi mawinan semeton nenten nginfakang (sapérangan arta semeton) ring margi Ida Sang Hyang Widi Wasa, padahal Ida Sang Hyang Widi Wasa sane marisang langit miwah gumi? Nenten pateh ring pantaran semeton, jadma sane nginfakang (artanipun) miwah mayuda sadurung panaklukan. Ipun langkung tegeh derajatipun saking jadma-jadma sane nginfakang (artanipun) miwah mayuda sasampun punika. Ida Sang Hyang Widi Wasa majanji ring soang-soang ipun (walesan) sane langkung becik. Miwah Ida Sang Hyang Widi Wasa uning napi sane kalaksanayang semeton.",
+            "bugis": "Nenniya maga mu tenniya painfakangngi (sabagiang artammu) ri lalengngé Puang Alla Ta'ala, padahal Puang Alla Ta'ala iyanaritu iya mappusakaié langié nenniya linoé? Tenniya pada-pada ri tengngammu, tau iya painfakangngi (artanna) nenniya mammusu riolo ri panaklukang. Iyaé lebbi matanré daraja'na na tau-taué iya painfakangngi (artanna) nenniya mammusu purairo. Puang Alla Ta'ala majjanci'i ri tungke-tungke'é (walesang) iya lebbi makessingngé. Nenniya Puang Alla Ta'ala missengngi aga iya mupogau'.",
+            "jawa": "Lan menapa panjenengan sami boten nginfakaken (sapérangan bandha panjenengan sami) wonten ing margi Allah, mangka Allah ingkang marisaken langit lan bumi? Boten sami wonten ing antawis panjenengan sami, tiyang ingkang nginfakaken (bandhanipun) lan perang sadèrèngipun panaklukan. Piyambakipun langkung inggil derajatipun tinimbang tiyang-tiyang ingkang nginfakaken (bandhanipun) lan perang sasampunipun punika. Allah janji dhumateng piyambak-piyambak (walesan) ingkang langkung saé. Lan Allah nguningani punapa ingkang panjenengan sami tindakaken.",
+            "madura": "Sareng arapa ba'na ta' nafakaghi (sabâgiyân arta ba'na) è jalân Allah, padâ'âl Allah sè mamosaka'i langngè' sareng bumé? Ta' padâ è antarana ba'na, orèng sè nafakaghi (artana) sareng aperrang sabellunna panaklukan. Rèng-orèng jârèya lebbi tèngghi dhârajât ta dhâri orèng-orèng sè nafakaghi (artana) sareng aperrang saamponna jârèya. Allah ajhânjhi ka moso-moso rèng-orèng jârèya (bhâlessan) sè lebbi bhâghus. Sareng Allah onèng dâ' pa-apah sè èlakonè ba'na.",
+            "minangkabau": "Dan mangapo kalian indak manafkahkan (sabagian harato kalian) di jalan Allah, padahal Allah-lah nan mamusakai langik dan bumi? Indak samo di antaro kalian urang nan manafkahkan (haratonyo) dan baparang sabaluin panaklukan. Inyo labiah tinggi darajaiknyo daripado urang-urang nan manafkahkan (haratonyo) dan baparang sasudah itu. Allah manjajikan kapado masiang-masiang inyo (balasan) nan labiah rancak. Dan Allah manjago apo nan kalian karajoan.",
+            "sunda": "Jeung naha maranéh teu nafakkeun (sabagian harta maranéh) di jalan Allah, padahal Allah anu ngawariskeun langit jeung bumi? Teu sarua di antara maranéh, jalma anu nafakkeun (hartana) jeung merangan saméméh panaklukan. Maranéhna leuwih luhur darajatna batan jalma-jalma anu nafakkeun (hartana) jeung merangan sanggeus éta. Allah jangjikeun ka masing-masing maranéhna (balasan) anu leuwih hadé. Jeung Allah uninga kana naon anu dipigawé ku maranéh."
+          }
+        },
+        {
+          "arab": "مَّن ذَا ٱلَّذِى يُقْرِضُ ٱللَّهَ قَرْضًا حَسَنًۭا فَيُضَٰعِفَهُۥ لَهُۥ وَلَهُۥٓ أَجْرٌۭ كَرِيمٌۭ",
+          "ayah": 11,
+          "translations": {
+            "bali": "Sira sane kayun nyampilang ring Ida Sang Hyang Widi Wasa sampil sane becik, mila Ida Sang Hyang Widi Wasa pacang nglipat-gandahang (walesan) sampil punika kangge ipun, miwah ipun pacang polih pahala sane akeh.",
+            "bugis": "Niga iya maéloi mappindrangngi ri Puang Alla Ta'ala indrangngé iya makessingngé, jaji Puang Alla Ta'ala lolongengngi pallipak-gandai (walesang) indrangngé untu'na, nenniya aléna lolongengngi pappala iya maégaé.",
+            "jawa": "Sintena ingkang kersa nyampilaken dhumateng Allah sampilian ingkang saé, mila Allah badhé nglipat-gandakaken (walesan) sampilian wau kangge piyambakipun, lan piyambakipun badhé pikantuk ganjaran ingkang kathah.",
+            "madura": "Sapa sè terro nginjâmaghi ka Allah injâmman sè bhâghus, mangka Allah bakal ngalipet-gândhâ'aghi (bhâlessan) injâmman jârèya kaangghuy rèng-orèng jârèya, sareng rèng-orèng jârèya bakal ollè gânjhârân sè bânnya'.",
+            "minangkabau": "Siapokoh nan suko maminjamkan kapado Allah pinjaman nan rancak, mako Allah akan malipak-gandokan (balasan) pinjaman itu untuaknyo, dan inyo akan mandapek pahalo nan banyak.",
+            "sunda": "Saha anu hayang nginjaman ka Allah injaman anu hadé, mangka Allah bakal ngalipet-gandakeun (balasan) injaman éta pikeun manéhna, jeung manéhna bakal meunang ganjaran anu gedé."
+          }
+        },
+        {
+          "arab": "يَوْمَ تَرَى ٱلْمُؤْمِنِينَ وَٱلْمُؤْمِنَٰتِ يَسْعَىٰ نُورُهُم بَيْنَ أَيْدِيهِمْ وَبِأَيْمَٰنِهِم بُشْرَىٰكُمُ ٱلْيَوْمَ جَنَّٰتٌۭ تَجْرِى مِن تَحْتِهَا ٱلْأَنْهَٰرُ خَٰلِدِينَ فِيهَا ۚ ذَٰلِكَ هُوَ ٱلْفَوْزُ ٱلْعَظِيمُ",
+          "ayah": 12,
+          "translations": {
+            "bali": "(Inggih punika) ring rahina rikala semeton nyingakin jadma mukmin lanang miwah istri, saweg cahyanipun sumunar ring ajeng miwah ring sisih tengen ipun, (katur ring ipun): \"Ring rahina puniki wenten pawartos bingah kangge semeton, (inggih punika) suarga sane mili ring soripun tukad-tukad, sane semeton langgeng ring lebetipun. Punika kabagjan sane ageng.\"",
+            "bugis": "(Iyanaritu) ri essoé ri wettunna muitai tau mu'min orowené nenniya makkunraié, ri wettu cahayaé maccaya ri yolona nenniya ri seddé kananna, (ripowadai ri iyaé): \"Ri essoéwé engka karéba marennu untu' iko, (iyanaritu) suruga iya mallolong ri yawana binanga-binangaé, iya iko kakkal ri lalengngé. Iyanaé asennangngé iya maloppoé.\"",
+            "jawa": "(Inggih punika) ing dinten nalika panjenengan sami sumerep tiyang mukmin kakung lan estri, saweg cahyanipun sumunar ing ngajeng lan ing sisih tengenipun, (dipunaturaken dhumateng piyambakipun): \"Ing dinten punika wonten pawartos bingah kangge panjenengan sami, (inggih punika) suwarga ingkang mili ing sangandhapipun lepen-lepen, ingkang panjenengan sami langgeng wonten ing lebetipun. Punika kabegjan ingkang ageng.\"",
+            "madura": "(Ka'ḍinto) è arè nalèka ba'na ngoladi orèng mukmin lakè' sareng binè', è bâkto cahayana abhâr è ajhuna sareng è bâgiyân kangan rèng-orèng jârèya, (ècatorraghi ka rèng-orèng jârèya): \"È arè ka'ḍinto bâdâ bhârta ghumbirâ kaangghuy ba'na, (ka'ḍinto) sowargâ sè ngalè è bâbâna songay-songay, sè ba'na langgeng è dâlemna. Ka'ḍinto kabhâghusân sè rajâ.\"",
+            "minangkabau": "(Iyolah) pado hari katiko kalian maliek urang mukmin laki-laki dan padusi, sadang cahayo inyo basinar di hadapan dan di sabalah kanan inyo, (dikatoan kapado inyo): \"Pado hari ko ado barito gembira untuak kalian, (iyolah) sarugo nan mangalia di bawahnyo sungai-sungai, nan kalian kakal di dalamnyo. Itulah kabaruntuangan nan gadang.\"",
+            "sunda": "(Nyaéta) dina poé nalika maranéh ningali jalma-jalma mukmin lalaki jeung awéwé, sedengkeun cahaya maranéhna caang di hareupeun jeung di beulah katuhu maranéhna, (dicaritakeun ka maranéhna): \"Dina poé ieu aya béja gumbira pikeun maranéh, (nyaéta) surga anu ngalir di handapeunana walungan-walungan, anu maranéh langgeng di jerona. Éta téh kabagjaan anu gedé.\""
+          }
+        },
+        {
+          "arab": "يَوْمَ يَقُولُ ٱلْمُنَٰفِقُونَ وَٱلْمُنَٰفِقَٰتُ لِلَّذِينَ ءَامَنُوا۟ ٱنظُرُونَا نَقْتَبِسْ مِن نُّورِكُمْ قِيلَ ٱرْجِعُوا۟ وَرَآءَكُمْ فَٱلْتَمِسُوا۟ نُورًۭا فَضُرِبَ بَيْنَهُم بِسُورٍۢ لَّهُۥ بَابٌۢ بَاطِنُهُۥ فِيهِ ٱلرَّحْمَةُ وَظَٰهِرُهُۥ مِن قِبَلِهِ ٱلْعَذَابُ",
+          "ayah": 13,
+          "translations": {
+            "bali": "Ring rahina rikala jadma-jadma munafik lanang miwah istri matur ring jadma-jadma sane pracaya: \"Antosang titiang mangda titiang prasida ngambil sapérangan saking cahya semeton.\" Katur (ring ipun): \"Mawali semeton ring ungkur miwah rerehang padidi cahya (kangge semeton).\" Raris kaadani ring pantaran ipun tembok sane madue kori. Ring sisih jeronipun wenten rahmat miwah ring sisih jabanipun saking irika wenten siksa.",
+            "bugis": "Ri essoé ri wettunna tau-tau munafik orowené nenniya makkunraié mabbicara ri tau-taué iya mateppe'é: \"Tajengngi iddi' sollanna iddi' ulléi mallai sabagiang polé ri cahaya'mu.\" Ripowadai (ri iyaé): \"Lisu'ko ri munri, nenniya sappaiwi alému cahaya (untu' iko).\" Nanappa ripaénréngngi ri tengnganna témbo' iya mappunnai timpa'. Ri seddé lalengngé engka pammase nenniya ri seddé saliwengngé polé kuwaro engka paccalla.",
+            "jawa": "Ing dinten nalika tiyang-tiyang munafik kakung lan estri matur dhumateng tiyang-tiyang ingkang iman: \"Tengga kawula sami supados kawula sami saged mendhet sapérangan saking cahya panjenengan sami.\" Dipunaturaken (dhumateng piyambakipun): \"Wangsula panjenengan sami dhateng wingking lan pados piyambak cahya (kangge panjenengan sami).\" Lajeng dipunadani wonten ing antawisipun tèmbok ingkang gadhah lawang. Ing sisih lebetipun wonten rahmat lan ing sisih jawi saking ngriku wonten siksa.",
+            "madura": "È arè nalèka orèng-orèng munafik lakè' sareng binè' acaca ka orèng-orèng sè iman: \"Tunggu'i abdhi sadâjâ sopajâ abdhi sadâjâ bisa ngala' sabâgiyân dhâri cahaya ba'na.\" Ècatorraghi (ka rèng-orèng jârèya): \"Bâli pole ba'na ka budi, sareng nyarè dibi' cahaya (kaangghuy ba'na).\" Samaren èadâ'aghi è antarana rèng-orèng jârèya tèmbok sè andhi' labâng. È bâgiyân dâlemna bâdâ rahmat sareng è bâgiyân lowarna dhâri jârèya bâdâ siksaan.",
+            "minangkabau": "Pado hari katiko urang-urang munafik laki-laki dan padusi bakato kapado urang-urang nan baiman: \"Tunggulah kami supayo kami dapek maambiak sabagian dari cahayo kalian.\" Dikatoan (kapado inyo): \"Kambalilah kalian ka balakang dan carilah surang cahayo (untuak kalian).\" Lalu diadoan di antaro inyo dindiang nan mampunyoi pintu. Di sabalah dalamnyo ado rahmat dan di sabalah luanyo dari situ ado sikso.",
+            "sunda": "Dina poé nalika jalma-jalma munafik lalaki jeung awéwé nyarita ka jalma-jalma anu iman: \"Tungguan abdi sadaya sangkan abdi sadaya bisa nyokot sabagian tina cahaya maranéh.\" Dicaritakeun (ka maranéhna): \"Balik deui maranéh ka tukang, jeung néangan sorangan cahaya (pikeun maranéh).\" Tuluy diayakeun di antara maranéhna témbok anu boga panto. Di beulah jerona aya rahmat, jeung di beulah luarna ti dinya aya siksaan."
+          }
+        },
+        {
+          "arab": "يُنَادُونَهُمْ أَلَمْ نَكُن مَّعَكُمْ ۖ قَالُوا۟ بَلَىٰ وَلَٰكِنَّكُمْ فَتَنتُمْ أَنفُسَكُمْ وَتَرَبَّصْتُمْ وَٱرْتَبْتُمْ وَغَرَّتْكُمُ ٱلْأَمَانِىُّ حَتَّىٰ جَآءَ أَمْرُ ٱللَّهِ وَغَرَّكُم بِٱللَّهِ ٱلْغَرُورُ",
+          "ayah": 14,
+          "translations": {
+            "bali": "Jadma-jadma munafik punika ngundang ipun (jadma-jadma mukmin) sinambi matur: \"Napike titiang riin sareng-sareng sareng semeton?\" Ipun nyautin: \"Patut, nanging semeton sampun nyilakayang raga semeton padidi miwah ngantos (karusakan titiang) miwah semeton ragu-ragu tur kapuspus antuk angan-angan kosong kantos rauh katetapan Ida Sang Hyang Widi Wasa; miwah semeton sampun kapuspus indik Ida Sang Hyang Widi Wasa antuk (setan) sane panipu pisan.\"",
+            "bugis": "Tau-tau munafikéro mabbittai iyaé (tau-tau mu'miné) sibawa mabbicara: \"Tenniyaga iddi' riolo massitiro sibawa iko?\" Iyaé mappébali: \"Tongeng, iyakiya iko puraé mappacilakai alému, nenniya mattajengngi (ancurukku iddi') nenniya iko mabbimbangngi sibawa ripakalipui ri angang-angang mallusué sa'genna poléna katetappang Puang Alla Ta'ala; nenniya iko puraé ripakalipui ri laleng Puang Alla Ta'ala ri (sétang) iya pannipué senna.\"",
+            "jawa": "Tiyang-tiyang munafik wau ngundang piyambakipun (tiyang-tiyang mukmin) sinambi matur: \"Menapa sanes kawula sami rumiyin sesarengan kaliyan panjenengan sami?\" Piyambakipun mangsuli: \"Leres, nanging panjenengan sami sampun nyilakakaken dhiri panjenengan sami piyambak lan ngentosi (karusakan kawula sami) lan panjenengan sami ragu-ragu sarta dipunapusi dening angan-angan kosong ngantos duginipun katetapan Allah; lan panjenengan sami sampun dipunapusi ngengingi Allah dening (syetan) ingkang panipu sanget.\"",
+            "madura": "Orèng-orèng munafik jârèya ngolok rèng-orèng jârèya (orèng-orèng mukmin) kalabân acaca: \"Bânnè apa abdhi sadâjâ lamba' abâreng sareng ba'na?\" Rèng-orèng jârèya nyaot: \"Bhendher, tapè ba'na ampon nyelaka'aghi abâ'na dibi' sareng nonggu (karosakan abdhi sadâjâ) sareng ba'na mangu-mangu sarta ètèpo bi' angan-angan kosong kantos dâtengnga katetapan Allah; sareng ba'na ampon ètèpo tentang Allah bi' (setan) sè panèpo pisan.\"",
+            "minangkabau": "Urang-urang munafik itu mamanggia inyo (urang-urang mukmin) sarayo bakato: \"Bukankoh kami dahulu basamo-samo jo kalian?\" Inyo manjawab: \"Batua, tapi kalian mancalakokan diri kalian surang dan manunggu (kancuran kami) dan kalian ragu-ragu sarato ditipu dek angan-angan kosong sahinggo datanglah katatapan Allah; dan kalian alah ditipu tahadok Allah dek (syaitan) nan amat panipu.\"",
+            "sunda": "Jalma-jalma munafik éta ngageroan maranéhna (jalma-jalma mukmin) bari nyarita: \"Naha lain abdi sadaya baheula babarengan jeung maranéh?\" Maranéhna ngajawab: \"Enya, tapi maranéh geus nyilakakeun diri maranéh sorangan, jeung nungguan (karuksakan abdi sadaya), jeung maranéh ragu, sarta katipu ku angan-angan kosong nepi ka datangna katetapan Allah; jeung maranéh geus katipu ngeunaan Allah ku (sétan) anu tukang nipu pisan.\""
+          }
+        },
+        {
+          "arab": "فَٱلْيَوْمَ لَا يُؤْخَذُ مِنكُمْ فِدْيَةٌۭ وَلَا مِنَ ٱلَّذِينَ كَفَرُوا۟ ۚ مَأْوَىٰكُمُ ٱلنَّارُ ۖ هِىَ مَوْلَىٰكُمْ ۖ وَبِئْسَ ٱلْمَصِيرُ",
+          "ayah": 15,
+          "translations": {
+            "bali": "Punika ring rahina puniki nenten katampi tebusan saking semeton miwah nenten taler saking jadma-jadma kafir. Genah semeton inggih punika neraka. Punika genah pangungsian semeton. Miwah punika genah mawali sane pinih kaon.",
+            "bugis": "Jaji ri essoéwé tenniya ritarima tebbusang polé ri iko nenniya tenniya to polé ri tau-tau kafiré. Onrommu iyanaritu naraka. Iyanaé onro' pallindungammu. Nenniya iyanaé onro' lisu' iya pinih majaé.",
+            "jawa": "Mila ing dinten punika boten dipuntampi tebusan saking panjenengan sami lan boten ugi saking tiyang-tiyang kafir. Papan panjenengan sami inggih punika neraka. Punika papan pangungsen panjenengan sami. Lan punika papan wangsul ingkang paling awon.",
+            "madura": "Mangka è arè ka'ḍinto ta' ètarèma tebbusan dhâri ba'na sareng ta' kèya dhâri orèng-orèng kafir. Kennengnganna ba'na panèka naraka. Ka'ḍinto kennengngan pangungsiyanna ba'na. Sareng ka'ḍinto kennengngan abâli sè palèng jahât.",
+            "minangkabau": "Mako pado hari ko indak ditarimo tabusan dari kalian dan indak pulo dari urang-urang kafir. Tampek kalian iyolah naroko. Dialah tampek balinduang kalian. Dan inyo adolah sajahat-jahat tampek kambali.",
+            "sunda": "Ku kituna dina poé ieu teu ditarima tebusan ti maranéh, jeung teu kitu ogé ti jalma-jalma kafir. Tempat maranéh nyaéta naraka. Éta téh tempat pangungsian maranéh. Jeung éta téh tempat balik anu pangawonna."
+          }
+        },
+        {
+          "arab": "أَلَمْ يَأْنِ لِلَّذِينَ ءَامَنُوٓا۟ أَن تَخْشَعَ قُلُوبُهُمْ لِذِكْرِ ٱللَّهِ وَمَا نَزَلَ مِنَ ٱلْحَقِّ وَلَا يَكُونُوا۟ كَٱلَّذِينَ أُوتُوا۟ ٱلْكِتَٰبَ مِن قَبْلُ فَطَالَ عَلَيْهِمُ ٱلْأَمَدُ فَقَسَتْ قُلُوبُهُمْ ۖ وَكَثِيرٌۭ مِّنْهُمْ فَٰسِقُونَ",
+          "ayah": 16,
+          "translations": {
+            "bali": "Napike dereng rauh wekdalipun kangge jadma-jadma sane pracaya, mangda kayunipun tunduk rikala eling ring Ida Sang Hyang Widi Wasa miwah ring kabeneran sane sampun tedun (ring ipun), miwah sampunang ipun kadi jadma-jadma sane sadurungnyane sampun katedunang Al Kitab ring ipun, raris sampun sue masa sane panjang ring ipun raris kayunipun dados keras. Miwah akehan ring pantaran ipun punika jadma-jadma sane fasik.",
+            "bugis": "Dé'napa nalettu wettunna untu' tau-taué iya mateppe'é, sollanna atinna matunru ri wettunna maéngngerangngi Puang Alla Ta'ala nenniya ri atongenngé iya puraé monno' (ri iyaé), nenniya aja'na iyaé mancaji pada-pada tau-taué iya rioloé puraé ripaénréngngi Al Kitab ri iyaé, nanappa puraé mallusu wettu iya malampé'é ri iyaé nanappa atinna mancaji makarras. Nenniya maégaé ri tengnganna iyanaritu tau-taué iya pasik'é.",
+            "jawa": "Menapa dereng dugi wekdalipun kangge tiyang-tiyang ingkang iman, supados manahipun tunduk nalika emut Allah lan dhateng kabeneran ingkang sampun mandhap (dhumateng piyambakipun), lan sampun ngantos piyambakipun kados tiyang-tiyang ingkang sadèrèngipun sampun dipunturuni Al Kitab dhumateng piyambakipun, lajeng sampun langkung mangsa ingkang panjang tumrap piyambakipun lajeng manahipun dados atos. Lan kathahipun wonten ing antawisipun punika tiyang-tiyang ingkang fasik.",
+            "madura": "Apa ghi' ta' dâteng bâktona kaangghuy orèng-orèng sè iman, sopajâ atèna tondo' nalèka ènga' ka Allah sareng ka kabhenderan sè ampon toron (ka rèng-orèng jârèya), sareng ja' rèng-orèng jârèya dhâddhi akadi orèng-orèng sè sabellunna ampon ètoronaghi Al Kitab ka rèng-orèng jârèya, samaren ampon abit masana è attassa rèng-orèng jârèya lajhu atèna dhâddhi kerras. Sareng kabânnya'an è antarana rèng-orèng jârèya panèka orèng-orèng sè fasik.",
+            "minangkabau": "Balun koh datang wakatu bagi urang-urang nan baiman, untuak tunduak hati inyo maingek Allah dan kapado kabananaran nan alah turun (kapado inyo), dan janlah inyo sarupo urang-urang nan sabaluinnyo alah diturunkan Al Kitab kapadonyo, kamudian balalu lah maso nan panjang ateh inyo lalu hati inyo manjadi kareh. Dan kabanyakan di antaro inyo adolah urang-urang nan fasik.",
+            "sunda": "Naha can datang waktuna pikeun jalma-jalma anu iman, sangkan haté maranéhna tunduk nalika nginget Allah jeung kana kabeneran anu geus turun (ka maranéhna), jeung ulah maranéhna jadi kawas jalma-jalma anu saméméhna geus diturunkeun Al Kitab ka maranéhna, tuluy geus lila mangsana ka maranéhna, tuluy haté maranéhna jadi heuras. Jeung lolobana di antara maranéhna téh jalma-jalma anu fasik."
+          }
+        },
+        {
+          "arab": "ٱعْلَمُوٓا۟ أَنَّ ٱللَّهَ يُحْىِ ٱلْأَرْضَ بَعْدَ مَوْتِهَا ۚ قَدْ بَيَّنَّا لَكُمُ ٱلْءَايَٰتِ لَعَلَّكُمْ تَعْقِلُونَ",
+          "ayah": 17,
+          "translations": {
+            "bali": "Uninga semeton mungguing sawiakti Ida Sang Hyang Widi Wasa nguripang gumi sasampun pejahipun. Sawiakti Titiang sampun njelaskang ring semeton cihna-cihna (kagungan Titiang) mangda semeton mikayunang.",
+            "bugis": "Issengngi makkeda sitongenna Puang Alla Ta'ala mappatuwoi linoé purana maténa. Sitongenna Ikki' puraé pappakattai ri iko talla-talla (appunnang Ikki') sollanna iko mappikkiriki.",
+            "jawa": "Sumerepa panjenengan sami bilih saestunipun Allah nguripaken bumi sasampunipun pejahipun. Saestunipun Ingsun sampun njlentrehaken dhumateng panjenengan sami tandha-tandha (kagungan Ingsun) supados panjenengan sami mikiraken.",
+            "madura": "Onèngè ba'na jhâ' saongghuna Allah ngodhikaghi bumé saamponna matèna. Saongghuna Sèngko' ampon ajellassaghi ka ba'na tora-tora (kagungan Sèngko') sopajâ ba'na mèkkèrè.",
+            "minangkabau": "Katahuilah dek kalian bahaso sasungguahnyo Allah manghiduikan bumi sasudah matinyo. Sasungguahnyo Kami alah manjalehan kapado kalian tando-tando (kabesaran Kami) supayo kalian mamikirkannyo.",
+            "sunda": "Nyaho maranéh, saéstuna Allah ngahirupkeun bumi sanggeus maotna. Saéstuna Kami geus ngajelaskeun ka maranéh tanda-tanda (kagungan Kami) sangkan maranéh mikirkeunana."
+          }
+        },
+        {
+          "arab": "إِنَّ ٱلْمُصَّدِّقِينَ وَٱلْمُصَّدِّقَٰتِ وَأَقْرَضُوا۟ ٱللَّهَ قَرْضًا حَسَنًۭا يُضَٰعَفُ لَهُمْ وَلَهُمْ أَجْرٌۭ كَرِيمٌۭ",
+          "ayah": 18,
+          "translations": {
+            "bali": "Sawiakti jadma-jadma sane mbenarang (Ida Sang Hyang Widi Wasa miwah Utusan Ida), baik lanang miwah istri, miwah sane nyampilang ring Ida Sang Hyang Widi Wasa sampil sane becik, tamtu pacang kalipat-gandahang (pambayaranipun) ring ipun; miwah kangge ipun pahala sane akeh.",
+            "bugis": "Sitongenna tau-taué iya mappatongengngi (Puang Alla Ta'ala nenniya Suro-Na), muwi orowené muwi makkunraié, nenniya iya mappindrangngi ri Puang Alla Ta'ala indrangngé iya makessingngé, tanettu lolongengngi ripallipak-gandai (pabbayaranna) ri iyaé; nenniya untu' iyaé pappala iya maégaé.",
+            "jawa": "Saestunipun tiyang-tiyang ingkang mbeneraken (Allah lan Utusanipun), saos kakung saos estri, lan ingkang nyampilaken dhumateng Allah sampilian ingkang saé, tamtu badhé dipunlipat-gandakaken (pambayaranipun) dhumateng piyambakipun; lan kangge piyambakipun ganjaran ingkang kathah.",
+            "madura": "Saongghuna orèng-orèng sè ngabhenderaghi (Allah sareng Rosul-Na), bhâi' lakè' otabâ binè', sareng sè nginjâmaghi ka Allah injâmman sè bhâghus, tanto bakal èlipet-gândhâ'aghi (pambâjârânna) ka rèng-orèng jârèya; sareng kaangghuy rèng-orèng jârèya gânjhârân sè bânnya'.",
+            "minangkabau": "Sasungguahnyo urang-urang nan mambanarkan (Allah dan Rasul-Nyo), baik laki-laki maupun padusi, dan maminjamkan kapado Allah pinjaman nan rancak, niscaya akan dilipak-gandokan (pambayarannyo) kapado inyo; dan bagi inyo pahalo nan banyak.",
+            "sunda": "Saéstuna jalma-jalma anu ngabenerkeun (Allah jeung Rosul-Na), boh lalaki boh awéwé, jeung anu nginjaman ka Allah injaman anu hadé, tangtu bakal dilipet-gandakeun (pangbayaranna) ka maranéhna; jeung pikeun maranéhna ganjaran anu gedé."
+          }
+        },
+        {
+          "arab": "وَٱلَّذِينَ ءَامَنُوا۟ بِٱللَّهِ وَرُسُلِهِۦٓ أُو۟لَٰٓئِكَ هُمُ ٱلصِّدِّيقُونَ ۖ وَٱلشُّهَدَآءُ عِندَ رَبِّهِمْ لَهُمْ أَجْرُهُمْ وَنُورُهُمْ ۖ وَٱلَّذِينَ كَفَرُوا۟ وَكَذَّبُوا۟ بِـَٔايَٰتِنَآ أُو۟لَٰٓئِكَ أَصْحَٰبُ ٱلْجَحِيمِ",
+          "ayah": 19,
+          "translations": {
+            "bali": "Miwa jadma-jadma sane pracaya ring Ida Sang Hyang Widi Wasa miwah ring Utusan Ida, ipun punika jadma-jadma Shiddiqin miwah jadma-jadma sane dados saksi ring sisi Pangeran ipun. Kangge ipun pahala miwah cahyanipun. Miwah jadma-jadma sane kafir miwah sane maibehang ayat-ayat Titiang, ipun punika panggeni-panggeni neraka.",
+            "bugis": "Nenniya tau-taué iya mateppe'é ri Puang Alla Ta'ala nenniya ri Suro-Na, iyaé iyanaritu tau-tau Shiddiqin nenniya tau-taué iya mancaji sabbi ri sisi Puwanna. Untu' iyaé pappala nenniya cahayaé. Nenniya tau-taué iya kapiré nenniya iya mallisui aya'-aya' Ikki', iyaé iyanaritu pangonro'-pangonro' naraka.",
+            "jawa": "Lan tiyang-tiyang ingkang iman dhumateng Allah lan dhumateng Utusanipun, piyambakipun punika tiyang-tiyang Shiddiqin lan tiyang-tiyang ingkang dados saksi wonten ing ngarsanipun Pangeranipun. Kangge piyambakipun ganjaran lan cahyanipun. Lan tiyang-tiyang ingkang kafir lan maibenaken ayat-ayat Ingsun, piyambakipun punika panggeni-panggeni neraka.",
+            "madura": "Sareng orèng-orèng sè iman ka Allah sareng ka Rosul-Na, rèng-orèng jârèya panèka orèng-orèng Shiddiqin sareng orèng-orèng sè dhâddhi saksi è sisi Pangèranna. Kaangghuy rèng-orèng jârèya gânjhârân sareng cahayana. Sareng orèng-orèng sè kafir sareng ngabhusè'aghi ayat-ayat Sèngko', rèng-orèng jârèya panèka pangonè-pangonè naraka.",
+            "minangkabau": "Dan urang-urang nan baiman kapado Allah dan Rasul-Nyo, inyo itulah urang-urang Shiddiqin dan urang-urang nan manjadi saksi di sisi Tuhan inyo. Bagi inyo pahalo dan cahayo inyo. Dan urang-urang nan kafir dan mandustokan ayat-ayat Kami, inyo itulah panghuni-panghuni naroko.",
+            "sunda": "Jeung jalma-jalma anu iman ka Allah jeung ka Rosul-Na, maranéhna téh jalma-jalma anu bener pisan jeung jalma-jalma anu jadi saksi di sisi Pangeran maranéhna. Pikeun maranéhna ganjaran jeung cahaya maranéhna. Jeung jalma-jalma anu kafir jeung ngabohongkeun ayat-ayat Kami, maranéhna téh pangeusi-pangeusi naraka."
+          }
+        },
+        {
+          "arab": "ٱعْلَمُوٓا۟ أَنَّمَا ٱلْحَيَوٰةُ ٱلدُّنْيَا لَعِبٌۭ وَلَهْوٌۭ وَزِينَةٌۭ وَتَفَاخُرٌۢ بَيْنَكُمْ وَتَكَاثُرٌۭ فِى ٱلْأَمْوَٰلِ وَٱلْأَوْلَٰدِ ۖ كَمَثَلِ غَيْثٍ أَعْجَبَ ٱلْكُفَّارَ نَبَاتُهُۥ ثُمَّ يَهِيجُ فَتَرَىٰهُ مُصْفَرًّۭا ثُمَّ يَكُونُ حُطَٰمًۭا ۖ وَفِى ٱلْءَاخِرَةِ عَذَابٌۭ شَدِيدٌۭ وَمَغْفِرَةٌۭ مِّنَ ٱللَّهِ وَرِضْوَٰنٌۭ ۚ وَمَا ٱلْحَيَوٰةُ ٱلدُّنْيَآ إِلَّا مَتَٰعُ ٱلْغُرُورِ",
+          "ayah": 20,
+          "translations": {
+            "bali": "Uninga, mungguing sawiakti kauripan jagat puniki wantah dolanan miwah sawiji sane ngalaliang, pepayasan miwah sami ngagungang ring pantaran semeton, miwah sami nglobahang akehipun arta miwah pianak, kadi ujan sane tetanduranipun ngawe kagum ring para petani; raris tetanduran punika dados garing, raris semeton nyingakin warninipun kuning, raris dados ajur. Miwah ring akherat (benjang) wenten siksa sane abot miwah pangampura saking Ida Sang Hyang Widi Wasa miwah karidhan Ida. Miwah kauripan jagat puniki nenten sios wantah kasanengan sane nipu.",
+            "bugis": "Issengngi, makkeda sitongenna atuoang linoéwé bawangngi pakkare-kareangngé nenniya sésu'é iya mappalupaié, pappasengngé nenniya massompo ri tengngammu, sibawa massilobai maégana arta nenniya ana', pada-pada bosi iya tanet-tanettanna mappakagummai para pattanung; nanappa tanet-tanettanna mancaji marakko, nanappa muitai warnanna macuningngé, nanappa mancaji ancru. Nenniya ri aherak'é (matu) engka paccalla iya mattette'é nenniya pappammase polé ri Puang Alla Ta'ala sibawa karidha'-Na. Nenniya atuoang linoéwé tenniya sellaingngé bawangngi asennangngé iya mannippui.",
+            "jawa": "Sumerepa, bilih saestunipun gesang ing donya punika namung dolanan lan sawijining ingkang nglalenaken, pepaes lan sami gumunggung wonten ing antawis panjenengan sami sarta sami ngagungaken kathahing bandha lan putra, kados jawah ingkang tetanemanipun damel kagum dhateng para tani; lajeng tetaneman wau dados garing, lajeng panjenengan sami sumerep warninipun kuning, lajeng dados ajur. Lan ing akherat (mangke) wonten siksa ingkang awrat lan pangapunten saking Allah sarta karidhanipun. Lan gesang ing donya punika boten sanes namung kesenengan ingkang nipu.",
+            "madura": "Onèngè, jhâ' saongghuna kaodhi'ân dhunnya ka'ḍinto namong pamaènan sareng sè ngalalèaghi, paparès sareng asombong è antarana ba'na, sarta alobâ'aghi bhânnya'na arta sareng ana', akadi ojân sè tanemmanna matak kagum ka para patani; samaren tanemmanna dhâddhi kerrèng, sareng ba'na ngoladi warnana konèng, samaren dhâddhi ancur. Sareng è akhèrat (sè bhâkal dâteng) bâdâ siksaan sè berrâ' sareng pangampora dhâri Allah sarta karidhâ'an-Na. Sareng kaodhi'ân dhunnya ka'ḍinto ta' laèn namong kasennengngan sè nipu.",
+            "minangkabau": "Katahuilah, bahaso sasungguahnyo kahidupan dunio ko hanyolah parmainan dan sasuatu nan malalaikan, parhiasan dan bamegah-megah di antaro kalian sarato babangga-banggaan tantang banyaknyo harato dan anak, sarupo ujan nan tanaman-tanamannyo mangagumkan para patani; kamudian tanaman itu manjadi kariang, dan kalian liek warnonyo kuniang, kamudian manjadi ancua. Dan di akhiraik (nanti) ado azab nan kareh dan ampunan dari Allah sarato karidhaan-Nyo. Dan kahidupan dunio ko indak lain hanyolah kasanangan nan manipu.",
+            "sunda": "Nyaho maranéh, saéstuna kahirupan dunya ieu téh ngan saukur kaulinan jeung hal anu ngalalikeun, paparén jeung silih agulkeun di antara maranéh, sarta silih lobakeun ngeunaan lobana harta jeung anak, sapertos hujan anu pepelakanana matak kagum ka para patani; tuluy pepelakanana jadi garing, tuluy maranéh ningali warnana konéng, tuluy jadi ancur. Jeung di ahérat (engké) aya siksaan anu beurat jeung pangampura ti Allah sarta karidhaan-Na. Jeung kahirupan dunya ieu téh teu lian ti karesep anu nipu."
+          }
+        },
+        {
+          "arab": "سَابِقُوٓا۟ إِلَىٰ مَغْفِرَةٍۢ مِّن رَّبِّكُمْ وَجَنَّةٍ عَرْضُهَا كَعَرْضِ ٱلسَّمَآءِ وَٱلْأَرْضِ أُعِدَّتْ لِلَّذِينَ ءَامَنُوا۟ بِٱللَّهِ وَرُسُلِهِۦ ۚ ذَٰلِكَ فَضْلُ ٱللَّهِ يُؤْتِيهِ مَن يَشَآءُ ۚ وَٱللَّهُ ذُو ٱلْفَضْلِ ٱلْعَظِيمِ",
+          "ayah": 21,
+          "translations": {
+            "bali": "Sami malomba semeton ring (molihang) pangampura saking Pangeran semeton miwah suarga sane linggahipun salingkung langit miwah gumi, sane sampun kasiagayang kangge jadma-jadma sane pracaya ring Ida Sang Hyang Widi Wasa miwah ring Utusan-Utusan Ida. Punika karunia Ida Sang Hyang Widi Wasa, kapica ring sira sane kakarsayang. Miwah Ida Sang Hyang Widi Wasa madue karunia sane ageng.",
+            "bugis": "Massibalomba iko ri (lolongengngi) pappammase polé ri Puwammu nenniya suruga iya luwana pada luwana langié nenniya linoé, iya puraé risadiyai untu' tau-taué iya mateppe'é ri Puang Alla Ta'ala nenniya ri Suro-suro-Na. Iyanaé karunia Puang Alla Ta'ala, riwéréngngi ri niga iya maéloina. Nenniya Puang Alla Ta'ala mappunnai karunia iya maloppoé.",
+            "jawa": "Sami balomba panjenengan sami dhateng (pikantuk) pangapunten saking Pangeran panjenengan sami lan suwarga ingkang wiyaripun sawiyar langit lan bumi, ingkang sampun dipunsamektakaken kangge tiyang-tiyang ingkang iman dhumateng Allah lan dhumateng Utusan-Utusanipun. Punika karunia Allah, dipunparingaken dhumateng sinten ingkang dipunkersakaken. Lan Allah kagungan karunia ingkang ageng.",
+            "madura": "Pabalap ba'na ka (maollè) pangampora dhâri Pangèran ba'na sareng sowargâ sè lowassa salowas langngè' sareng bumé, sè ampon èsadhiyâ'aghi kaangghuy orèng-orèng sè iman ka Allah sareng ka Rosul-rosul-Na. Ka'ḍinto karunia Allah, èparèngaghi ka sapa bhâi sè èkarep-Na. Sareng Allah andhi' karunia sè rajâ.",
+            "minangkabau": "Balomba-lombalah kalian kapado (mandapekkan) ampunan dari Tuhan kalian dan sarugo nan luehnyo salueh langik dan bumi, nan disadioan bagi urang-urang nan baiman kapado Allah dan Rasul-rasul-Nyo. Itulah karunio Allah, dibarikan-Nyo kapado siapo nan dikahandaki-Nyo. Dan Allah mampunyoi karunio nan gadang.",
+            "sunda": "Pabalap-lomba maranéh kana (meunangkeun) pangampura ti Pangeran maranéh jeung surga anu legana salega langit jeung bumi, anu geus disadiakeun pikeun jalma-jalma anu iman ka Allah jeung ka Rosul-rosul-Na. Éta téh karunia Allah, dipaparinkeun-Na ka saha waé anu dikehendaki-Na. Jeung Allah mibanda karunia anu gedé."
+          }
+        },
+        {
+          "arab": "مَآ أَصَابَ مِن مُّصِيبَةٍۢ فِى ٱلْأَرْضِ وَلَا فِىٓ أَنفُسِكُمْ إِلَّا فِى كِتَٰبٍۢ مِّن قَبْلِ أَن نَّبْرَأَهَآ ۚ إِنَّ ذَٰلِكَ عَلَى ٱللَّهِ يَسِيرٌۭ",
+          "ayah": 22,
+          "translations": {
+            "bali": "Nenten wenten asiki musibah kemawon sane nimpa ring gumi miwah (nenten taler) ring raga semeton padidi, sajabaning sampun katulis ring kitab (Lauhul Mahfuzh) sadurung Titiang nitahang. Sawiakti sane kadi punika punika gampil kangge Ida Sang Hyang Widi Wasa.",
+            "bugis": "Dé' gaga séddi musiba muwi iya mattama' ri linoé nenniya (tenniya to) ri alé'mu, sangadinna puraé riyokki' ri laleng kitta' (Lauhul Mahfuzh) riolo ri Ikki' pancaji'i. Sitongenna iya makkuwairo iyanaritu magampangngi ri Puang Alla Ta'ala.",
+            "jawa": "Boten wonten satunggal musibah kemawon ingkang tumiba wonten ing bumi lan (boten ugi) wonten ing dhiri panjenengan sami piyambak, kajawi sampun katulis wonten ing kitab (Lauhul Mahfuzh) sadèrèngipun Ingsun nitahaken. Saestunipun ingkang mekaten punika gampil kangge Allah.",
+            "madura": "Tadâ' settong mosibâ bhâi sè nèmpa è bumé sareng (ta' kèya) è abâ'na dibi', kajhâbâ ampon katoles è dâlem kitab (Lauhul Mahfuzh) sabellunna Sèngko' nyèpta'aghi. Saongghuna sè kadhikâ jârèya panèka ghâmpang kaangghuy Allah.",
+            "minangkabau": "Indak ado ciek musibah pun nan manimpo di bumi dan (indak pulo) pado diri kalian surang, malainkan alah tatulih dalam kitab (Lauhul Mahfuzh) sabaluin Kami manciptakannyo. Sasungguahnyo nan damikian itu adolah mudah bagi Allah.",
+            "sunda": "Euweuh hiji musibah ogé anu nimpa di bumi jeung (teu kitu ogé) kana diri maranéh sorangan, iwal ti geus katulis dina kitab (Lauhul Mahfuzh) saméméh Kami nyiptakeunana. Saéstuna hal kitu téh gampang pikeun Allah."
+          }
+        },
+        {
+          "arab": "لِّكَيْلَا تَأْسَوْا۟ عَلَىٰ مَا فَاتَكُمْ وَلَا تَفْرَحُوا۟ بِمَآ ءَاتَىٰكُمْ ۗ وَٱللَّهُ لَا يُحِبُّ كُلَّ مُخْتَالٍۢ فَخُورٍ",
+          "ayah": 23,
+          "translations": {
+            "bali": "(Titiang njelaskang sane kadi punika) mangda semeton sampunang sedih ring napi sane ical saking semeton, miwah mangda semeton sampunang bingah sanget ring napi sane kapica ring semeton. Miwah Ida Sang Hyang Widi Wasa nenten seneng ring saben jadma sane sombong miwah ngagungang raga.",
+            "bugis": "(Ikki' pappakattai iya makkuwairo) sollanna iko aja' musussa'i aga iya luppui polé ri iko, nenniya sollanna iko aja' mumarennu senna'i ri aga iya riwéréngngi ri iko. Nenniya Puang Alla Ta'ala tenniya namasennangi tungke tau iya sompongngé nenniya mappakalebbi aléna.",
+            "jawa": "(Ingsun njlentrehaken ingkang mekaten punika) supados panjenengan sami sampun ngantos susah tumrap punapa ingkang ical saking panjenengan sami, lan supados panjenengan sami sampun ngantos bingah sanget tumrap punapa ingkang dipunparingaken dhumateng panjenengan sami. Lan Allah boten remen dhumateng saben tiyang ingkang sombong lan ngagungaken dhiri.",
+            "madura": "(Sèngko' ajellassaghi sè kadhikâ jârèya) sopajâ ba'na ja' sossa atè dâ' pa-apah sè lopot dhâri ba'na, sareng sopajâ ba'na ja' talalu ghumbirâ dâ' pa-apah sè èparèngaghi ka ba'na. Sareng Allah ta' kasokan ka sabbhân orèng sè sombong sareng ngagungaghi abâ'na dibi'.",
+            "minangkabau": "(Kami jalehan nan damikian itu) supayo kalian jan basusah hati tahadok apo nan luput dari kalian, dan supayo kalian jan talalu gembira tahadok apo nan dibarikan-Nyo kapado kalian. Dan Allah indak manyukoi satiok urang nan sombong dan mambanggakan diri.",
+            "sunda": "(Kami ngajelaskeun hal kitu) sangkan maranéh ulah susah kana naon anu leungit ti maranéh, jeung sangkan maranéh ulah kabina-bina gumbira kana naon anu dipaparinkeun-Na ka maranéh. Jeung Allah teu resep ka unggal jalma anu sombong tur ngagungkeun diri."
+          }
+        },
+        {
+          "arab": "ٱلَّذِينَ يَبْخَلُونَ وَيَأْمُرُونَ ٱلنَّاسَ بِٱلْبُخْلِ ۗ وَمَن يَتَوَلَّ فَإِنَّ ٱللَّهَ هُوَ ٱلْغَنِىُّ ٱلْحَمِيدُ",
+          "ayah": 24,
+          "translations": {
+            "bali": "(Inggih punika) jadma-jadma sane medit miwah ngutus manusa matindak medit. Miwah sira sane minger (saking perintah-perintah Ida Sang Hyang Widi Wasa), mila sawiakti Ida Sang Hyang Widi Wasa, Ida punika sane Maha Sugih miwah Maha Terpuji.",
+            "bugis": "(Iyanaritu) tau-taué iya makikkiri' nenniya iya massuro taué mappogau' makikkiri'. Nenniya niga iya massu'i (polé ri parénta-parénta Puang Alla Ta'ala), jaji sitongenna Puang Alla Ta'ala, Aléna iyanaritu iya Maha Sugihngé nenniya Maha Ripujié.",
+            "jawa": "(Inggih punika) tiyang-tiyang ingkang medit lan ngutus manungsa tumindak medit. Lan sinten ingkang minger (saking perintah-perintah Allah), mila saestunipun Allah, Panjenenganipun punika Ingkang Maha Sugih lan Maha Terpuji.",
+            "madura": "(Ka'ḍinto) orèng-orèng sè kèkkèr sareng marènta orèng-orèng aghâbây kèkkèr. Sareng pa-sapa sè abâli' (dhâri parènta-parènta Allah), mangka saongghuna Allah, Ajunan panèka Sè Maha Soghih sareng Maha Tarpuji.",
+            "minangkabau": "(Iyolah) urang-urang nan kikia dan manyuruah manusia babuek kikia. Dan barangsiapo nan bapaliang (dari parintah-parintah Allah), mako sasungguahnyo Allah, Inyo-lah Nan Maha Kayo dan Maha Tapuji.",
+            "sunda": "(Nyaéta) jalma-jalma anu korét jeung nitah jalma-jalma sina korét. Jeung sing saha anu malik (tina paréntah-paréntah Allah), mangka saéstuna Allah, Mantenna téh anu Maha Beunghar tur Maha Terpuji."
+          }
+        },
+        {
+          "arab": "لَقَدْ أَرْسَلْنَا رُسُلَنَا بِٱلْبَيِّنَٰتِ وَأَنزَلْنَا مَعَهُمُ ٱلْكِتَٰبَ وَٱلْمِيزَانَ لِيَقُومَ ٱلنَّاسُ بِٱلْقِسْطِ ۖ وَأَنزَلْنَا ٱلْحَدِيدَ فِيهِ بَأْسٌۭ شَدِيدٌۭ وَمَنَٰفِعُ لِلنَّاسِ وَلِيَعْلَمَ ٱللَّهُ مَن يَنصُرُهُۥ وَرُسُلَهُۥ بِٱلْغَيْبِ ۚ إِنَّ ٱللَّهَ قَوِىٌّ عَزِيزٌۭ",
+          "ayah": 25,
+          "translations": {
+            "bali": "Sawiakti Titiang sampun ngutus utusan-utusan Titiang antuk makta bukti-bukti sane nyata, miwah Titiang sampun nurunang sareng ipun Al Kitab miwah timbangan (kaadilan) mangda manusa prasida nglaksanayang kaadilan. Miwah Titiang nitahang wesi sane ring lebetipun wenten kakuwatan sane ageng miwah maneka manfaat kangge manusa, (mangda ipun nganggen wesi punika) miwah mangda Ida Sang Hyang Widi Wasa uning sira sane nulungin (agami)-Nipun miwah utusan-utusanipun, padahal Ida Sang Hyang Widi Wasa nenten kacingak. Sawiakti Ida Sang Hyang Widi Wasa Maha Kuat miwah Maha Prakosa.",
+            "bugis": "Sitongenna Ikki' puraé massuro suro-suro Ikki' sibawa mabbawa bukti-bukti iya mannassai, nenniya Ikki' puraé paénréngngi massitiro iyaé Al Kitab nenniya timbangan (kaadilan) sollanna taué ulléi mappogau'i kaadilan. Nenniya Ikki' pancaji'i bessi iya ri lalengngé engka awwatangngé iya marajangngé nenniya maéga manfaat untu' taué, (sollanna iyaé mappakéi bessiéro) nenniya sollanna Puang Alla Ta'ala missengngi niga iya mattulungi (agama)-Na nenniya suro-suro-Na, padahal Puang Alla Ta'ala tenniya riita. Sitongenna Puang Alla Ta'ala Maha Kowaté nenniya Maha Perkasa.",
+            "jawa": "Saestunipun Ingsun sampun ngutus utusan-utusan Ingsun kanthi mbeta bukti-bukti ingkang nyata, lan Ingsun sampun nurunaken sesarengan kaliyan piyambakipun Al Kitab lan timbangan (kaadilan) supados manungsa saged nindakaken kaadilan. Lan Ingsun nitahaken wesi ingkang wonten ing lebetipun wonten kakiyatan ingkang ageng lan maneka manfaat kangge manungsa, (supados piyambakipun ngginakaken wesi wau) lan supados Allah nguningani sinten ingkang nulungi (agami)-Nipun lan utusan-utusanipun, mangka Allah boten dipuntingali. Saestunipun Allah Maha Kiyat lan Maha Prakosa.",
+            "madura": "Saongghuna Sèngko' ampon ngotos rosul-rosul Sèngko' kalabân ngabâ bukti-bukti sè nyata, sareng Sèngko' ampon noronaghi abâreng rèng-orèng jârèya Al Kitab sareng timbangan (kaadilan) sopajâ manossa bisa ngalakonè kaadilan. Sareng Sèngko' nyèpta'aghi bessè sè è dâlemna bâdâ kakowadhân sè rajâ sareng bânnya' manfa'at kaangghuy manossa, (sopajâ rèng-orèng jârèya ngangghuy bessè jârèya) sareng sopajâ Allah onèng sapa sè nolong (agâma)-Na sareng rosul-rosul-Na, padâ'âl Allah ta' èoladi. Saongghuna Allah Maha Kowat sareng Maha Perkasa.",
+            "minangkabau": "Sasungguahnyo Kami alah mautuih rasul-rasul Kami jo mambao bukti-bukti nan nyata, dan Kami alah manurunkan basamo inyo Al Kitab dan timbangan (kaadilan) supayo manusia dapek malaksanakan kaadilan. Dan Kami ciptakan basi nan padonyo tadapek kakuatan nan hebat dan babagai manfaat bagi manusia, (supayo inyo mampargunoan basi itu) dan supayo Allah manjago siapo nan manolong (agamo)-Nyo dan rasul-rasul-Nyo, padahal Allah indak dicaliak dek inyo. Sasungguahnyo Allah Maha Kuaik dan Maha Perkasa.",
+            "sunda": "Saéstuna Kami geus ngutus rosul-rosul Kami kalayan mawa bukti-bukti anu nyata, jeung Kami geus nurunkeun babarengan jeung maranéhna Al Kitab jeung timbangan (kaadilan) sangkan manusa bisa ngalaksanakeun kaadilan. Jeung Kami nyiptakeun beusi anu di jerona aya kakuatan anu hebat jeung rupa-rupa manfaat pikeun manusa, (sangkan maranéhna ngagunakeun beusi éta) jeung sangkan Allah uninga saha anu nulungan (agama)-Na jeung rosul-rosul-Na, padahal Allah teu katingali ku manéhna. Saéstuna Allah Maha Kuat tur Maha Perkasa."
+          }
+        },
+        {
+          "arab": "وَلَقَدْ أَرْسَلْنَا نُوحًۭا وَإِبْرَٰهِيمَ وَجَعَلْنَا فِى ذُرِّيَّتِهِمَا ٱلنُّبُوَّةَ وَٱلْكِتَٰبَ ۖ فَمِنْهُم مُّهْتَدٍۢ ۖ وَكَثِيرٌۭ مِّنْهُمْ فَٰسِقُونَ",
+          "ayah": 26,
+          "translations": {
+            "bali": "Miwa sawiakti Titiang sampun ngutus Nuh miwah Ibrahim, miwah Titiang dadosang ring turunannipun kekalih punika kanabian miwah Al Kitab; mila ring pantaran ipun wenten sane nampi pitutur, miwah akeh ring pantaran ipun fasik.",
+            "bugis": "Nenniya sitongenna Ikki' puraé massuro Nuh nenniya Ibrahim, nenniya Ikki' paénréngngi ri wija-wijanna kaduwanna kanabiyang nenniya Al Kitab; jaji ri tengnganna engka iya tarimai pappatuju', nenniya maéga ri tengnganna pasik'é.",
+            "jawa": "Lan saestunipun Ingsun sampun ngutus Nuh lan Ibrahim, lan Ingsun dadosaken dhumateng turunipun kekalihipun kanabian lan Al Kitab; mila wonten ing antawisipun wonten ingkang nampi pituduh, lan kathah wonten ing antawisipun fasik.",
+            "madura": "Sareng saongghuna Sèngko' ampon ngotos Nuh sareng Ibrahim, sareng Sèngko' dhâddhiaghi ka toronanna kaduwâ'na kanabian sareng Al Kitab; mangka è antarana rèng-orèng jârèya bâdâ sè narèma pettodhu, sareng bânnya' è antarana rèng-orèng jârèya fasik.",
+            "minangkabau": "Dan sasungguahnyo Kami alah mautuih Nuh dan Ibrahim, dan Kami jadikan kapado katurunan kaduonyo kanabian dan Al Kitab; mako di antaro inyo ado nan manarimo patunjuak, dan banyak di antaro inyo fasik.",
+            "sunda": "Jeung saéstuna Kami geus ngutus Nuh jeung Ibrahim, jeung Kami jadikeun ka turunan maranéhna duaan kanabian jeung Al Kitab; ku kituna di antara maranéhna aya anu narima pituduh, jeung lolobana di antara maranéhna téh fasik."
+          }
+        },
+        {
+          "arab": "ثُمَّ قَفَّيْنَا عَلَىٰٓ ءَاثَٰرِهِم بِرُسُلِنَا وَقَفَّيْنَا بِعِيسَى ٱبْنِ مَرْيَمَ وَءَاتَيْنَٰهُ ٱلْإِنجِيلَ وَجَعَلْنَا فِى قُلُوبِ ٱلَّذِينَ ٱتَّبَعُوهُ رَأْفَةًۭ وَرَحْمَةًۭ وَرَهْبَانِيَّةً ٱبْتَدَعُوهَا مَا كَتَبْنَٰهَا عَلَيْهِمْ إِلَّا ٱبْتِغَآءَ رِضْوَٰنِ ٱللَّهِ فَمَا رَعَوْهَا حَقَّ رِعَايَتِهَا ۖ فَـَٔاتَيْنَا ٱلَّذِينَ ءَامَنُوا۟ مِنْهُمْ أَجْرَهُمْ ۖ وَكَثِيرٌۭ مِّنْهُمْ فَٰسِقُونَ",
+          "ayah": 27,
+          "translations": {
+            "bali": "Raris Titiang ngiringang ring ungkur ipun antuk utusan-utusan Titiang, miwah Titiang ngiringang (taler) antuk Isa putra Maryam; miwah Titiang ngicen ring ipun Injil, miwah Titiang dadosang ring kayun jadma-jadma sane ngiring ipun rasa santun miwah kasih sayang. Miwah ipun ngada-adang rahbaniyyah, padahal Titiang nenten mewajibang punika ring ipun, sajabaning (ipun padidi sane ngada-adang) mangda ngrereh karidhan Ida Sang Hyang Widi Wasa, raris ipun nenten ngreksa punika antuk pangreksa sane sakudunipun. Mila Titiang ngicen ring jadma-jadma sane pracaya ring pantaran ipun pahalanipun, miwah akeh ring pantaran ipun jadma-jadma sane fasik.",
+            "bugis": "Nanappa Ikki' massusuli ri munrinna sibawa suro-suro Ikki', nenniya Ikki' massusuli (to) sibawa Isa ana'na Maryam; nenniya Ikki' wéréngngi ri aléna Injil, nenniya Ikki' paénréngngi ri laleng atinna tau-taué iya maccowé'i aléna pappasannangngé nenniya pammase. Nenniya iyaé mappada-pada'i rahbaniyyah, padahal Ikki' tenniya pawajibangngiéro ri iyaé, sangadinna (iyaé aléna iya mappada-pada'i) untu' sappai karidha'na Puang Alla Ta'ala, nanappa iyaé tenniya majagaiéro sibawa pajaga iya sitinajai. Jaji Ikki' wéréngngi ri tau-taué iya mateppe'é ri tengnganna pappalanna, nenniya maéga ri tengnganna tau-taué iya pasik'é.",
+            "jawa": "Lajeng Ingsun ngiringaken ing wingkingipun kaliyan utusan-utusan Ingsun, lan Ingsun ngiringaken (ugi) kaliyan Isa putra Maryam; lan Ingsun paring dhumateng piyambakipun Injil, lan Ingsun dadosaken wonten ing manah tiyang-tiyang ingkang ndherek piyambakipun raos santun lan kasih sayang. Lan piyambakipun ngada-adaken rahbaniyyah, mangka Ingsun boten wajibaken punika dhumateng piyambakipun, kajawi (piyambakipun piyambak ingkang ngada-adaken) kangge pados karidhan Allah, lajeng piyambakipun boten ngreksa punika kanthi pangreksan ingkang sakudunipun. Mila Ingsun paring dhumateng tiyang-tiyang ingkang iman wonten ing antawisipun ganjaranipun, lan kathah wonten ing antawisipun tiyang-tiyang ingkang fasik.",
+            "madura": "Samaren Sèngko' ngiringaghi è budi rèng-orèng jârèya kalabân rosul-rosul Sèngko', sareng Sèngko' ngiringaghi (jugâ') kalabân Isa pottra Maryam; sareng Sèngko' marèngaghi ka rèng-orèng jârèya Injil, sareng Sèngko' dhâddhiaghi è dâlem atèna orèng-orèng sè ngèko' rèng-orèng jârèya rasa santun sareng kasih sayang. Sareng rèng-orèng jârèya ngada-aghi rahbaniyyah, padâ'âl Sèngko' ta' majâbbaghi jârèya ka rèng-orèng jârèya, kajhâbâ (rèng-orèng jârèya dibi' sè ngada-aghi) kaangghuy nyarè karidhâ'an Allah, samaren rèng-orèng jârèya ta' ajâgâ jârèya kalabân penjhâgâ'an sè sakodhu. Mangka Sèngko' marèngaghi ka orèng-orèng sè iman è antarana rèng-orèng jârèya gânjhârânna, sareng bânnya' è antarana rèng-orèng jârèya orèng-orèng sè fasik.",
+            "minangkabau": "Kamudian Kami iriangi di balakang inyo jo rasul-rasul Kami, dan Kami iriangi (pulo) jo Isa putra Maryam; dan Kami barikan kapadonyo Injil, dan Kami jadikan dalam hati urang-urang nan mangikuikinyo raso santun dan kasih sayang. Dan inyo mangado-adokan rahbaniyyah, padahal Kami indak mawajibkannyo kapado inyo, tapi (inyo suranglah nan mangado-adokannyo) untuak mancari karidhaan Allah, lalu inyo indak mamaliharo jo pamaliharoan nan samestinyo. Mako Kami barikan kapado urang-urang nan baiman di antaro inyo pahalonyo, dan banyak di antaro inyo urang-urang fasik.",
+            "sunda": "Tuluy Kami ngiringkeun di tukangeun maranéhna ku rosul-rosul Kami, jeung Kami ngiringkeun (ogé) ku Isa putra Maryam; jeung Kami masihan ka manéhna Injil, jeung Kami jadikeun di jero haté jalma-jalma anu nuturkeun manéhna rasa santun jeung kasih sayang. Jeung maranéhna ngada-ngadakeun rahbaniyyah, padahal Kami teu wajibkeun éta ka maranéhna, iwal ti (maranéhna sorangan anu ngada-ngadakeunana) pikeun néangan karidhaan Allah, tuluy maranéhna teu ngajaga éta kalayan pangjagaan anu sakuduna. Ku kituna Kami masihan ka jalma-jalma anu iman di antara maranéhna ganjaran maranéhna, jeung lolobana di antara maranéhna téh jalma-jalma anu fasik."
+          }
+        },
+        {
+          "arab": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱتَّقُوا۟ ٱللَّهَ وَءَامِنُوا۟ بِرَسُولِهِۦ يُؤْتِكُمْ كِفْلَيْنِ مِن رَّحْمَتِهِۦ وَيَجْعَل لَّكُمْ نُورًۭا تَمْشُونَ بِهِۦ وَيَغْفِرْ لَكُمْ ۚ وَٱللَّهُ غَفُورٌۭ رَّحِيمٌۭ",
+          "ayah": 28,
+          "translations": {
+            "bali": "Ih jadma-jadma sane pracaya (ring para utusan), takwaa semeton ring Ida Sang Hyang Widi Wasa miwah pracayaa semeton ring Utusan Ida, tamtu Ida Sang Hyang Widi Wasa pacang ngicen rahmat Ida ring semeton kalih pérangan, miwah dadosang kangge semeton cahya sane antuk cahya punika semeton prasida mamargi miwah Ida ngampura semeton. Miwah Ida Sang Hyang Widi Wasa Maha Pangampura miwah Maha Penyayang.",
+            "bugis": "É tau-taué iya mateppe'é (ri suro-suroé), takwa'ko ri Puang Alla Ta'ala nenniya pateppe'ko ri Suro-Na, tanettu Puang Alla Ta'ala lolongengngi wéréngngi rahmat-Na ri iko duwa bagiyang, nenniya paénréngngi untu' iko cahaya iya sibawa cahayaéro iko ulléi massu'i nenniya Aléna mappammasei iko. Nenniya Puang Alla Ta'ala Maha Pappammase nenniya Maha Panyayang.",
+            "jawa": "He tiyang-tiyang ingkang iman (dhumateng para utusan), takwaa panjenengan sami dhumateng Allah lan imana panjenengan sami dhumateng Utusanipun, tamtu Allah badhé paring rahmatipun dhumateng panjenengan sami kalih pérangan, lan dadosaken kangge panjenengan sami cahya ingkang kanthi cahya wau panjenengan sami saged lumampah lan Panjenenganipun ngapunteni panjenengan sami. Lan Allah Maha Pangapunten lan Maha Penyayang.",
+            "madura": "Hè orèng-orèng sè iman (ka para rosul), takwa ba'na ka Allah sareng iman ba'na ka Rosul-Na, tanto Allah bakal marèngaghi rahmat-Na ka ba'na duwâ' bâgiyân, sareng dhâddhiaghi kaangghuy ba'na cahaya sè kalabân cahaya jârèya ba'na bisa ajhâlân sareng Ajunan ngampora ba'na. Sareng Allah Maha Pangampora sareng Maha Penyayang.",
+            "minangkabau": "Hai urang-urang nan baiman (kapado para rasul), batakwalah kalian kapado Allah dan baimanlah kalian kapado Rasul-Nyo, niscaya Allah mambarikan rahmat-Nyo kapado kalian duo bagian, dan manjadikan untuak kalian cahayo nan jo cahayo itu kalian dapek bajalan dan Inyo mangampuni kalian. Dan Allah Maha Pangampun dan Maha Panyayang.",
+            "sunda": "Hé jalma-jalma anu iman (ka para rosul), takwa maranéh ka Allah jeung iman maranéh ka Rosul-Na, tangtu Allah bakal masihan rahmat-Na ka maranéh dua bagian, jeung ngajadikeun pikeun maranéh cahaya anu ku cahaya éta maranéh bisa leumpang, jeung Mantenna ngampura maranéh. Jeung Allah Maha Pangampura tur Maha Penyayang."
+          }
+        },
+        {
+          "arab": "لِّئَلَّا يَعْلَمَ أَهْلُ ٱلْكِتَٰبِ أَلَّا يَقْدِرُونَ عَلَىٰ شَىْءٍۢ مِّن فَضْلِ ٱللَّهِ ۙ وَأَنَّ ٱلْفَضْلَ بِيَدِ ٱللَّهِ يُؤْتِيهِ مَن يَشَآءُ ۚ وَٱللَّهُ ذُو ٱلْفَضْلِ ٱلْعَظِيمِ",
+          "ayah": 29,
+          "translations": {
+            "bali": "(Titiang nerangang sane kadi punika) mangda ahli Kitab uning mungguing ipun nenten polih akidik kemawon karunia Ida Sang Hyang Widi Wasa (yening ipun nenten pracaya ring Muhammad), miwah mungguing karunia punika wenten ring tangan Ida Sang Hyang Widi Wasa. Ida ngicen karunia punika ring sira sane kakarsayang. Miwah Ida Sang Hyang Widi Wasa madue karunia sane ageng.",
+            "bugis": "(Ikki' pappakattai iya makkuwairo) sollanna ahli Kitab missengngi makkeda iyaé dé' nalolongengngi céddé' muwi karunia Puang Alla Ta'ala (rékko iyaé tenniya mateppe' ri Muhammad), nenniya makkeda karuniaéro iyanaritu ri limanna Puang Alla Ta'ala. Aléna wéréngngi karuniaéro ri niga iya maéloina. Nenniya Puang Alla Ta'ala mappunnai karunia iya maloppoé.",
+            "jawa": "(Ingsun nerangaken ingkang mekaten punika) supados ahli Kitab nguningani bilih piyambakipun boten pikantuk sekedhik kemawon karunia Allah (menawi piyambakipun boten iman dhumateng Muhammad), lan bilih karunia punika wonten ing tangan Allah. Panjenenganipun paring karunia punika dhumateng sinten ingkang dipunkersakaken. Lan Allah kagungan karunia ingkang ageng.",
+            "madura": "(Sèngko' nerangaghi sè kadhikâ jârèya) sopajâ ahli Kitab onèng jhâ' rèng-orèng jârèya ta' ollè sakonni' bhâi karunia Allah (mon rèng-orèng jârèya ta' iman ka Muhammad), sareng jhâ' karunia jârèya panèka bâdâ è tanangnga Allah. Ajunan marèngaghi karunia jârèya ka sapa bhâi sè èkarep-Na. Sareng Allah andhi' karunia sè rajâ.",
+            "minangkabau": "(Kami tarangkan nan damikian itu) supayo ahli Kitab manjago bahaso inyo tiado mandapek saketek pun akan karunio Allah (jikok inyo indak baiman kapado Muhammad), dan bahaso karunio itu adolah di tangan Allah. Inyo mambarikan karunio itu kapado siapo nan dikahandaki-Nyo. Dan Allah mampunyoi karunio nan gadang.",
+            "sunda": "(Kami nerangkeun hal kitu) sangkan ahli Kitab uninga yén maranéhna teu meunang saeutik ogé karunia Allah (lamun maranéhna teu iman ka Muhammad), jeung saéstuna karunia téh aya di leungeun Allah. Mantenna masihan karunia éta ka saha waé anu dikehendaki-Na. Jeung Allah mibanda karunia anu gedé."
+          }
+        }
+      ],
+      "name": "Al-Hadid",
+      "surah": 57
+    }
+  ]
+}

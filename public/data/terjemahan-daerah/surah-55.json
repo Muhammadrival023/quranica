@@ -1,0 +1,948 @@
+{
+  "surahs": [
+    {
+      "surah": 55,
+      "name": "Ar-Rahman",
+      "ayahs": [
+        {
+          "ayah": 1,
+          "arab": "ٱلرَّحْمَٰنُ",
+          "translations": {
+            "sunda": "Anu Maha Welas.",
+            "minangkabau": "Nan Maha Pangasih.",
+            "jawa": "Ingkang Maha Welas.",
+            "madura": "Sè Maha Bellâs.",
+            "bali": "Ida sane kalintang suweca.",
+            "bugis": "Puang maraja akkamasengngé."
+          }
+        },
+        {
+          "ayah": 2,
+          "arab": "عَلَّمَ ٱلْقُرْءَانَ",
+          "translations": {
+            "sunda": "Anjeunna ngajarkeun Al-Qur'an.",
+            "minangkabau": "Dio mangaja-an Al-Qur'an.",
+            "jawa": "Piyambakipun mulangaken Al-Qur'an.",
+            "madura": "Ajunan ngajhâri Al-Qur'an.",
+            "bali": "Ida mulang Al-Qur'an.",
+            "bugis": "Aléna mappaggurui Al-Qur'an."
+          }
+        },
+        {
+          "ayah": 3,
+          "arab": "خَلَقَ ٱلْإِنسَٰنَ",
+          "translations": {
+            "sunda": "Anjeunna nyiptakeun manusa.",
+            "minangkabau": "Dio manciptokan manusia.",
+            "jawa": "Piyambakipun nitahaken manungsa.",
+            "madura": "Ajunan nyèpta'aghi manossa.",
+            "bali": "Ida nyiptayang manusa.",
+            "bugis": "Aléna mancaji tauwé."
+          }
+        },
+        {
+          "ayah": 4,
+          "arab": "عَلَّمَهُ ٱلْبَيَانَ",
+          "translations": {
+            "sunda": "Anjeunna ngajarkeun manusa bisa ngécéskeun (pikiranana).",
+            "minangkabau": "Dio mangaja-an inyo pandai mangecek.",
+            "jawa": "Piyambakipun mulangaken manungsa saged micara (ngandharaken pikiranipun).",
+            "madura": "Ajunan ngajhâri manossa bisa acaca.",
+            "bali": "Ida mulang manusa prasida micara.",
+            "bugis": "Aléna mappaggurui tauwé maccarita."
+          }
+        },
+        {
+          "ayah": 5,
+          "arab": "ٱلشَّمْسُ وَٱلْقَمَرُ بِحُسْبَانٍۢ",
+          "translations": {
+            "sunda": "Panonpoé jeung bulan lumampah nurutkeun itungan (anu geus ditangtukeun).",
+            "minangkabau": "Matohari jo bulan bajalan manuruik itungan.",
+            "jawa": "Srengenge lan rembulan lumampah manut petangan.",
+            "madura": "Arè sareng bulân ajhâlân nurut ètongan.",
+            "bali": "Matan ai lan bulan mamargi manut petangan.",
+            "bugis": "Mataessoé nenniya ulengngé majjoppa situru itungan."
+          }
+        },
+        {
+          "ayah": 6,
+          "arab": "وَٱلنَّجْمُ وَٱلشَّجَرُ يَسْجُدَانِ",
+          "translations": {
+            "sunda": "Tutuwuhan jeung tatangkalan pada sujud (tunduk ka Anjeunna).",
+            "minangkabau": "Tumbuh-tumbuhan jo batang kayu tunduak kapado Dio.",
+            "jawa": "Tetuwuhan lan wit-witan sami sujud (tunduh dhumateng Piyambakipun).",
+            "madura": "Totombuwân sareng kajuwân pada sojud (tondu' ka Ajunan).",
+            "bali": "Tetanduran lan punyan kayune pada sujud (tunduh ring Ida).",
+            "bugis": "Tuttinrongngé nenniya ajué massuju (tunru' ri aléna)."
+          }
+        },
+        {
+          "ayah": 7,
+          "arab": "وَٱلسَّمَآءَ رَفَعَهَا وَوَضَعَ ٱلْمِيزَانَ",
+          "translations": {
+            "sunda": "Langit diangkat ku Anjeunna, sarta timbangan (kaadilan) ditangtukeun ku Anjeunna.",
+            "minangkabau": "Langik Dio tinggikan, dan timbangan (kaadilan) Dio latakan.",
+            "jawa": "Langit dipunangkat dening Piyambakipun, lan timbangan (kaadilan) dipuntetepaken.",
+            "madura": "Langngè' èangka' sareng Ajunan, sareng timbangan (kaadilan) ètetteppaghi.",
+            "bali": "Langit kaangkat antuk Ida, miwah timbangan (kaadilan) katetepang.",
+            "bugis": "Langiké riyangka' ri aléna, nenniya timbangngé (kaadilan) ripattentu."
+          }
+        },
+        {
+          "ayah": 8,
+          "arab": "أَلَّا تَطْغَوْا۟ فِى ٱلْمِيزَانِ",
+          "translations": {
+            "sunda": "Sangkan maranéh ulah ngalangkungan wates dina nimbang.",
+            "minangkabau": "Supayo kalian indak malampaui bateh dalam manimbang.",
+            "jawa": "Supados Panjenengan sami boten nglangkungi wates ing timbangan.",
+            "madura": "Sopajâ ajunan kabbi ta' ngalangkongè bâtès è dâlem nimbang.",
+            "bali": "Mangda semeton nenten nglintangin wates ring timbangan.",
+            "bugis": "Untu' iko massirompong aja' mallebbi' watasé ri laleng mattimbang."
+          }
+        },
+        {
+          "ayah": 9,
+          "arab": "وَأَقِيمُوا۟ ٱلْوَزْنَ بِٱلْقِسْطِ وَلَا تُخْسِرُوا۟ ٱلْمِيزَانَ",
+          "translations": {
+            "sunda": "Tegakkeun timbangan kalawan adil, sarta ulah ngurangan timbangan.",
+            "minangkabau": "Tegakan timbangan jo adil, dan jan kalian kurang-i timbangan tu.",
+            "jawa": "Jumenengaken timbangan kanthi adil, lan sampun ngirangi timbangan.",
+            "madura": "Tegge'agi timbangan kalabân adil, sareng ta' ngorangè timbangan.",
+            "bali": "Tegakang timbangan antuk adil, miwah sampunang ngirangin timbangan.",
+            "bugis": "Pattettongi timbangngé situru ade'é, nenniya aja' mukurangi timbangngé."
+          }
+        },
+        {
+          "ayah": 10,
+          "arab": "وَٱلْأَرْضَ وَضَعَهَا لِلْأَنَامِ",
+          "translations": {
+            "sunda": "Bumi digelar ku Anjeunna pikeun sakumna mahluk.",
+            "minangkabau": "Bumi Dio hamparkan untuak sagalo makhluk.",
+            "jawa": "Bumi dipunhamparaken dening Piyambakipun kangge sakabehing makhluk.",
+            "madura": "Bumi ègellâr sareng Ajunan kaangguy sadhâjâ mahluk.",
+            "bali": "Gumi kagelar antuk Ida antuk sami makhluk.",
+            "bugis": "Tanaé ripallessangngi ri aléna untu' sininna mahlukké."
+          }
+        },
+        {
+          "ayah": 11,
+          "arab": "فِيهَا فَٰكِهَةٌۭ وَٱلنَّخْلُ ذَاتُ ٱلْأَكْمَامِ",
+          "translations": {
+            "sunda": "Di dinya aya buah-buahan jeung tangkal kurma anu mibanda kalopak mayang.",
+            "minangkabau": "Di dalamnyo ado buah-buahan jo batang kurma nan bapunyo kalopak mayang.",
+            "jawa": "Ing salebetipun wonten woh-wohan lan wit kurma ingkang kagungan kelopak mayang.",
+            "madura": "È dâlemma bâdâ buwâ-buwâ'ân sareng bâng-kormah sè andi' kalopa' mayang.",
+            "bali": "Ring tengahnyane wenten woh-wohan lan punyan kurma sane madue kelopak mayang.",
+            "bugis": "Ri lalengngé engka bua-buaé nenniya aju kurma iya mappunnai kalopa' mayang."
+          }
+        },
+        {
+          "ayah": 12,
+          "arab": "وَٱلْحَبُّ ذُو ٱلْعَصْفِ وَٱلرَّيْحَانُ",
+          "translations": {
+            "sunda": "Sarta siki-sikian anu berkulit jeung tutuwuhan anu seungit.",
+            "minangkabau": "Jo biji-bijian nan bakulik jo tumbuahan nan harum.",
+            "jawa": "Lan wiji-wijian ingkang berkulit lan tetanduran ingkang arum.",
+            "madura": "Sareng bhighi-bhighiân sè akolè' sareng totombuwân sè arom.",
+            "bali": "Miwah wiji-wijian sane madue kulit lan tetanduran sane miik.",
+            "bugis": "Nenniya laso-lasoe iya makkulik nenniya tuttunrongngé iya mammau."
+          }
+        },
+        {
+          "ayah": 13,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 14,
+          "arab": "خَلَقَ ٱلْإِنسَٰنَ مِن صَلْصَٰلٍۢ كَٱلْفَخَّارِ",
+          "translations": {
+            "sunda": "Anjeunna nyiptakeun manusa tina taneuh garing kawas tembikar.",
+            "minangkabau": "Dio manciptokan manusia dari tanah kariang sarupo tambika.",
+            "jawa": "Piyambakipun nitahaken manungsa saking lemah garing kados tembikar.",
+            "madura": "Ajunan nyèpta'aghi manossa ḍâri tana ghâring akadi tembikar.",
+            "bali": "Ida nyiptayang manusa saking tanah tuh kadi tembikar.",
+            "bugis": "Aléna mancaji tauwé polé tana makkarak pada-pada tembikar."
+          }
+        },
+        {
+          "ayah": 15,
+          "arab": "وَخَلَقَ ٱلْجَآنَّ مِن مَّارِجٍۢ مِّن نَّارٍۢ",
+          "translations": {
+            "sunda": "Anjeunna nyiptakeun jin tina seuneu anu ngagolak.",
+            "minangkabau": "Dio manciptokan jin dari nyalo api.",
+            "jawa": "Piyambakipun nitahaken jin saking nyalaning geni.",
+            "madura": "Ajunan nyèpta'aghi jin ḍâri nyalah api.",
+            "bali": "Ida nyiptayang jin saking nyala api.",
+            "bugis": "Aléna mancaji jin polé nyala apié."
+          }
+        },
+        {
+          "ayah": 16,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 17,
+          "arab": "رَبُّ ٱلْمَشْرِقَيْنِ وَرَبُّ ٱلْمَغْرِبَيْنِ",
+          "translations": {
+            "sunda": "Pangeran dua tempat bijilna panonpoé jeung dua tempat surupna.",
+            "minangkabau": "Tuhan duo tampek tabik matohari jo duo tampek banamnyo.",
+            "jawa": "Pangeran kalih papan wetunipun srengenge lan kalih papan surupipun.",
+            "madura": "Pangèran duwâ' kennengngan togghâ'na arè sareng duwâ' kennengngan soroppa.",
+            "bali": "Ida sane ngardinin kalih genah wetuning matan ai miwah kalih genah surupnyane.",
+            "bugis": "Puang patuwo ri duwa onrong mattappa'na mataessoé nenniya duwa onrong allinna."
+          }
+        },
+        {
+          "ayah": 18,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 19,
+          "arab": "مَرَجَ ٱلْبَحْرَيْنِ يَلْتَقِيَانِ",
+          "translations": {
+            "sunda": "Anjeunna ngalirkeun dua laut nepi ka papanggih.",
+            "minangkabau": "Dio mambiakan duo lauik mangalia sampai batamu.",
+            "jawa": "Piyambakipun ngaliraken kalih seganten ngantos sami kepanggih.",
+            "madura": "Ajunan makalowar duwâ' tase' sampè' apanggi.",
+            "bali": "Ida ngalirang kalih segara ngantos patepuk.",
+            "bugis": "Aléna mappalettu duwa tasi'é majjoppa sampé massiduppa."
+          }
+        },
+        {
+          "ayah": 20,
+          "arab": "بَيْنَهُمَا بَرْزَخٌۭ لَّا يَبْغِيَانِ",
+          "translations": {
+            "sunda": "Di antara duanana aya wates anu teu bisa dilangkungan ku duanana.",
+            "minangkabau": "Di antaro kaduonyo ado bateh nan indak dapek dilampaui dek kaduonyo.",
+            "jawa": "Ing antawisipun kalih wonten wates ingkang boten saged dipunlangkungi.",
+            "madura": "È antarana kaduwâ' bâdâ bâtès sè ta' bisa èlangkongè.",
+            "bali": "Ring pantaran kalih wenten wates sane nenten prasida lintangin.",
+            "bugis": "Ri tengngana iya duwaé engka watasé iya dé' naullé nallebbi'i."
+          }
+        },
+        {
+          "ayah": 21,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 22,
+          "arab": "يَخْرُجُ مِنْهُمَا ٱللُّؤْلُؤُ وَٱلْمَرْجَانُ",
+          "translations": {
+            "sunda": "Tina duanana kaluar mutiara jeung marjan.",
+            "minangkabau": "Dari kaduonyo kalua mutiara jo marjan.",
+            "jawa": "Saking kalih medal mutiara lan marjan.",
+            "madura": "Ḍâri kaduwâ' kalowar motiara sareng marjan.",
+            "bali": "Saking kalih medal mutiara lan marjan.",
+            "bugis": "Polé iya duwaé massu mutiara nenniya marjan."
+          }
+        },
+        {
+          "ayah": 23,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 24,
+          "arab": "وَلَهُ ٱلْجَوَارِ ٱلْمُنشَـَٔاتُ فِى ٱلْبَحْرِ كَٱلْأَعْلَٰمِ",
+          "translations": {
+            "sunda": "Kagungan Anjeunna kapal-kapal anu balayar di laut kawas gunung-gunung.",
+            "minangkabau": "Milik Dio kapa-kapa nan balaya di lauik sarupo gunuang-gunuang.",
+            "jawa": "Kagunganipun Piyambakipun kapal-kapal ingkang lelayar ing seganten kados gunung-gunung.",
+            "madura": "Kaghunganna Ajunan kapal-kapal sè abâlayâr è tase' akadi ghunong-ghunong.",
+            "bali": "Druwen Ida kapal-kapal sane malayar ring segara kadi gunung-gunung.",
+            "bugis": "Punnai aléna lopi-lopié iya massompa ri tasi'é pada-pada buluk-bulukké."
+          }
+        },
+        {
+          "ayah": 25,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 26,
+          "arab": "كُلُّ مَنْ عَلَيْهَا فَانٍۢ",
+          "translations": {
+            "sunda": "Sakumna anu aya di bumi bakal musnah.",
+            "minangkabau": "Sadonyo nan ado di bumi ka binaso.",
+            "jawa": "Sakabehing ingkang wonten ing bumi badhe sirna.",
+            "madura": "Sadhâjâna sè bâdâ è bumi bhâkal mosnah.",
+            "bali": "Sami sane wenten ring gumi pacang sirna.",
+            "bugis": "Sininna iya engkaé ri tanaé maeloki massala."
+          }
+        },
+        {
+          "ayah": 27,
+          "arab": "وَيَبْقَىٰ وَجْهُ رَبِّكَ ذُو ٱلْجَلَٰلِ وَٱلْإِكْرَامِ",
+          "translations": {
+            "sunda": "Anu tetep kakara nyaéta (dzat) Pangeran Anjeun, Anu kagungan kaagungan sareng kamulyaan.",
+            "minangkabau": "Dan nan tatap kakal adolah (Zat) Tuhan Angkau, Nan mampunyoi kabasaran jo kamuliaan.",
+            "jawa": "Lan ingkang tetep langgeng inggih punika (Dzat) Pangeran Panjenengan, Ingkang kagungan kaagungan lan kamulyan.",
+            "madura": "Sareng sè tettep kakal panèka (Dzat) Pangèran Ajunan, Sè kagungan kaaghungan sareng kamoljâ'ân.",
+            "bali": "Miwah sane tetep langgeng inggih punika (Dzat) Ida Sang Hyang Widi Wasa, Ida sane madue kaagungan miwah kamulyan.",
+            "bugis": "Nenniya iya tette'é makkekka iyanaritu (Zat) Puangmu, Puang mappunnai akkaraja nenniya akkamulya."
+          }
+        },
+        {
+          "ayah": 28,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 29,
+          "arab": "يَسْـَٔلُهُۥ مَن فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ كُلَّ يَوْمٍ هُوَ فِى شَأْنٍۢ",
+          "translations": {
+            "sunda": "Sakumna anu di langit jeung di bumi salawasna ménta ka Anjeunna; unggal waktu Anjeunna ngurus (urusan mahluk).",
+            "minangkabau": "Sadonyo nan di langik jo di bumi salalu maminta kapado Dio; satiok wakatu Dio dalam karajo (mauruih urusan).",
+            "jawa": "Sakabehing ingkang wonten ing langit lan bumi tansah nyuwun dhumateng Piyambakipun; saben wekdal Piyambakipun ngurusi (urusan makhluk).",
+            "madura": "Sadhâjâna sè è langngè' sareng è bumi salalona nyo'on ka Ajunan; sabbhân bakto Ajunan ngorosè (orosanna mahluk).",
+            "bali": "Sami sane wenten ring langit miwah ring gumi tansah nunas ring Ida; sawilang galah Ida ngurusi (urusan makhluk).",
+            "bugis": "Sininna iya engkaé ri langiké nenniya ri tanaé tuli maéllau ri aléna; tungke esso aléna massileo (mangurusu'i urusanna mahlukké)."
+          }
+        },
+        {
+          "ayah": 30,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 31,
+          "arab": "سَنَفْرُغُ لَكُمْ أَيُّهَ ٱلثَّقَلَانِ",
+          "translations": {
+            "sunda": "Kami bakal ngurus (maraneh) sapinuhna, he golongan manusa jeung jin.",
+            "minangkabau": "Kami ka manguruih kalian sapunuehnyo, wahai golongan manusia jo jin.",
+            "jawa": "Ingsun badhe ngurusi Panjenengan sami kanthi sakabehipun, he golongan manungsa lan jin.",
+            "madura": "Sèngko' bhâkal ngorosè ajunan kabbi sapano'na, he golongan manossa sareng jin.",
+            "bali": "Titiang pacang ngurusi semeton sapunapine, he golongan manusa lan jin.",
+            "bugis": "Ikki' maeloki mangurusu'i iko massirompong silepúna, é golongan tauwé nenniya jin."
+          }
+        },
+        {
+          "ayah": 32,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 33,
+          "arab": "يَٰمَعْشَرَ ٱلْجِنِّ وَٱلْإِنسِ إِنِ ٱسْتَطَعْتُمْ أَن تَنفُذُوا۟ مِنْ أَقْطَارِ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ فَٱنفُذُوا۟ ۚ لَا تَنفُذُونَ إِلَّا بِسُلْطَٰنٍۢ",
+          "translations": {
+            "sunda": "He golongan jin jeung manusa! Lamun maranéh sanggup nembus juru langit jeung bumi, tembus ku maranéh; maranéh moal bisa nembus kajaba ku kakawasaan (ti Anjeunna).",
+            "minangkabau": "Wahai golongan jin jo manusia! Jikok kalian sanggup manambuh panjuru langik jo bumi, tambuahlah; kalian indak ka dapek manambuh kacuali jo kakuatan.",
+            "jawa": "He golongan jin lan manungsa! Menawi Panjenengan sami saged nembus panjuru langit lan bumi, tembusa; Panjenengan sami boten saged nembus kejawi kanthi kekiyatan.",
+            "madura": "He golongan jin sareng manossa! Mon ajunan kabbi sangghup nembus panjhuru langngè' sareng bumi, tembusaghi; ajunan kabbi ta' bhâkal bisa nembus kajâbâ kalabân kakowadhân.",
+            "bali": "He golongan jin lan manusa! Yening semeton prasida nembus panjuru langit lan gumi, tembusang; semeton nenten prasida nembus sajabaning antuk kekuwatan.",
+            "bugis": "É golongan jin nenniya tauwé! Rékko iko massirompong ulléi mallurungngi penjuru langiké nenniya tanaé, lurungi; iko massirompong dé' maulléi mallurungngi sangadinna situru akkuwasangngé."
+          }
+        },
+        {
+          "ayah": 34,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 35,
+          "arab": "يُرْسَلُ عَلَيْكُمَا شُوَاظٌۭ مِّن نَّارٍۢ وَنُحَاسٌۭ فَلَا تَنتَصِرَانِ",
+          "translations": {
+            "sunda": "Ka maranéh bakal dikirim seuneu anu ngagolak jeung tambaga cair, mangka maranéh moal bisa nyalametkeun diri.",
+            "minangkabau": "Kapado kalian ka dikirim nyalo api jo tambago caia, mako kalian indak ka dapek manyalamatkan diri.",
+            "jawa": "Dhumateng Panjenengan sami badhe dipunkirim nyalaning geni lan tembaga cair, mangka Panjenengan sami boten saged nyelametaken dhiri.",
+            "madura": "Ka ajunan kabbi bhâkal èkèrèm nyalah api sareng tembaga cair, mangka ajunan kabbi ta' bhâkal bisa nyalamèttaghi abâ'.",
+            "bali": "Ring semeton pacang kakirim nyala api miwah tembaga cair, mangka semeton nenten prasida nyelametang raga.",
+            "bugis": "Ri iko massirompong maeloki riyakkiringngi nyala apié nenniya tembaga cair, nanri iko massirompong dé' maulléi massalamakki alé."
+          }
+        },
+        {
+          "ayah": 36,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 37,
+          "arab": "فَإِذَا ٱنشَقَّتِ ٱلسَّمَآءُ فَكَانَتْ وَرْدَةًۭ كَٱلدِّهَانِ",
+          "translations": {
+            "sunda": "Mangka nalika langit beulah, tuluy jadi beureum mawar kawas minyak (anu ngagolak).",
+            "minangkabau": "Mako apabilo langik tabalah, lalu manjadi sirah mawa sarupo minyak (nan manggolak).",
+            "jawa": "Mangka nalika langit belah, lajeng dados abrit mawar kados lenga (ingkang umob).",
+            "madura": "Mangka nalèka langngè' beccah, terros dhâddhi mèra mawar akadi minnya' (sè ngaghâli).",
+            "bali": "Maka yening langit belah, raris dados barak mawar kadi lengis (sane ngumeb).",
+            "bugis": "Nanri rékko langiké masséla', namancaji macella mawar pada-pada minnya'é (iya manggolak)."
+          }
+        },
+        {
+          "ayah": 38,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 39,
+          "arab": "فَيَوْمَئِذٍۢ لَّا يُسْـَٔلُ عَن ذَنۢبِهِۦٓ إِنسٌۭ وَلَا جَآنٌّۭ",
+          "translations": {
+            "sunda": "Mangka dina poé éta, manusa jeung jin moal ditanya ngeunaan dosana.",
+            "minangkabau": "Mako pado hari tu, manusia jo jin indak ditanyo tantang dosonyo.",
+            "jawa": "Mangka ing dinten punika, manungsa lan jin boten dipuntakeni bab dusanipun.",
+            "madura": "Mangka è arè jâriya, manossa sareng jin ta' ètanyahè parkara dosana.",
+            "bali": "Maka ring rahina punika, manusa lan jin nenten katakenin indik dosanipune.",
+            "bugis": "Nanri ri essoéro, tauwé nenniya jin dé' ripakkutana parkara dosana."
+          }
+        },
+        {
+          "ayah": 40,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 41,
+          "arab": "يُعْرَفُ ٱلْمُجْرِمُونَ بِسِيمَٰهُمْ فَيُؤْخَذُ بِٱلنَّوَٰصِى وَٱلْأَقْدَامِ",
+          "translations": {
+            "sunda": "Jalma-jalma anu doraka kanyahoan tina tandana, tuluy dicangking tina ubun-ubun jeung sukuna.",
+            "minangkabau": "Urang-urang nan baduso dikana dari tandonyo, lalu diambiak dari ubun-ubun jo kakinyo.",
+            "jawa": "Tiyang-tiyang ingkang dosa kawuningan saking tandanipun, lajeng dipuncepeng saking ubun-ubun lan sukunipun.",
+            "madura": "Orèng-orèng sè dusa èkennal ḍâri tandhâ'na, terros ècangking ḍâri obbun-obbbunna sareng sokona.",
+            "bali": "Jadma-jadma sane madosa kauningin saking tandanipune, raris kacekup saking ubun-ubun miwah cokornyane.",
+            "bugis": "Tau-taué iya madosaé riyissengngi polé tandana, nanri riyakké polé ulunna nenniya ajéna."
+          }
+        },
+        {
+          "ayah": 42,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 43,
+          "arab": "هَٰذِهِۦ جَهَنَّمُ ٱلَّتِى يُكَذِّبُ بِهَا ٱلْمُجْرِمُونَ",
+          "translations": {
+            "sunda": "Ieu neraka Jahanam anu didustakeun ku jalma-jalma anu doraka.",
+            "minangkabau": "Iko nerako Jahanam nan didustokan dek urang-urang nan baduso.",
+            "jawa": "Punika neraka Jahanam ingkang dipundustakaken dening tiyang-tiyang ingkang dosa.",
+            "madura": "Panèka naraka Jahanam sè èdustakagi orèng-orèng sè dusa.",
+            "bali": "Puniki neraka Jahanam sane kadustayang antuk jadma-jadma sane madosa.",
+            "bugis": "Iyanaro naraka Jahanam iya mucalla'i tau-taué iya madosaé."
+          }
+        },
+        {
+          "ayah": 44,
+          "arab": "يَطُوفُونَ بَيْنَهَا وَبَيْنَ حَمِيمٍ ءَانٍۢ",
+          "translations": {
+            "sunda": "Maranehna ngider-ngider antara neraka jeung cai anu ngagolak.",
+            "minangkabau": "Inyo bakuliliang antaro nerako jo aia nan manggolak.",
+            "jawa": "Piyambakipun sami mlampah-mlempang antawis neraka lan toya ingkang umob.",
+            "madura": "Abâ'na abâlik-bâlik è antara naraka sareng aèng sè ngaghâli.",
+            "bali": "Ipune sami mamargi-margi ring pantara neraka lan toya sane ngumeb.",
+            "bugis": "Mennang massule ri tengngana narakaé nenniya uwai iya manggolak."
+          }
+        },
+        {
+          "ayah": 45,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 46,
+          "arab": "وَلِمَنْ خَافَ مَقَامَ رَبِّهِۦ جَنَّتَانِ",
+          "translations": {
+            "sunda": "Sarta pikeun jalma anu sieun ka (kadudukan) Pangeran-Na aya dua surga.",
+            "minangkabau": "Dan untuak urang nan takuik ka (kadudukan) Tuhannyo ado duo sarugo.",
+            "jawa": "Lan kangge tiyang ingkang ajrih dhumateng (kedudukan) Pangeranipun wonten kalih suwarga.",
+            "madura": "Sareng kaangguy orèng sè tako' ka (kadudukan) Pangèranna bâdâ duwâ' sowarghâ.",
+            "bali": "Miwah antuk jadma sane ajrih ring (kedudukan) Ida Sang Hyang Widi Wasa wenten kalih suarga.",
+            "bugis": "Nenniya untu' tau iya mallangka' ri (onrong) Puangna engka duwa suruga."
+          }
+        },
+        {
+          "ayah": 47,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 48,
+          "arab": "ذَوَاتَآ أَفْنَانٍۢ",
+          "translations": {
+            "sunda": "(Dua surga éta) mibanda dahan-dahan (anu rindang).",
+            "minangkabau": "(Kaduo sarugo tu) mampunyoi dahan-dahan (nan rindang).",
+            "jawa": "(Kalih suwarga punika) kagungan pang-pang (ingkang rindang).",
+            "madura": "(Duwâ' sowarghâ jâriya) andi' ḍâhân-ḍâhân (sè rindang).",
+            "bali": "(Kalih suarga punika) madue pang-pang (sane rindang).",
+            "bugis": "(Iya duwa surugaéro) mappunnai tangké-tangké (iya marindang)."
+          }
+        },
+        {
+          "ayah": 49,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 50,
+          "arab": "فِيهِمَا عَيْنَانِ تَجْرِيَانِ",
+          "translations": {
+            "sunda": "Di jero duanana aya dua mata cai anu ngalir.",
+            "minangkabau": "Di dalam kaduonyo ado duo mato aia nan mangalia.",
+            "jawa": "Ing salebetipun kalih wonten kalih tuk ingkang mili.",
+            "madura": "È dâlemma kaduwâ' bâdâ duwâ' mata aèng sè ngalir.",
+            "bali": "Ring tengahnyane kalih wenten kalih tuk sane ngalir.",
+            "bugis": "Ri lalengngé iya duwaé engka duwa mata uwai iya mallurung."
+          }
+        },
+        {
+          "ayah": 51,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 52,
+          "arab": "فِيهِمَا مِن كُلِّ فَٰكِهَةٍۢ زَوْجَانِ",
+          "translations": {
+            "sunda": "Di jero duanana aya rupa-rupa buah-buahan anu sapasang-sapasang.",
+            "minangkabau": "Di dalam kaduonyo ado macam-macam buah-buahan nan sapasang-sapasang.",
+            "jawa": "Ing salebetipun kalih wonten maneka warna woh-wohan ingkang sapasang-sapasang.",
+            "madura": "È dâlemma kaduwâ' bâdâ bhân-sabhân buwâ-buwâ'ân sè sapasang-sapasang.",
+            "bali": "Ring tengahnyane kalih wenten maneka soroh woh-wohan sane sapasang-sapasang.",
+            "bugis": "Ri lalengngé iya duwaé engka massing bua-buaé iya sipasang-sipasang."
+          }
+        },
+        {
+          "ayah": 53,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 54,
+          "arab": "مُتَّكِـِٔينَ عَلَىٰ فُرُشٍۭ بَطَآئِنُهَا مِنْ إِسْتَبْرَقٍۢ ۚ وَجَنَى ٱلْجَنَّتَيْنِ دَانٍۢ",
+          "translations": {
+            "sunda": "Maranehna nyarandé di luhur permadani anu jeroanana tina sutra kandel; sarta buah-buahan dua surga éta deukeut (gampang dipetik).",
+            "minangkabau": "Inyo basanda di ateh parmadani nan bagian dalamnyo dari sutra taba; dan buah-buahan kaduo sarugo tu dakek (gampang dipatiak).",
+            "jawa": "Piyambakipun sami sanden ing nginggil permadani ingkang lebetipun saking sutra kandel; lan woh-wohan kalih suwarga punika caket (gampil dipunpetik).",
+            "madura": "Abâ'na nyandhâr è attas parmadani sè dâlemma ḍâri sotra kandhel; sareng buwâ-buwâ'ân duwâ' sowarghâ jâriya semma' (ghâmpang èpettèk).",
+            "bali": "Ipune sami sanden ring duur permadani sane lebetnyane saking sutra tebal; miwah woh-wohan kalih suarga punika paek (dangan kapetik).",
+            "bugis": "Mennang massandé ri yasé'na permadani iya lalengngé polé sutra makkapé; nenniya bua-buaé iya duwa surugaéro macawé (macinnai riyala)."
+          }
+        },
+        {
+          "ayah": 55,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 56,
+          "arab": "فِيهِنَّ قَٰصِرَٰتُ ٱلطَّرْفِ لَمْ يَطْمِثْهُنَّ إِنسٌۭ قَبْلَهُمْ وَلَا جَآنٌّۭ",
+          "translations": {
+            "sunda": "Di jero surga-surga éta aya bidadari-bidadari anu nundukkeun panénjo, anu can kungsi dirampa ku manusa saméméh maranehna jeung henteu ku jin.",
+            "minangkabau": "Di dalam sarugo-sarugo tu ado bidadari-bidadari nan manunduakan pandangannyo, nan indak parnah disentuh dek manusia sabalum inyo jo indak pulo dek jin.",
+            "jawa": "Ing salebetipun suwarga-suwarga punika wonten bidadari-bidadari ingkang nundukaken pandangipun, ingkang boten nate dipunjamah dening manungsa sakderengipun piyambakipun lan boten dening jin.",
+            "madura": "È dâlemma sowarghâ-sowarghâ jâriya bâdâ bidadari-bidadari sè nondu' pangolè'na, sè ta' toman èjamah orèng manossa sabellunna abâ'na sareng ta' jin.",
+            "bali": "Ring tengahnyane suarga-suarga punika wenten bidadari-bidadari sane nundukang cingaknyane, sane nenten naenin kajamah antuk manusa sadurung ipune miwah nenten antuk jin.",
+            "bugis": "Ri lalengngé iya suruga-surugaéro engka bidadari-bidadari iya mattunrukki cingakna, iya dé' naengka najjamai tauwé riyolo mennang nenniya dé' jin."
+          }
+        },
+        {
+          "ayah": 57,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 58,
+          "arab": "كَأَنَّهُنَّ ٱلْيَاقُوتُ وَٱلْمَرْجَانُ",
+          "translations": {
+            "sunda": "Kawas-kawas maranehna téh permata yakut jeung marjan.",
+            "minangkabau": "Sarupo inyo tu parmato yakut jo marjan.",
+            "jawa": "Kados-kados piyambakipun punika permata yakut lan marjan.",
+            "madura": "Akadi abâ'na panèka permata yakut sareng marjan.",
+            "bali": "Kadi-kadi ipune punika permata yakut lan marjan.",
+            "bugis": "Pada-pada mennang iyanaritu permata yakut nenniya marjan."
+          }
+        },
+        {
+          "ayah": 59,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 60,
+          "arab": "هَلْ جَزَآءُ ٱلْإِحْسَٰنِ إِلَّا ٱلْإِحْسَٰنُ",
+          "translations": {
+            "sunda": "Naha aya balasan kahadéan kajaba kahadéan (deui)?",
+            "minangkabau": "Indak ado balasan kabaiakan kacuali kabaiakan (pulo).",
+            "jawa": "Menapa wonten piwales kabecikan kejawi kabecikan (malih)?",
+            "madura": "Ponapa bâdâ palès kabâghusân kajâbâ kabâghusân (polè)?",
+            "bali": "Napi wenten piwales kabecikan sajabaning kabecikan (malih)?",
+            "bugis": "Aga engka pambale akkadecengngé sangadinna akkadecengngé?"
+          }
+        },
+        {
+          "ayah": 61,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 62,
+          "arab": "وَمِن دُونِهِمَا جَنَّتَانِ",
+          "translations": {
+            "sunda": "Sarta salian ti dua surga éta aya dua surga deui.",
+            "minangkabau": "Dan salain dari kaduo sarugo tu ado duo sarugo lai.",
+            "jawa": "Lan saliyane kalih suwarga punika wonten kalih suwarga malih.",
+            "madura": "Sareng salèyan ḍâri duwâ' sowarghâ jâriya bâdâ duwâ' sowarghâ polè.",
+            "bali": "Miwah sajabaning kalih suarga punika wenten kalih suarga malih.",
+            "bugis": "Nenniya saliwengngé polé iya duwa surugaéro engka duwa suruga lainna."
+          }
+        },
+        {
+          "ayah": 63,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 64,
+          "arab": "مُدْهَآمَّتَانِ",
+          "translations": {
+            "sunda": "(Dua surga éta) héjo pisan (poék).",
+            "minangkabau": "Kaduo sarugo tu sangek ijau (galok).",
+            "jawa": "Kalih suwarga punika ijem sanget (peteng).",
+            "madura": "Duwâ' sowarghâ jâriya bhiru pessan (petteng).",
+            "bali": "Kalih suarga punika gadang sanget (peteng).",
+            "bugis": "Iya duwa surugaéro maccolla sanna'i (mapetteng)."
+          }
+        },
+        {
+          "ayah": 65,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 66,
+          "arab": "فِيهِمَا عَيْنَانِ نَضَّاخَتَانِ",
+          "translations": {
+            "sunda": "Di jero duanana aya dua mata cai anu nyemprot.",
+            "minangkabau": "Di dalam kaduonyo ado duo mato aia nan mamanca.",
+            "jawa": "Ing salebetipun kalih wonten kalih tuk ingkang mancur.",
+            "madura": "È dâlemma kaduwâ' bâdâ duwâ' mata aèng sè ngocor.",
+            "bali": "Ring tengahnyane kalih wenten kalih tuk sane mancur.",
+            "bugis": "Ri lalengngé iya duwaé engka duwa mata uwai iya mammanré."
+          }
+        },
+        {
+          "ayah": 67,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 68,
+          "arab": "فِيهِمَا فَٰكِهَةٌۭ وَنَخْلٌۭ وَرُمَّانٌۭ",
+          "translations": {
+            "sunda": "Di jero duanana aya buah-buahan, kurma jeung dalima.",
+            "minangkabau": "Di dalam kaduonyo ado buah-buahan, kurma jo dalimo.",
+            "jawa": "Ing salebetipun kalih wonten woh-wohan, kurma lan delima.",
+            "madura": "È dâlemma kaduwâ' bâdâ buwâ-buwâ'ân, kormah sareng delima.",
+            "bali": "Ring tengahnyane kalih wenten woh-wohan, kurma lan delima.",
+            "bugis": "Ri lalengngé iya duwaé engka bua-buaé, kurma nenniya delima."
+          }
+        },
+        {
+          "ayah": 69,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 70,
+          "arab": "فِيهِنَّ خَيْرَٰتٌ حِسَانٌۭ",
+          "translations": {
+            "sunda": "Di jero surga-surga éta aya bidadari-bidadari anu hadé jeung geulis.",
+            "minangkabau": "Di dalam sarugo-sarugo tu ado bidadari-bidadari nan elok jo rancak.",
+            "jawa": "Ing salebetipun suwarga-suwarga punika wonten bidadari-bidadari ingkang sae lan ayu.",
+            "madura": "È dâlemma sowarghâ-sowarghâ jâriya bâdâ bidadari-bidadari sè bhâghus sareng cantè'.",
+            "bali": "Ring tengahnyane suarga-suarga punika wenten bidadari-bidadari sane becik lan jegeg.",
+            "bugis": "Ri lalengngé iya suruga-surugaéro engka bidadari-bidadari iya madeceng nenniya macantik."
+          }
+        },
+        {
+          "ayah": 71,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 72,
+          "arab": "حُورٌۭ مَّقْصُورَٰتٌۭ فِى ٱلْخِيَامِ",
+          "translations": {
+            "sunda": "Bidadari-bidadari anu dipingit di jero kémah-kémah.",
+            "minangkabau": "Bidadari-bidadari nan tapingik di dalam kemah-kemah.",
+            "jawa": "Bidadari-bidadari ingkang dipunpingit ing salebeting kemah-kemah.",
+            "madura": "Bidadari-bidadari sè èpingit è dâlemma kémah-kémah.",
+            "bali": "Bidadari-bidadari sane kapingit ring tengah kemah-kemah.",
+            "bugis": "Bidadari-bidadari iya ripingik ri lalengngé kemah-kemah."
+          }
+        },
+        {
+          "ayah": 73,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 74,
+          "arab": "لَمْ يَطْمِثْهُنَّ إِنسٌۭ قَبْلَهُمْ وَلَا جَآنٌّۭ",
+          "translations": {
+            "sunda": "Anu can kungsi dirampa ku manusa saméméh maranehna jeung henteu ku jin.",
+            "minangkabau": "Nan indak parnah disentuh dek manusia sabalum inyo jo indak pulo dek jin.",
+            "jawa": "Ingkang boten nate dipunjamah dening manungsa sakderengipun piyambakipun lan boten dening jin.",
+            "madura": "Sè ta' toman èjamah orèng manossa sabellunna abâ'na sareng ta' jin.",
+            "bali": "Sane nenten naenin kajamah antuk manusa sadurung ipune miwah nenten antuk jin.",
+            "bugis": "Iya dé' naengka najjamai tauwé riyolo mennang nenniya dé' jin."
+          }
+        },
+        {
+          "ayah": 75,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 76,
+          "arab": "مُتَّكِـِٔينَ عَلَىٰ رَفْرَفٍ خُضْرٍۢ وَعَبْقَرِىٍّ حِسَانٍۢ",
+          "translations": {
+            "sunda": "Maranehna nyarandé di luhur bantal-bantal héjo jeung permadani anu éndah.",
+            "minangkabau": "Inyo basanda di ateh banta-banta ijau jo parmadani nan rancak.",
+            "jawa": "Piyambakipun sami sanden ing nginggil bantal-bantal ijem lan permadani ingkang endah.",
+            "madura": "Abâ'na nyandhâr è attas bhantal-bhantal bhiru sareng parmadani sè bhâghus.",
+            "bali": "Ipune sami sanden ring duur bantal-bantal gadang lan permadani sane becik.",
+            "bugis": "Mennang massandé ri yasé'na banta-banta maccolla nenniya permadani iya macantik."
+          }
+        },
+        {
+          "ayah": 77,
+          "arab": "فَبِأَىِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ",
+          "translations": {
+            "sunda": "Mangka nikmat Pangeran maranéh anu mana anu didustakeun ku maranéh?",
+            "minangkabau": "Mako nikmat Tuhan kalian nan mano nan kalian dustokan?",
+            "jawa": "Mangka nikmat Pangeran Panjenengan sami ingkang pundi ingkang Panjenengan sami dustakaken?",
+            "madura": "Mangka nikmat Pangèran Ajunan kabbi sè ka'dhimma sè èdustakagi sareng Ajunan kabbi?",
+            "bali": "Napi nikmat Ida sane dados Tuhan semeton sareng, sane dados pundi sane semeton dustayang?",
+            "bugis": "Aga pammase Puangmu iya mucalla'i iko massirompong?"
+          }
+        },
+        {
+          "ayah": 78,
+          "arab": "تَبَٰرَكَ ٱسْمُ رَبِّكَ ذِى ٱلْجَلَٰلِ وَٱلْإِكْرَامِ",
+          "translations": {
+            "sunda": "Maha Suci jenengan Pangeran Anjeun, Anu kagungan kaagungan sareng kamulyaan.",
+            "minangkabau": "Maha Suci namo Tuhan Angkau, Nan mampunyoi kabasaran jo kamuliaan.",
+            "jawa": "Maha Suci asmaning Pangeran Panjenengan, Ingkang kagungan kaagungan lan kamulyan.",
+            "madura": "Maha Soccè nyamana Pangèran Ajunan, Sè kagungan kaaghungan sareng kamoljâ'ân.",
+            "bali": "Maha Suci wastan Ida Sang Hyang Widi Wasa, Ida sane madue kaagungan miwah kamulyan.",
+            "bugis": "Maha Suci asenna Puangmu, Puang mappunnai akkaraja nenniya akkamulya."
+          }
+        }
+      ]
+    }
+  ],
+  "status": "draf",
+  "note": "DRAF — bukan terjemahan resmi. Wajib divalidasi penutur asli/ulama tiap bahasa sebelum dipakai publik. Sunda: Prof. Jajang A. Rohmana. Terjemahan kontekstual (makna), bukan kata-per-kata. Refrain 55:13,16,18,21,23,25,28,30,32,34,36,38,40,42,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77 diterjemahkan identik di tiap bahasa (31 kali)."
+}
