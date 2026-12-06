@@ -5983,6 +5983,25 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                   <span className="text-[9px] text-amber-400">Terjemahan kontekstual — perlu validasi penutur asli/ulama</span>
                 )}
               </div>
+              {/* Status validasi terjemahan daerah — yang tersisa hanya validasi terjemahan lokal */}
+              <details className="bg-amber-500/5 border border-amber-500/20 rounded-xl overflow-hidden">
+                <summary className="p-2 cursor-pointer flex items-center gap-2">
+                  <span className="text-[14px]">✅</span>
+                  <span className="text-[10px] font-bold text-amber-400">Status validasi — tinggal terjemahan lokal</span>
+                  <span className="text-[8px] bg-amber-500/10 text-amber-400 px-1.5 py-0.5 rounded-full ml-auto">DRAF</span>
+                </summary>
+                <div className="px-3 pb-3 space-y-1.5">
+                  <p className="text-[9px] text-slate-400 leading-relaxed">
+                    Terjemahan Al-Qur'an ke 6 bahasa daerah (Sunda, Minangkabau, Jawa, Madura, Bali, Bugis) sudah lengkap 114 surah — 6.236 ayat, 37.416 terjemahan — dan semuanya berstatus DRAF.
+                  </p>
+                  <p className="text-[9px] text-slate-400 leading-relaxed">
+                    Yang tersisa untuk divalidasi hanyalah terjemahan lokal ini: wajib divalidasi penutur asli/ulama tiap bahasa sebelum dipakai publik.
+                  </p>
+                  <p className="text-[9px] text-slate-400 leading-relaxed">
+                    Validator bahasa Sunda: Prof. Jajang A. Rohmana. Validator bahasa lainnya masih ditentukan.
+                  </p>
+                </div>
+              </details>
               {/* Skrip Arab + Info Surah (QUL: Arabic Scripts / Surah info) */}
               <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-3">
                 <ArabicScriptPicker value={quranScript} onChange={setQuranScript} tone="dark" />
