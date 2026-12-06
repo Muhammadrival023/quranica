@@ -569,6 +569,7 @@ export default function RasmQiraatVerify() {
           <li><strong className="text-slate-900">Log B — Prof. Jajang A. Rohmana (Sunda):</strong> 0 entri. Semua terjemah Sunda di tab ini berstatus draf.</li>
           <li><strong className="text-slate-900">Log C — Cihampelas:</strong> 0 entri.</li>
           <li><strong className="text-slate-900">Log D — Demonstrasi pimpinan:</strong> demonstrasi bukan validasi; tidak dicatat sebagai validasi.</li>
+          <li><strong className="text-slate-900">Terjemahan daerah — 6 bahasa, 114 surah:</strong> DRAF. Yang tersisa untuk divalidasi hanyalah terjemahan lokal ini: wajib divalidasi penutur asli/ulama tiap bahasa sebelum dipakai publik. Validator bahasa Sunda: Prof. Jajang A. Rohmana.</li>
         </ul>
         <p className="text-[11px] text-slate-500 mt-3">Angka akurasi audio tidak ditampilkan di modul ini — klaim 99,99% ditarik hasil audit; metrik yang sah adalah F1 per-huruf pada held-out test set (belum ada).</p>
       </div>
