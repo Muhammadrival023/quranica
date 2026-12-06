@@ -345,7 +345,7 @@ Kata kunci yang diterjemahkan kontekstual (bukan harfiah) di semua bahasa:
 - Madura: draf pilot Al-Fatihah sebagai acuan register (JPS 2006, TIKMAL, tingkat
   bahasa enggi-bhuntèn); kosakata dari pengetahuan bahasa Madura.
 - Bali: draf pilot Al-Fatihah sebagai acuan register + kosakata; **tidak ada
-  sumber daring baru yang dipakai di chunk ini** (nabimuhammad.com dilarang
+  sumber daring baru yang dipakai di chunk ini** (situs terlarang dilarang
   pengguna; teks Kemenag Bali 2017 belum didapat).
 - Bugis: draf pilot Al-Fatihah sebagai acuan register (Hamzah Manguluang,
   al-Munir Daud Ismail, kajian UIN Sunan Kalijaga); kosakata dari pengetahuan

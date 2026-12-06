@@ -1028,7 +1028,7 @@ CATATAN HARMONISASI (jangan diubah diam-diam — serahkan ke validator): kata ga
 > — tidak diubah.
 >
 > **LARANGAN YANG DIPATUHI:** atas keputusan pengguna (2026-12-06),
-> **nabimuhammad.com TIDAK dipakai dalam bentuk apa pun** di batch ini — bukan
+> **Situs terlarang TIDAK dipakai dalam bentuk apa pun** di batch ini — bukan
 > sebagai sumber, bukan sebagai referensi kosakata. Terjemahan Ahmadiyah juga tidak
 > dipakai. Draf Bali di batch ini ditulis dari pengetahuan bahasa + kosakata pilot
 > Al-Fatihah dan batch 109–114 saja.
@@ -1628,7 +1628,7 @@ CATATAN HARMONISASI (jangan diubah diam-diam — serahkan ke validator): kata ga
 
 ### Bali — basa alus
 - (1) **"Ida Sang Hyang Widi Wasa" untuk Allah dalam terjemahan Sunni — masih isu paling mendesak, sama seperti pilot dan batch 109–114, belum terjawab.** (2) Sapaan kepada Nabi: di 105:1 dipakai "Ida", di 104:5 dan 107:1 dipakai "semeton" — **inkonsisten, harus diputuskan satu bentuk** (apakah "Ida" membingungkan dengan "Ida Sang Hyang Widi Wasa"?). (3) 102:8 "katakenin"; 106:4 "ical luune"; 107:1 "nulak". (4) **108:1 "Titiang" untuk "Kami" (Allah)** — "titiang" bersifat merendah; alternatif bentuk ketiga ("Ida sampun maica...") perlu diputuskan validator.
-- Draf Bali batch ini ditulis dari pengetahuan bahasa + kosakata pilot/batch 109–114 saja; **nabimuhammad.com TIDAK dipakai**.
+- Draf Bali batch ini ditulis dari pengetahuan bahasa + kosakata pilot/batch 109–114 saja; **Situs terlarang TIDAK dipakai**.
 
 ### Bugis — basa Ogi, hormat (kepercayaan diri paling rendah)
 - 102:1 "mappakalupai" (kausatif "lupa" — belum yakin); 103:3 "massiparingngi" (saling menasihati); 104:1 "pammau-paué" / "paccallaé"; 104:3 "pammakekkengngi"; 104:5 **"iko" untuk Nabi — inkonsisten dengan kesepakatan pilot ("idi'")**, dipakai karena kalimat bertanya langsung; harus diputuskan validator. 105:4 "ripunu'"; 106:4 "mappacéppu'i"; 107:1 "mallasé'i" (paling ragu); 107:2 "massussu"; 107:3 "mappakkaraja"; 107:5 "lalo" (bandingkan "mappakalupai" di 102:1); **108:1 "Ikki'" untuk "Kami" (Allah)**; 108:2 "makkoro'bangngi"; 108:3 "pettu'".
@@ -1651,7 +1651,7 @@ Sunda > Jawa > Minangkabau > Madura > Bali > Bugis (paling lemah).
 - Jawa: pengetahuan bahasa + konsistensi dengan batch 109–114 (surahquran.com tidak dikutip langsung di batch ini).
 - Madura: konsistensi dengan batch 109–114 (JPS 2006, TIKMAL, tingkat tutur enggi-bhuntèn); "Sèngko'" untuk "Kami" Allah mengikuti ringkasan GloQur atas terjemahan LP2Q.
 - Bugis: konsistensi dengan batch 109–114 (Hamzah Manguluang, al-Munir Daud Ismail — via tesis UIN Sunan Kalijaga).
-- Bali: pengetahuan bahasa + kosakata pilot/batch 109–114; **nabimuhammad.com TIDAK dipakai** (keputusan pengguna 2026-12-06).
+- Bali: pengetahuan bahasa + kosakata pilot/batch 109–114; **Situs terlarang TIDAK dipakai** (keputusan pengguna 2026-12-06).
 
 ## Catatan akhir
 
