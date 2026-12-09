@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube, Brain, Route } from 'lucide-react';
+import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube, Brain, Route, Newspaper } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
 import { apiClient, type YouTubeVideo, type WebResult, type CrossCheckResult } from './services/apiClient';
@@ -16,6 +16,7 @@ import BidayatulMutafaqqihViewer from './components/BidayatulMutafaqqihViewer';
 import RasmQiraatVerify from './components/RasmQiraatVerify';
 import HafizhPanel from './components/HafizhPanel';
 import LearningPath from './components/LearningPath';
+import BlogView from './blog/BlogView';
 import { QURAN_RECITERS, getAudioUrl, type Reciter } from './data/quranReciters';
 import ArabicScriptPicker from './components/ArabicScriptPicker';
 import SurahInfoPanel from './components/SurahInfoPanel';
@@ -120,7 +121,37 @@ function App() {
   }, [isDark]);
 
   // Q&A, Research, & MCP Client State
-  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm' | 'hafizh' | 'belajar'>('landing');
+  const [activeTab, setActiveTab] = useState<'landing' | 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'impl' | 'rasm' | 'hafizh' | 'belajar' | 'blog'>('landing');
+  // Blog — slug artikel yang sedang dibuka (null = daftar blog).
+  // Bisa di-deep-link lewat hash: #/blog dan #/blog/<slug>.
+  const [blogSlug, setBlogSlug] = useState<string | null>(null);
+
+  // Baca hash blog saat pertama kali dimuat + saat tombol back/forward ditekan.
+  useEffect(() => {
+    const readBlogHash = () => {
+      const hash = window.location.hash;
+      if (hash === '#/blog' || hash.startsWith('#/blog/')) {
+        const slug = hash.replace('#/blog/', '').replace('#/blog', '') || null;
+        setBlogSlug(slug || null);
+        setActiveTab('blog');
+      }
+    };
+    readBlogHash();
+    window.addEventListener('hashchange', readBlogHash);
+    return () => window.removeEventListener('hashchange', readBlogHash);
+  }, []);
+
+  // Tulis hash saat pengguna berpindah ke/dari Blog (tanpa menambah entri history).
+  useEffect(() => {
+    if (activeTab === 'blog') {
+      const target = blogSlug ? `#/blog/${blogSlug}` : '#/blog';
+      if (window.location.hash !== target) {
+        window.history.replaceState(null, '', target);
+      }
+    } else if (window.location.hash.startsWith('#/blog')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, [activeTab, blogSlug]);
   const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[], webResults?: WebResult[], archiveResults?: CrossCheckResult[], turathResults?: CrossCheckResult[], scholarResults?: CrossCheckResult[], scopusResults?: CrossCheckResult[]}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
@@ -2284,6 +2315,12 @@ function App() {
             className="flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap text-slate-500 hover:text-emerald-400"
           >
             <Sparkles size={18} /> Beranda
+          </button>
+          <button 
+            onClick={() => { setBlogSlug(null); setActiveTab('blog'); }} 
+            className={`flex items-center gap-2 pb-3 px-2 font-bold transition-all whitespace-nowrap ${activeTab === 'blog' ? 'text-emerald-400 border-b-2 border-emerald-400' : 'text-slate-500 hover:text-slate-300'}`}
+          >
+            <Newspaper size={18} /> Blog
           </button>
           <button 
             onClick={() => setActiveTab('tahsin')} 
@@ -6648,6 +6685,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
       {activeTab === 'hijaiyah' && <HijaiyahPanel />}
       {activeTab === 'hafizh' && <HafizhPanel />}
       {activeTab === 'belajar' && <LearningPath onNavigateToTab={(tab: any) => setActiveTab(tab)} />}
+      {activeTab === 'blog' && <BlogView selectedSlug={blogSlug} onSelectSlug={setBlogSlug} />}
       {activeTab === 'carousel' && <CarouselGenerator />}
       {activeTab === 'profile' && (
         <div className="space-y-6">
