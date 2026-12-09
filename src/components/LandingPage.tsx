@@ -6,7 +6,7 @@ import {
   Layers, ExternalLink, Sun, Moon, Check, Sparkle, Compass,
   BookMarked, GraduationCap, School, Share2, History, Scale,
   Gift, Zap, Clock, AlertTriangle, Users, HelpCircle, Lock,
-  Star, ChevronDown, CheckCircle, Lightbulb
+  Star, ChevronDown, CheckCircle, Lightbulb, Newspaper
 } from 'lucide-react';
 import { QURAN_RECITERS, getAudioUrl, type Reciter } from '../data/quranReciters';
 import TanyaTafsirSection from './TanyaTafsirSection';
@@ -14,7 +14,7 @@ import InteractiveShowcase from './InteractiveShowcase';
 import PaymentGatewayModal, { PAYMENT_GATEWAY_LINKS } from './PaymentGatewayModal';
 
 interface LandingPageProps {
-  onNavigate: (tab: 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh') => void;
+  onNavigate: (tab: 'tahsin' | 'qa' | 'research' | 'mcp' | 'admin' | 'register' | 'hijaiyah' | 'profile' | 'quran' | 'carousel' | 'fiqh' | 'blog') => void;
   isDark?: boolean;
   onToggleTheme?: () => void;
   currentUser?: any;
@@ -240,6 +240,14 @@ export default function LandingPage({ onNavigate, isDark = true, onToggleTheme, 
             >
               <Scale size={15} className="text-amber-400" />
               Fiqh 4 Mazhab
+            </button>
+            <button 
+              onClick={() => onNavigate('blog')} 
+              className={`transition-colors hover:text-emerald-400 flex items-center gap-1.5 cursor-pointer ${isDark ? 'text-slate-300' : 'text-slate-700'}`}
+              title="Buka Blog Quranica"
+            >
+              <Newspaper size={15} className="text-emerald-400" />
+              Blog
             </button>
             <button 
               onClick={() => onNavigate('carousel')} 
@@ -686,6 +694,32 @@ export default function LandingPage({ onNavigate, isDark = true, onToggleTheme, 
             </div>
             <div className="mt-6 flex items-center text-xs font-bold text-emerald-400 group-hover:translate-x-1.5 transition-transform gap-1">
               Buka Halaman Tanya Tafsir Sekarang <ArrowRight size={14} />
+            </div>
+          </div>
+
+          {/* Feature: Blog Quranica */}
+          <div 
+            onClick={() => onNavigate('blog')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('blog'); } }}
+            aria-label="Buka Blog Quranica"
+            className="q-card q-card-interactive p-8 hover:border-emerald-500/60 group cursor-pointer flex flex-col justify-between"
+          >
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-6 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all font-bold">
+                <Newspaper size={24} />
+              </div>
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-400 mb-1">
+                <span>Terverifikasi Berlapis</span>
+              </div>
+              <h3 className="text-xl font-bold text-white mb-2">Blog Quranica</h3>
+              <p className="text-[15px] text-slate-400 leading-relaxed">
+                Artikel Tafsir Al-Qur&apos;an dan kajian ke-Al-Qur&apos;an-an dari tim redaksi Quranica. Ditulis jurnalis, disunting editor, dan diverifikasi berlapis — ayat dan tafsir, hadis, serta hukum diperiksa timnya masing-masing sebelum terbit.
+              </p>
+            </div>
+            <div className="mt-6 flex items-center text-xs font-bold text-emerald-400 group-hover:translate-x-1.5 transition-transform gap-1">
+              Baca Artikel di Blog Quranica <ArrowRight size={14} />
             </div>
           </div>
 
