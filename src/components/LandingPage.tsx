@@ -6,7 +6,7 @@ import {
   Layers, ExternalLink, Sun, Moon, Check, Sparkle, Compass,
   BookMarked, GraduationCap, School, Share2, History, Scale,
   Gift, Zap, Clock, AlertTriangle, Users, HelpCircle, Lock,
-  Star, ChevronDown, CheckCircle, Lightbulb, Newspaper
+  Star, ChevronDown, CheckCircle, Lightbulb, Newspaper, Menu, X
 } from 'lucide-react';
 import { QURAN_RECITERS, getAudioUrl, type Reciter } from '../data/quranReciters';
 import TanyaTafsirSection from './TanyaTafsirSection';
@@ -35,6 +35,14 @@ export default function LandingPage({ onNavigate, isDark = true, onToggleTheme, 
 
   // FAQ Accordion State
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  // Mobile menu (hamburger) — navbar di layar < lg tidak punya menu sama
+  // sekali, jadi Blog (dan semua link fitur) tidak terjangkau dari HP.
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const handleMobileNavigate = (tab: Parameters<typeof onNavigate>[0]) => {
+    setIsMobileMenuOpen(false);
+    onNavigate(tab);
+  };
 
   // Reciter object
   const currentReciter = QURAN_RECITERS.find(r => r.id === activeReciterId) || QURAN_RECITERS[0];
@@ -268,6 +276,18 @@ export default function LandingPage({ onNavigate, isDark = true, onToggleTheme, 
 
           {/* Action Area & Theme Toggle */}
           <div className="flex items-center gap-3">
+            {/* Hamburger — hanya di layar < lg (desktop tetap pakai nav link) */}
+            <button
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+              aria-label={isMobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+              aria-expanded={isMobileMenuOpen}
+              className={`lg:hidden w-11 h-11 rounded-xl flex items-center justify-center transition-all ${
+                isDark ? 'bg-slate-900 text-slate-200 hover:bg-slate-800 border border-slate-800' : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200'
+              }`}
+            >
+              {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
             {onToggleTheme && (
               <button 
                 onClick={onToggleTheme}
@@ -290,6 +310,50 @@ export default function LandingPage({ onNavigate, isDark = true, onToggleTheme, 
             </button>
           </div>
         </div>
+
+        {/* Mobile Menu — hanya di layar < lg; berisi semua link fitur yang sama dengan desktop, termasuk Blog */}
+        {isMobileMenuOpen && (
+          <div className={`lg:hidden border-t ${isDark ? 'border-emerald-900/40 bg-slate-950' : 'border-slate-200 bg-white'}`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-1 text-sm font-medium">
+              <button onClick={() => handleMobileNavigate('qa')} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100'}`}>
+                <MessageSquare size={16} className="text-emerald-400" />
+                Tanya Tafsir
+              </button>
+              <button onClick={() => handleMobileNavigate('research')} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100'}`}>
+                <Compass size={16} className="text-amber-400" />
+                Deep Research
+              </button>
+              <button onClick={() => handleMobileNavigate('tahsin')} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100'}`}>
+                <Mic size={16} className="text-teal-400" />
+                Tahsin AI
+              </button>
+              <button onClick={() => handleMobileNavigate('quran')} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100'}`}>
+                <BookOpen size={16} className="text-teal-400" />
+                Mushaf 30 Juz
+              </button>
+              <button onClick={() => handleMobileNavigate('fiqh')} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100'}`}>
+                <Scale size={16} className="text-amber-400" />
+                Fiqh 4 Mazhab
+              </button>
+              <button onClick={() => handleMobileNavigate('blog')} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100'}`}>
+                <Newspaper size={16} className="text-emerald-400" />
+                Blog
+              </button>
+              <button onClick={() => handleMobileNavigate('carousel')} className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-colors ${isDark ? 'text-slate-300 hover:bg-slate-900' : 'text-slate-700 hover:bg-slate-100'}`}>
+                <Layers size={16} className="text-indigo-400" />
+                Infografis
+              </button>
+              <a
+                href="#pricing"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-amber-300 font-bold bg-amber-500/10 border border-amber-500/30 text-xs"
+              >
+                <Sparkles size={14} />
+                Paket 10K &amp; 50K
+              </a>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* ========================================================= */}
