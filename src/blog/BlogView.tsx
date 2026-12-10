@@ -6,6 +6,7 @@ import {
   BookOpen,
   CalendarDays,
   Clock3,
+  Download,
   Newspaper,
   PenLine,
   Search,
@@ -101,7 +102,7 @@ function PostMeta({ post }: { post: BlogPost }) {
 
 function VerificationPanel({ post }: { post: BlogPost }) {
   return (
-    <div className="bg-emerald-950/40 border border-emerald-500/25 rounded-2xl p-5 mb-8">
+    <div className="bg-emerald-950/40 border border-emerald-500/25 rounded-2xl p-5 mb-8 print:hidden">
       <div className="flex items-center gap-2 mb-1">
         <ShieldCheck size={18} className="text-emerald-400" />
         <h2 className="font-bold text-emerald-300 text-sm">Sudah Diverifikasi Sebelum Terbit</h2>
@@ -274,6 +275,20 @@ function BlogArticle({
   onBack: () => void;
   onSelectSlug: (slug: string) => void;
 }) {
+  /** Unduh PDF (Opsi A): cetak artikel lewat dialog browser.
+      Judul dokumen diatur sementara ke judul artikel supaya nama file
+      PDF yang tersimpan bermakna, lalu dikembalikan setelah cetak. */
+  const handleDownloadPdf = () => {
+    const previousTitle = document.title;
+    document.title = `${post.title} — Blog Quranica`;
+    const restoreTitle = () => {
+      document.title = previousTitle;
+      window.removeEventListener('afterprint', restoreTitle);
+    };
+    window.addEventListener('afterprint', restoreTitle);
+    window.print();
+  };
+
   const related = getPublishedPosts()
     .filter((item) => item.slug !== post.slug)
     .slice(0, 3);
@@ -282,7 +297,7 @@ function BlogArticle({
     <div className="max-w-3xl mx-auto">
       <button
         onClick={onBack}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-emerald-300 transition-colors mb-6 cursor-pointer"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-slate-400 hover:text-emerald-300 transition-colors mb-6 cursor-pointer print:hidden"
       >
         <ArrowLeft size={16} /> Kembali ke Daftar Blog
       </button>
@@ -298,6 +313,18 @@ function BlogArticle({
           {post.title}
         </h1>
         <PostMeta post={post} />
+        <div className="mt-5 print:hidden">
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            className="q-btn q-btn-primary q-btn-sm"
+          >
+            <Download size={16} /> Unduh PDF
+          </button>
+          <p className="text-xs text-slate-500 mt-2">
+            PDF disimpan lewat dialog cetak browser — pilih &quot;Save as PDF&quot;.
+          </p>
+        </div>
       </header>
 
       <VerificationPanel post={post} />
@@ -325,7 +352,7 @@ function BlogArticle({
       </footer>
 
       {related.length > 0 && (
-        <section className="mt-10">
+        <section className="mt-10 print:hidden">
           <h2 className="font-bold text-white text-lg mb-4">Baca Juga</h2>
           <div className="space-y-3">
             {related.map((item) => (
