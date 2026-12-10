@@ -212,3 +212,45 @@ html, body, #root {
 .tilt-card:active {
   transform: translateY(0) scale(0.98);
 }
+
+/* ── Blog: cetak artikel ke PDF (Opsi A, tanpa library) ───────────
+   Tombol "Unduh PDF" di BlogView memanggil window.print().
+   Artikel di layar gelap — saat cetak dipaksa terang supaya PDF
+   terbaca dan hemat tinta. Navigasi bawah (fixed) disembunyikan
+   agar tidak menempel di setiap halaman. */
+@media print {
+  @page { size: A4; margin: 16mm; }
+
+  html, body, #root {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  /* Navigasi bawah (fixed, di luar BlogView) — sembunyikan. */
+  .fixed.bottom-0 { display: none !important; }
+
+  /* Paksa tema terang pada elemen artikel (utility Tailwind gelap). */
+  .text-white, .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-400 {
+    color: #111827 !important;
+  }
+  .text-slate-500 { color: #4b5563 !important; }
+  .text-emerald-300, .text-emerald-400 { color: #065f46 !important; }
+  .bg-slate-900, .bg-slate-900\/60, .bg-slate-800, .bg-emerald-950\/40,
+  .bg-emerald-500\/10, .bg-emerald-500\/15 {
+    background: #ffffff !important;
+  }
+  .border-slate-800, .border-slate-800\/70, .border-slate-800\/80,
+  .border-emerald-500\/25, .border-emerald-500\/30, .border-emerald-900\/50 {
+    border-color: #d1d5db !important;
+  }
+
+  blockquote { background: #f0fdf4 !important; border-color: #059669 !important; }
+  code { background: #f3f4f6 !important; color: #065f46 !important; }
+  a { color: #065f46 !important; }
+
+  /* Pemenggalan halaman yang rapi. */
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  blockquote { break-inside: avoid; page-break-inside: avoid; }
+  img { max-width: 100% !important; }
+}
