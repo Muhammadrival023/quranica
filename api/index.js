@@ -5,11 +5,30 @@ const app = express();
 const tafsirSpec = require("./tafsirOutputSpec.cjs"); // Sistem output Tab Tafsir (IMRAD + APA, Pedoman UIN SGD 2022)
 app.use(express.json({ limit: "50mb" }));
 
-// Batas waktu per percobaan provider. Tanpa ini, satu panggilan model yang
-// menggantung membuat function Vercel menunggu sampai dibunuh (tanpa
-// maxDuration, batas default paket Hobby 10 dtk) dan rantai fallback tidak
-// sempat jalan. Timeout dibikin lebih pendek dari maxDuration (60 dtk) supaya
-// provider cadangan masih sempat dicoba.
+// Anggaran waktu AI: function Vercel dibatasi maxDuration 60 dtk. Seluruh
+// rantai provider (jawaban awal + satu lanjutan >=1.000 kata) berbagi satu
+// deadline 52 dtk sejak request masuk, menyisakan ruang untuk pencarian
+// konteks, penulisan SSE, dan tanda tangan. Timeout stream BUKAN batas total
+// durasi jawaban — jawaban 1.000+ kata yang aktif mengalir boleh berjalan
+// sampai deadline — melainkan batas token pertama dan jeda antar-chunk.
+// Timeout total lama (OpenAI/GitHub 15 dtk, Gemini 30 dtk) memutus stream
+// yang sedang sehat, lalu teks parsial dibuang oleh reset/fallback dan
+// pengguna akhirnya hanya menerima pesan penahan.
+const AI_REQUEST_BUDGET_MS = 52000;
+const AI_FIRST_TOKEN_TIMEOUT_MS = 10000;
+const AI_STREAM_IDLE_TIMEOUT_MS = 12000;
+const AI_NONSTREAM_TIMEOUT_MS = 18000;
+const AI_EXTENSION_MIN_REMAINING_MS = 8000;
+function aiDeadlineAt() { return Date.now() + AI_REQUEST_BUDGET_MS; }
+function remainingMs(deadlineAt) {
+  return Number.isFinite(deadlineAt) ? Math.max(0, deadlineAt - Date.now()) : AI_REQUEST_BUDGET_MS;
+}
+function partialProviderError(message, partialText, usedModel) {
+  const err = new Error(message);
+  err.partialText = partialText || "";
+  err.usedModel = usedModel || null;
+  return err;
+}
 function withTimeout(promise, ms, label) {
   let timer;
   const timeout = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label)), ms); });
@@ -514,6 +533,7 @@ app.post("/api/library/ai-search", async (req, res) => {
     }
     return res.json({ result: holdingMessage, employee, holding: true, matchedCandidates });
   };
+  let streamedText = "";
   try {
     if (!query) {
       if (useStream) { send({ error: "Query wajib" }); return res.end(); }
@@ -544,110 +564,87 @@ app.post("/api/library/ai-search", async (req, res) => {
     matchedCandidates = candidates;
     if (useStream) { send({ matchedCandidates, employee }); matchedCandidatesSent = true; }
 
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      console.log("[Library] GEMINI_API_KEY tidak ada, kirim pesan penahan.");
-      return sendHolding();
-    }
-
-    const { GoogleGenAI } = require("@google/genai");
-    const ai = new GoogleGenAI({ apiKey });
+    // Pencarian AI Perpustakaan memakai rantai provider yang sama dengan
+    // fitur tanya jawab lain (OpenAI → Gemini → GitHub Models → Sumopod),
+    // deadline request yang sama, dan aturan keras yang sama: teks yang
+    // sudah ter-stream tidak pernah dibuang/diganti pesan penahan.
+    const deadlineAt = aiDeadlineAt();
     const basePrompt = `Tugas Anda sebagai pustakawan: rekomendasikan 3-7 referensi paling relevan dari database Perpustakaan Quranica untuk query: "${query}". Jawab dalam Bahasa Indonesia. Gunakan HANYA referensi dari data berikut — jangan mengarang judul, penulis, atau link di luar data; cantumkan link eksternal langsung persis seperti di data untuk tiap rekomendasi. Untuk tiap referensi jelaskan relevansinya dengan query, isi pokoknya, siapa yang paling terbantu membacanya, dan cara memanfaatkannya; tutup dengan urutan baca yang disarankan serta catatan keterbatasan data bila ada. Data: ${JSON.stringify(candidates)}`;
-    const prompt = withEmployeePersona(basePrompt, employee);
-
-    const readChunkText = (chunk) => {
-      try { return chunk.text || ""; } catch { return chunk.candidates?.[0]?.content?.parts?.[0]?.text || ""; }
+    const systemInstruction = withEmployeePersona(
+      "Anda adalah pustakawan Quranica yang merekomendasikan referensi hanya dari data yang diberikan pengguna; jangan mengarang judul, penulis, atau link di luar data itu.",
+      employee
+    );
+    const messages = [{ role: "user", content: basePrompt }];
+    let attempt = 0;
+    const makeGuardedChunk = (transform) => {
+      const mine = ++attempt;
+      return (t) => {
+        if (mine !== attempt) return;
+        const text = transform ? transform(t) : t;
+        if (text) {
+          streamedText += text;
+          if (useStream) send({ chunk: text });
+        }
+      };
     };
-    let mainText = "";
-    if (useStream) {
-      let active = true;
-      try {
-        await withTimeout((async () => {
-          const streamResponse = await ai.models.generateContentStream({ model: 'gemini-3.5-flash', contents: prompt });
-          for await (const chunk of streamResponse) {
-            const t = readChunkText(chunk);
-            if (t) { mainText += t; if (active) send({ chunk: t }); }
-          }
-        })(), 30000, "Gemini library timeout 30 dtk");
-      } catch (e) {
-        active = false;
-        throw e;
+    let out;
+    try {
+      out = await runChatProviderChain({
+        requestedModel: undefined,
+        systemInstruction,
+        slimInstruction: systemInstruction,
+        messages,
+        stream: useStream,
+        makeOnChunk: useStream ? () => makeGuardedChunk() : null,
+        deadlineAt,
+      });
+    } catch (e) {
+      if (streamedText.trim()) {
+        console.log("[Library] Provider gagal setelah teks terkirim; pertahankan teks parsial:", (e && e.message) || e);
+        out = { reply: streamedText, usedModel: null, partial: true };
+      } else {
+        console.log("[Library] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", (e && e.message) || e);
+        return sendHolding();
       }
-    } else {
-      const response = await withTimeout(ai.models.generateContent({ model: 'gemini-3.5-flash', contents: prompt }), 30000, "Gemini library timeout 30 dtk");
-      mainText = response.text || "";
     }
-    if (!mainText.trim()) {
-      console.log("[Library] Gemini mengembalikan teks kosong, kirim pesan penahan.");
+    if (!out.reply || !out.reply.trim()) {
+      console.log("[Library] Semua provider mengembalikan teks kosong, kirim pesan penahan.");
       return sendHolding();
     }
 
-    // Penegakan >=1.000 kata: satu panggilan lanjutan Gemini. Bila lanjutan
-    // gagal, jawaban yang ada dikirim apa adanya (bukan pesan penahan).
-    let finalText = stripEmployeeSignature(mainText, employee);
-    let extended = false;
-    const wordCount = countAnswerWords(finalText, employee);
-    if (wordCount < MIN_ANSWER_WORDS) {
-      const extensionContents = [
-        { role: "user", parts: [{ text: prompt }] },
-        { role: "model", parts: [{ text: finalText }] },
-        { role: "user", parts: [{ text: buildExtensionInstruction(wordCount) }] },
-      ];
-      try {
-        let extensionText = "";
-        if (useStream) {
-          let active = true;
-          let extensionStarted = false;
-          try {
-            await withTimeout((async () => {
-              const streamResponse = await ai.models.generateContentStream({ model: 'gemini-3.5-flash', contents: extensionContents });
-              for await (const chunk of streamResponse) {
-                const t = readChunkText(chunk);
-                if (t) {
-                  extensionText += t;
-                  if (active) {
-                    const text = extensionStarted ? t : "\n\n" + t;
-                    extensionStarted = true;
-                    send({ chunk: text });
-                  }
-                }
-              }
-            })(), 30000, "Gemini library lanjutan timeout 30 dtk");
-          } catch (e) {
-            active = false;
-            if (!extensionText.trim()) throw e;
-            console.log("[Library] Lanjutan stream terputus, pakai potongan yang sudah terkirim:", (e && e.message) || e);
-          }
-        } else {
-          const response = await withTimeout(ai.models.generateContent({ model: 'gemini-3.5-flash', contents: extensionContents }), 30000, "Gemini library lanjutan timeout 30 dtk");
-          extensionText = response.text || "";
-        }
-        const cleanedExtension = stripEmployeeSignature(extensionText, employee).trim();
-        if (cleanedExtension) {
-          finalText = finalText + "\n\n" + cleanedExtension;
-          extended = true;
-        }
-      } catch (e) {
-        console.log("[Library] Panggilan lanjutan gagal, kirim jawaban apa adanya:", (e && e.message) || e);
-      }
-    }
+    // Penegakan >=1.000 kata dengan deadline yang sama; lanjutan yang gagal
+    // tidak membuang jawaban awal.
+    let extensionStarted = false;
+    const makeExtensionOnChunk = useStream ? () => makeGuardedChunk((t) => {
+      if (!extensionStarted) { extensionStarted = true; return "\n\n" + t; }
+      return t;
+    }) : null;
+    const final = await ensureMinimumWords({
+      reply: out.reply, usedModel: out.usedModel, employee, messages,
+      requestedModel: undefined, systemInstruction, slimInstruction: systemInstruction,
+      stream: useStream, makeExtensionOnChunk, deadlineAt,
+    });
 
     if (useStream) {
-      const signature = employeeSignature(employee);
-      if (extended || !mainText.replace(/\s+$/, "").endsWith(signature)) {
-        send({ chunk: "\n\n" + signature });
-      }
+      sendSignatureChunk(send, final.extended ? final.reply : out.reply, employee);
       send({ done: true, employee });
       return res.end();
     }
-    return res.json({ result: ensureSignedReply(finalText, employee), employee, matchedCandidates });
+    return res.json({ result: ensureSignedReply(final.reply, employee), employee, matchedCandidates });
   } catch(e) {
-    console.error("[Library] Gagal, kirim pesan penahan:", (e && e.message) || e);
+    console.error("[Library] Gagal:", (e && e.message) || e);
     if (useStream && res.writableEnded) return;
+    if (streamedText.trim()) {
+      if (useStream) {
+        sendSignatureChunk(send, streamedText, employee);
+        send({ done: true, employee });
+        return res.end();
+      }
+      return res.json({ result: ensureSignedReply(streamedText, employee), employee, matchedCandidates });
+    }
     return sendHolding();
   }
 });
-
 // ===== DAUROH ULUMUL QUR'AN =====
 app.get("/api/dauroh", (req, res) => {
   if (!ulumulQuranDauroh) return res.status(404).json({ error: "Data dauroh belum dimuat" });
@@ -1271,57 +1268,93 @@ function geminiContents(messages) {
   return messages.map(m => ({ role: (m.role === "model" || m.role === "assistant") ? "model" : "user", parts: [{ text: m.content || "" }] }));
 }
 
-async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk }) {
+async function consumeGeminiStream(streamResponse, { onChunk, modelCandidate, deadlineAt, label }) {
+  const iterator = streamResponse[Symbol.asyncIterator]();
+  let full = "";
+  let finishReason = "";
+  for (;;) {
+    const waitMs = Math.min(full ? AI_STREAM_IDLE_TIMEOUT_MS : AI_FIRST_TOKEN_TIMEOUT_MS, remainingMs(deadlineAt));
+    if (waitMs <= 0) {
+      throw partialProviderError(`${label} mencapai deadline request`, full, modelCandidate);
+    }
+    let step;
+    try {
+      step = await withTimeout(iterator.next(), waitMs, `${label} ${full ? "jeda stream" : "token pertama"} timeout`);
+    } catch (e) {
+      // Iterator yang ditinggalkan tidak lagi memanggil onChunk, jadi chunk
+      // terlambat tidak bisa mencemari jawaban berikutnya.
+      throw partialProviderError((e && e.message) || String(e), full, modelCandidate);
+    }
+    if (step.done) break;
+    const chunk = step.value;
+    let t = "";
+    try { t = chunk.text || ""; } catch { t = chunk.candidates?.[0]?.content?.parts?.[0]?.text || ""; }
+    if (chunk.candidates?.[0]?.finishReason) finishReason = chunk.candidates[0].finishReason;
+    if (t) { full += t; if (onChunk) onChunk(t, modelCandidate); }
+  }
+  return { full, finishReason };
+}
+
+async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk, deadlineAt }) {
   const { GoogleGenAI } = require("@google/genai");
   const ai = new GoogleGenAI({ apiKey });
   const profile = tafsirSpec.resolveChatModel(modelKey);
   const contents = geminiContents(messages);
   let lastError = null;
   for (const modelCandidate of profile.geminiCandidates) {
+    if (remainingMs(deadlineAt) <= 1000) break;
+    let full = "";
     try {
       if (stream) {
-        const streamResponse = await ai.models.generateContentStream({
+        const streamResponse = await withTimeout(ai.models.generateContentStream({
           model: modelCandidate,
           contents,
           config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
+        }), Math.min(AI_FIRST_TOKEN_TIMEOUT_MS, remainingMs(deadlineAt)), `Gemini ${modelCandidate} membuka stream timeout`);
+        const first = await consumeGeminiStream(streamResponse, {
+          onChunk, modelCandidate, deadlineAt, label: `Gemini ${modelCandidate}`,
         });
-        let full = "";
-        let finishReason = "";
-        for await (const chunk of streamResponse) {
-          let t = "";
-          try { t = chunk.text || ""; } catch { t = chunk.candidates?.[0]?.content?.parts?.[0]?.text || ""; }
-          if (chunk.candidates?.[0]?.finishReason) finishReason = chunk.candidates[0].finishReason;
-          if (t) { full += t; onChunk(t, modelCandidate); }
-        }
-        // Auto-continuation bila output terpotong sebelum tuntas
+        full = first.full;
+        let finishReason = first.finishReason;
+        // Auto-continuation bila output terpotong sebelum tuntas. Kegagalan
+        // lanjutan internal ini tidak membuang teks yang sudah terkirim.
         let attempt = 0;
-        while (attempt < 2 && finishReason === "MAX_TOKENS" && !tafsirSpec.isCompleteOutput(full)) {
+        while (attempt < 2 && finishReason === "MAX_TOKENS" && !tafsirSpec.isCompleteOutput(full) && remainingMs(deadlineAt) > AI_EXTENSION_MIN_REMAINING_MS) {
           attempt++;
-          const cont = await ai.models.generateContentStream({
-            model: modelCandidate,
-            contents: [...contents, { role: "model", parts: [{ text: full }] }, { role: "user", parts: [{ text: "Lanjutkan persis dari kata terakhir hingga Kesimpulan (paragraf) dan Daftar Pustaka APA, tanpa mengulang teks yang sudah ditulis." }] }],
-            config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
-          });
-          let gotAny = false;
-          for await (const chunk of cont) {
-            let t = "";
-            try { t = chunk.text || ""; } catch { t = chunk.candidates?.[0]?.content?.parts?.[0]?.text || ""; }
-            if (t) { gotAny = true; full += t; onChunk(t, modelCandidate); }
+          try {
+            const cont = await withTimeout(ai.models.generateContentStream({
+              model: modelCandidate,
+              contents: [...contents, { role: "model", parts: [{ text: full }] }, { role: "user", parts: [{ text: "Lanjutkan persis dari kata terakhir hingga Kesimpulan (paragraf) dan Daftar Pustaka APA, tanpa mengulang teks yang sudah ditulis." }] }],
+              config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
+            }), Math.min(AI_FIRST_TOKEN_TIMEOUT_MS, remainingMs(deadlineAt)), `Gemini ${modelCandidate} membuka lanjutan timeout`);
+            const next = await consumeGeminiStream(cont, {
+              onChunk, modelCandidate, deadlineAt, label: `Gemini ${modelCandidate} lanjutan`,
+            });
+            if (!next.full.trim()) break;
+            full += next.full;
+            finishReason = next.finishReason;
+          } catch (e) {
+            if (e && e.partialText) full += e.partialText;
+            console.log(`[Gemini Chat] Lanjutan ${modelCandidate} berhenti, pakai teks terkirim: ${(e && e.message) || e}`);
+            break;
           }
-          if (!gotAny) break;
         }
         if (!full.trim()) throw new Error(`Gemini ${modelCandidate}: stream kosong`);
-        return { reply: full, usedModel: modelCandidate };
+        return { reply: full, usedModel: modelCandidate, partial: finishReason === "MAX_TOKENS" && !tafsirSpec.isCompleteOutput(full) };
       }
-      const result = await ai.models.generateContent({
+      const result = await withTimeout(ai.models.generateContent({
         model: modelCandidate,
         contents,
         config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
-      });
+      }), Math.min(AI_NONSTREAM_TIMEOUT_MS, remainingMs(deadlineAt)), `Gemini ${modelCandidate} timeout`);
       const geminiReply = result.text || "";
       if (!geminiReply.trim()) throw new Error(`Gemini ${modelCandidate}: respon kosong`);
       return { reply: geminiReply, usedModel: modelCandidate };
     } catch (err) {
+      const partialText = (err && err.partialText) || full;
+      if (stream && partialText && partialText.trim()) {
+        throw partialProviderError((err && err.message) || String(err), partialText, modelCandidate);
+      }
       lastError = err;
       console.log(`[Gemini Chat] Model ${modelCandidate} gagal (${err?.message || err}), coba cadangan...`);
     }
@@ -1329,9 +1362,9 @@ async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, st
   throw lastError || new Error("Gemini gagal");
 }
 
-async function runSumopodChat({ apiKey, systemInstruction, messages }) {
+async function runSumopodChat({ apiKey, systemInstruction, messages, deadlineAt }) {
   const response = await fetch("https://ai.sumopod.com/v1/chat/completions", {
-    method: "POST", signal: AbortSignal.timeout(15000),
+    method: "POST", signal: AbortSignal.timeout(Math.max(1000, Math.min(15000, remainingMs(deadlineAt)))),
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
     body: JSON.stringify({ model: "deepseek-v4-pro", messages: [{ role: "system", content: systemInstruction }, ...messages.map(m => ({ role: m.role === "model" ? "assistant" : m.role, content: m.content }))] })
   });
@@ -1374,7 +1407,7 @@ function openAICompatibleMessages(systemInstruction, messages, slim) {
   return [{ role: "system", content: systemInstruction }, ...slimMsgs];
 }
 
-async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candidates, systemInstruction, messages, stream, onChunk, slim, maxTokens }) {
+async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candidates, systemInstruction, messages, stream, onChunk, slim, maxTokens, deadlineAt }) {
   const profile = tafsirSpec.resolveChatModel(modelKey);
   const body = {
     messages: openAICompatibleMessages(systemInstruction, messages, slim),
@@ -1384,9 +1417,23 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
   };
   let lastError = null;
   for (const modelCandidate of candidates) {
+    if (remainingMs(deadlineAt) <= 1000) break;
+    let full = "";
+    const controller = new AbortController();
+    let abortReason = "";
+    let watchdog = null;
+    const armWatchdog = (ms, reason) => {
+      if (watchdog) clearTimeout(watchdog);
+      const bounded = Math.max(1, Math.min(ms, remainingMs(deadlineAt)));
+      watchdog = setTimeout(() => { abortReason = reason; controller.abort(); }, bounded);
+    };
     try {
+      // Streaming: watchdog token pertama, lalu diperbarui tiap chunk.
+      // Non-streaming: satu batas total yang lebih pendek dari deadline.
+      armWatchdog(stream ? AI_FIRST_TOKEN_TIMEOUT_MS : AI_NONSTREAM_TIMEOUT_MS,
+        stream ? "token pertama timeout" : "timeout");
       const response = await fetch(baseUrl, {
-        method: "POST", signal: AbortSignal.timeout(15000),
+        method: "POST", signal: controller.signal,
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
         body: JSON.stringify({ ...body, model: modelCandidate }),
       });
@@ -1406,7 +1453,8 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
       // Streaming OpenAI-compatible (SSE): data: {"choices":[{"delta":{"content":"..."}}]}
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
-      let buf = "", full = "";
+      let buf = "";
+      let sawDone = false;
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -1417,39 +1465,53 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
           buf = buf.slice(idx + 1);
           if (!line.startsWith("data:")) continue;
           const raw = line.slice(5).trim();
-          if (raw === "[DONE]") break;
+          if (raw === "[DONE]") { sawDone = true; break; }
           let parsed = null;
           try { parsed = JSON.parse(raw); } catch { continue; }
           const delta = parsed?.choices?.[0]?.delta?.content || "";
-          if (delta) { full += delta; onChunk(delta, modelCandidate); }
+          if (delta) {
+            full += delta;
+            onChunk(delta, modelCandidate);
+            armWatchdog(AI_STREAM_IDLE_TIMEOUT_MS, "jeda stream timeout");
+          }
         }
+        if (sawDone) break;
       }
       if (!full.trim()) throw new Error(`${label} ${modelCandidate}: stream kosong`);
-      return { reply: full, usedModel: `${modelCandidate} (${label})` };
+      return { reply: full, usedModel: `${modelCandidate} (${label})`, partial: !sawDone };
     } catch (e) {
+      if (stream && full.trim()) {
+        throw partialProviderError(
+          abortReason ? `${label} ${modelCandidate}: ${abortReason}` : ((e && e.message) || String(e)),
+          full,
+          `${modelCandidate} (${label})`
+        );
+      }
       if (e && /token tidak valid/.test(e.message)) throw e;
-      lastError = e;
-      console.log(`[${label}] ${modelCandidate} gagal (${e?.message || e}), coba cadangan...`);
+      lastError = abortReason ? new Error(`${label} ${modelCandidate}: ${abortReason}`) : e;
+      console.log(`[${label}] ${modelCandidate} gagal (${lastError?.message || lastError}), coba cadangan...`);
+    } finally {
+      if (watchdog) clearTimeout(watchdog);
     }
   }
   throw lastError || new Error(`${label} gagal`);
 }
 
-async function runOpenAIChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk }) {
+async function runOpenAIChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk, deadlineAt }) {
   const profile = tafsirSpec.resolveChatModel(modelKey);
   return runOpenAICompatibleChat({
     baseUrl: OPENAI_URL, label: "OpenAI", apiKey, modelKey,
     candidates: OPENAI_MODEL_CANDIDATES[profile.depth] || OPENAI_MODEL_CANDIDATES.seimbang,
-    systemInstruction, messages, stream, onChunk, slim: false, maxTokens: profile.maxOutputTokens,
+    systemInstruction, messages, stream, onChunk, slim: false, maxTokens: profile.maxOutputTokens, deadlineAt,
   });
 }
 
-async function runGithubModelsChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk }) {
+async function runGithubModelsChat({ apiKey, modelKey, systemInstruction, messages, stream, onChunk, deadlineAt }) {
   const profile = tafsirSpec.resolveChatModel(modelKey);
   return runOpenAICompatibleChat({
     baseUrl: GITHUB_MODELS_URL, label: "GitHub Models", apiKey, modelKey,
     candidates: GITHUB_MODEL_CANDIDATES[profile.depth] || GITHUB_MODEL_CANDIDATES.seimbang,
-    systemInstruction, messages, stream, onChunk, slim: true, maxTokens: 4000,
+    systemInstruction, messages, stream, onChunk, slim: true, maxTokens: 4000, deadlineAt,
   });
 }
 
@@ -1607,29 +1669,30 @@ function sendHoldingMessage(send, employee) {
 
 // Rantai provider tanya jawab — urutan TETAP: OpenAI → Gemini → GitHub
 // Models → Sumopod. Dipakai untuk jawaban awal DAN satu panggilan lanjutan
-// penegakan >=1.000 kata. Timeout per provider sama seperti sebelumnya
-// (Gemini 30 dtk di sini; fetch OpenAI/GitHub/Sumopod 15 dtk di fungsi
-// masing-masing). Untuk streaming jawaban awal, resetPartialStream membuang
-// teks parsial provider gagal sebelum provider cadangan masuk (perilaku
-// lama). Untuk panggilan lanjutan streaming, reset TIDAK dipakai (reset akan
-// membuang jawaban awal yang sudah tampil); bila provider lanjutan gagal
-// setelah sebagian chunk terkirim, rantai berhenti dan potongan yang sudah
-// terkirim itu dipakai apa adanya — bukan dicampur jawaban provider lain.
-async function runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream, makeOnChunk, resetPartialStream, stopOnPartialStream }) {
+// penegakan >=1.000 kata, berbagi deadline request yang sama.
+//
+// ATURAN KERAS: teks substantif yang sudah ter-stream TIDAK PERNAH dibuang.
+// Tidak ada event reset. Bila provider gagal/timeout setelah mengirim teks,
+// rantai berhenti dan teks parsial itu menjadi jawaban (lalu diperdalam oleh
+// ensureMinimumWords bila masih <1.000 kata dan waktu cukup). Provider
+// cadangan hanya dicoba bila provider sebelumnya gagal SEBELUM mengirim
+// teks apa pun. Pesan penahan hanya keluar bila tidak ada teks substantif
+// sama sekali dari semua provider.
+async function runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream, makeOnChunk, deadlineAt }) {
+  const deadline = Number.isFinite(deadlineAt) ? deadlineAt : aiDeadlineAt();
   let lastProviderError = "";
   async function tryAttempt(label, runFn, options) {
     const opts = options || {};
-    if (opts.resetBefore && resetPartialStream) resetPartialStream();
     let attemptText = "";
     let lastStreamModel = null;
     const rawHandler = stream && makeOnChunk ? makeOnChunk() : null;
     const onChunk = rawHandler ? (t, m) => { attemptText += t; if (m) lastStreamModel = m; rawHandler(t, m); } : undefined;
     try {
       const out = await runFn(onChunk);
-      if (stream && opts.sendReplyAsChunk) {
-        // Sumopod tidak streaming: buang teks parsial provider sebelumnya
-        // dulu (jawaban awal), lalu kirim jawabannya sebagai satu chunk.
-        if (resetPartialStream) resetPartialStream();
+      if (stream && opts.sendReplyAsChunk && out && out.reply) {
+        // Sumopod tidak streaming: kirim jawabannya sebagai satu chunk.
+        // Jalur ini hanya tercapai bila belum ada teks parsial (teks parsial
+        // menghentikan rantai), jadi tidak ada yang perlu dibuang.
         const handler = makeOnChunk ? makeOnChunk() : null;
         if (handler) handler(out.reply, out.usedModel);
       }
@@ -1637,45 +1700,52 @@ async function runChatProviderChain({ requestedModel, systemInstruction, slimIns
     } catch (e) {
       lastProviderError = (e && e.message) || String(e);
       console.log(`[ProviderChain] ${label} gagal (${lastProviderError})`);
-      if (stream && stopOnPartialStream && attemptText.trim()) {
-        return { ok: true, out: { reply: attemptText, usedModel: lastStreamModel, partial: true } };
+      const partialText = (e && e.partialText) || attemptText;
+      if (stream && partialText && partialText.trim()) {
+        console.log(`[ProviderChain] ${label} sudah mengirim ${partialText.length} karakter; teks parsial dipertahankan sebagai jawaban.`);
+        return { ok: true, out: { reply: partialText, usedModel: (e && e.usedModel) || lastStreamModel, partial: true } };
       }
       return { ok: false, error: e };
     }
   }
   // 1) OpenAI dulu
-  if (process.env.OPENAI_API_KEY) {
-    const attempt = await tryAttempt("OpenAI", (onChunk) => runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk }), {});
+  if (process.env.OPENAI_API_KEY && remainingMs(deadline) > 1000) {
+    const attempt = await tryAttempt("OpenAI", (onChunk) => runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }), {});
     if (attempt.ok) return attempt.out;
   }
   // 2) Gemini (model pilihan UI benar-benar dipakai)
-  if (process.env.GEMINI_API_KEY) {
-    const attempt = await tryAttempt("Gemini", (onChunk) => withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk }), 30000, "Gemini timeout 30 dtk"), { resetBefore: true });
+  if (process.env.GEMINI_API_KEY && remainingMs(deadline) > 1000) {
+    const attempt = await tryAttempt("Gemini", (onChunk) => runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }), {});
     if (attempt.ok) return attempt.out;
   }
   // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN) — prompt ringkas
-  if (process.env.GITHUB_TOKEN) {
-    const attempt = await tryAttempt("GitHub Models", (onChunk) => runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction || systemInstruction, messages, stream: !!stream, onChunk }), { resetBefore: true });
+  if (process.env.GITHUB_TOKEN && remainingMs(deadline) > 1000) {
+    const attempt = await tryAttempt("GitHub Models", (onChunk) => runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction || systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }), {});
     if (attempt.ok) return attempt.out;
   }
   // 4) Fallback Sumopod
-  if (!process.env.SUMOPOD_API_KEY) {
+  if (!process.env.SUMOPOD_API_KEY || remainingMs(deadline) <= 1000) {
     throw new Error(lastProviderError || "Semua provider gagal/tidak ada key");
   }
-  const attempt = await tryAttempt("Sumopod", () => runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages }), { sendReplyAsChunk: true });
+  const attempt = await tryAttempt("Sumopod", () => runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages, deadlineAt: deadline }), { sendReplyAsChunk: true });
   if (attempt.ok) return attempt.out;
   throw attempt.error || new Error(lastProviderError || "Sumopod gagal");
 }
 
 // Penegakan minimal 1.000 kata: bila jawaban awal kurang, SATU panggilan
 // lanjutan ke rantai provider yang sama (streaming: chunk lanjutan dikirim
-// live lewat makeExtensionOnChunk sebelum tanda tangan). Bila panggilan
-// lanjutan gagal, jawaban yang ada dikirim apa adanya — tidak menggagalkan
-// seluruh jawaban.
-async function ensureMinimumWords({ reply, usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk }) {
+// live lewat makeExtensionOnChunk sebelum tanda tangan), hanya bila sisa
+// anggaran waktu cukup. Bila lanjutan gagal — termasuk gagal di tengah
+// stream — jawaban awal (plus potongan lanjutan yang sudah terkirim)
+// dikirim apa adanya; tidak pernah diganti pesan penahan.
+async function ensureMinimumWords({ reply, usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk, deadlineAt }) {
   const base = stripEmployeeSignature(reply, employee);
   const wordCount = countAnswerWords(base, employee);
   if (wordCount >= MIN_ANSWER_WORDS) return { reply: base, usedModel, extended: false };
+  if (remainingMs(deadlineAt) < AI_EXTENSION_MIN_REMAINING_MS) {
+    console.log(`[EnsureMinWords] Sisa waktu ${remainingMs(deadlineAt)} ms tidak cukup untuk lanjutan; kirim jawaban apa adanya (${wordCount} kata).`);
+    return { reply: base, usedModel, extended: false };
+  }
   const extensionMessages = [
     ...messages,
     { role: "assistant", content: base },
@@ -1686,8 +1756,7 @@ async function ensureMinimumWords({ reply, usedModel, employee, messages, reques
       requestedModel, systemInstruction, slimInstruction,
       messages: extensionMessages, stream: !!stream,
       makeOnChunk: makeExtensionOnChunk || null,
-      resetPartialStream: null,
-      stopOnPartialStream: !!stream,
+      deadlineAt,
     });
     const extensionText = stripEmployeeSignature(ext.reply, employee).trim();
     if (!extensionText) return { reply: base, usedModel, extended: false };
@@ -1698,8 +1767,42 @@ async function ensureMinimumWords({ reply, usedModel, employee, messages, reques
   }
 }
 
+
+// Pencarian konteks (YouTube/web/arsip/Turath/Scholar/Scopus) dibatasi
+// 12 detik total: sebelumnya satu pencarian lambat (mis. Scholar init+call)
+// bisa memakan ~25 detik sebelum provider mulai, menggerus anggaran jawaban
+// dan memicu pesan penahan. Bila batas terlampaui, jawaban tetap jalan
+// dengan konteks lokal tanpa hasil pencarian live.
+async function collectChatSearchFields(lastMsg, deadlineAt) {
+  const empty = { videos: [], webResults: [], archiveResults: [], turathResults: [], scholarResults: [], scopusResults: [] };
+  const budget = Math.min(12000, Math.max(0, remainingMs(deadlineAt) - 20000));
+  if (budget <= 0) return empty;
+  try {
+    return await withTimeout((async () => {
+      const [ytVideosRaw, webResultsRaw, archiveResultsRaw, turathResultsRaw, scholarResultsRaw, scopusResultsRaw] = await Promise.all([
+        searchYouTubeVideos(lastMsg), searchWeb(lastMsg), searchArchive(lastMsg),
+        searchTurath(lastMsg), searchScholar(lastMsg), searchScopus(lastMsg),
+      ]);
+      const webResults = await attachBackupLinks(webResultsRaw);
+      return {
+        videos: withGenericBackup(ytVideosRaw),
+        webResults,
+        archiveResults: withGenericBackup(archiveResultsRaw),
+        turathResults: withGenericBackup(turathResultsRaw),
+        scholarResults: withGenericBackup(scholarResultsRaw),
+        scopusResults: withGenericBackup(scopusResultsRaw),
+      };
+    })(), budget, "pencarian konteks timeout");
+  } catch (e) {
+    console.log("[Chat] Pencarian konteks dilewati demi anggaran jawaban:", (e && e.message) || e);
+    return empty;
+  }
+}
+
 app.post("/api/chat", async (req, res) => {
+  const deadlineAt = aiDeadlineAt();
   let employee = resolveEmployee(null, "umum");
+  let generatedReply = "";
   let searchFields = {};
   let gatePassed = false;
   try {
@@ -1717,14 +1820,8 @@ app.post("/api/chat", async (req, res) => {
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
     const ctx = buildChatContexts(lastMsg);
-    const [ytVideosRaw, webResultsRaw, archiveResultsRaw, turathResultsRaw, scholarResultsRaw, scopusResultsRaw] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg), searchArchive(lastMsg), searchTurath(lastMsg), searchScholar(lastMsg), searchScopus(lastMsg)]);
-    const webResults = await attachBackupLinks(webResultsRaw);
-    const ytVideos = withGenericBackup(ytVideosRaw);
-    const archiveResults = withGenericBackup(archiveResultsRaw);
-    const turathResults = withGenericBackup(turathResultsRaw);
-    const scholarResults = withGenericBackup(scholarResultsRaw);
-    const scopusResults = withGenericBackup(scopusResultsRaw);
-    searchFields = { videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults };
+    searchFields = await collectChatSearchFields(lastMsg, deadlineAt);
+    const { videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults } = searchFields;
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
     const webSearchCtx = buildWebSearchCtx(webResults, lastMsg);
     const archiveSearchCtx = buildArchiveSearchCtx(archiveResults, lastMsg);
@@ -1738,16 +1835,22 @@ app.post("/api/chat", async (req, res) => {
       : systemInstruction;
     let out;
     try {
-      out = await runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream: false });
+      out = await runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream: false, deadlineAt });
     } catch (e) {
       console.log("[Chat] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", (e && e.message) || e);
       return res.json({ reply: buildHoldingMessage(employee), employee, holding: true, usedModel: null, ...searchFields });
     }
-    const final = await ensureMinimumWords({ reply: out.reply, usedModel: out.usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream: false });
+    generatedReply = out.reply || "";
+    const final = await ensureMinimumWords({ reply: out.reply, usedModel: out.usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream: false, deadlineAt });
+    generatedReply = final.reply || generatedReply;
     return res.json({ reply: ensureSignedReply(final.reply, employee), usedModel: final.usedModel, employee, ...searchFields });
   } catch(e) {
     if (res.headersSent) return;
     if (!gatePassed) return res.status(500).json({ error: e.message });
+    if (generatedReply.trim()) {
+      console.error("[Chat] Kegagalan tak terduga setelah jawaban terbentuk; kirim jawaban apa adanya:", e?.message || e);
+      return res.json({ reply: ensureSignedReply(generatedReply, employee), employee, usedModel: null, ...searchFields });
+    }
     console.error("[Chat] Kegagalan tak terduga setelah gerbang, kirim pesan penahan:", e?.message || e);
     return res.json({ reply: buildHoldingMessage(employee), employee, holding: true, usedModel: null, ...searchFields });
   }
@@ -1761,8 +1864,10 @@ app.post("/api/chat/stream", async (req, res) => {
   res.setHeader("X-Accel-Buffering", "no");
   if (typeof res.flushHeaders === "function") res.flushHeaders();
   const send = (obj) => { if (res.writableEnded) return; res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
+  const deadlineAt = aiDeadlineAt();
   let employee = resolveEmployee(null, "umum");
   let gatePassed = false;
+  let streamedText = "";
 
   try {
     const { messages, mode, feature: requestedFeature, employeeId, userTier, model: requestedModel } = req.body || {};
@@ -1780,13 +1885,8 @@ app.post("/api/chat/stream", async (req, res) => {
     const ctx = buildChatContexts(lastMsg);
     const profile = tafsirSpec.resolveChatModel(requestedModel);
     send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0], employee });
-    const [ytVideosRaw, webResultsRaw, archiveResultsRaw, turathResultsRaw, scholarResultsRaw, scopusResultsRaw] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg), searchArchive(lastMsg), searchTurath(lastMsg), searchScholar(lastMsg), searchScopus(lastMsg)]);
-    const webResults = await attachBackupLinks(webResultsRaw);
-    const ytVideos = withGenericBackup(ytVideosRaw);
-    const archiveResults = withGenericBackup(archiveResultsRaw);
-    const turathResults = withGenericBackup(turathResultsRaw);
-    const scholarResults = withGenericBackup(scholarResultsRaw);
-    const scopusResults = withGenericBackup(scopusResultsRaw);
+    const searchFields = await collectChatSearchFields(lastMsg, deadlineAt);
+    const { videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults } = searchFields;
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
     const webSearchCtx = buildWebSearchCtx(webResults, lastMsg);
     const archiveSearchCtx = buildArchiveSearchCtx(archiveResults, lastMsg);
@@ -1805,31 +1905,34 @@ app.post("/api/chat/stream", async (req, res) => {
     if (scholarResults.length) send({ scholarResults });
     if (scopusResults.length) send({ scopusResults });
 
-    // Penjaga chunk: bila satu percobaan kehabisan waktu lalu tetap mengirim
-    // potongan terlambat, potongan itu dibuang supaya tidak tercampur dengan
-    // jawaban provider cadangan.
+    // Penjaga chunk: potongan terlambat dari percobaan yang sudah ditinggalkan
+    // (mis. iterator Gemini setelah watchdog) dibuang agar tidak tercampur.
+    // Teks yang SUDAH terkirim ke pengguna tidak pernah dibuang: tidak ada
+    // event reset, dan kegagalan setelah teks terkirim mengakhiri jawaban
+    // dengan teks itu + tanda tangan, bukan pesan penahan.
     let attempt = 0;
-    let streamedAny = false;
     const makeGuardedChunk = (transform) => {
       const mine = ++attempt;
       return (t, m) => {
         if (mine !== attempt) return;
-        streamedAny = true;
         const text = transform ? transform(t) : t;
-        if (text) send({ chunk: text, text, model: m });
+        if (text) { streamedText += text; send({ chunk: text, text, model: m }); }
       };
     };
-    // Bila provider gagal setelah mengirim teks parsial, minta frontend
-    // membuang teks parsial itu sebelum jawaban provider cadangan masuk.
-    const resetPartialStream = () => { if (!streamedAny) return; attempt++; streamedAny = false; send({ reset: true }); };
     let out;
     try {
       out = await runChatProviderChain({
         requestedModel, systemInstruction, slimInstruction, messages, stream: true,
         makeOnChunk: () => makeGuardedChunk(),
-        resetPartialStream, stopOnPartialStream: false,
+        deadlineAt,
       });
     } catch (e) {
+      if (streamedText.trim()) {
+        console.log("[Chat Stream] Provider gagal setelah teks terkirim; pertahankan teks parsial + tanda tangan:", (e && e.message) || e);
+        sendSignatureChunk(send, streamedText, employee);
+        send({ done: true, employee });
+        return res.end();
+      }
       console.log("[Chat Stream] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", (e && e.message) || e);
       sendHoldingMessage(send, employee);
       return res.end();
@@ -1843,7 +1946,7 @@ app.post("/api/chat/stream", async (req, res) => {
     });
     const final = await ensureMinimumWords({
       reply: out.reply, usedModel: out.usedModel, employee, messages,
-      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk,
+      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk, deadlineAt,
     });
     sendSignatureChunk(send, final.extended ? final.reply : out.reply, employee);
     send({ done: true, model: final.usedModel, employee });
@@ -1852,6 +1955,13 @@ app.post("/api/chat/stream", async (req, res) => {
     console.error("Chat Stream API Error:", error);
     if (res.writableEnded) return;
     if (!gatePassed) { send({ error: error.message || "Internal Server Error" }); return res.end(); }
+    if (streamedText.trim()) {
+      // Jawaban substantif sudah tampil: tutup dengan tanda tangan, jangan
+      // ganti dengan pesan penahan.
+      sendSignatureChunk(send, streamedText, employee);
+      send({ done: true, employee });
+      return res.end();
+    }
     sendHoldingMessage(send, employee);
     return res.end();
   }

@@ -67,16 +67,17 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
   const [aiEmployee, setAiEmployee] = useState<QuranicaEmployee | null>(null);
   const [showWaitNotice, setShowWaitNotice] = useState(false);
 
-  // Indikator menunggu: jawaban belum mulai muncul dalam 10 detik
+  // Indikator sabar: tampil setelah 10 detik selama jawaban belum selesai,
+  // termasuk bila teks parsial sudah tampil; timer tidak di-reset chunk.
   useEffect(() => {
-    if (!aiLoading || aiResult) {
+    if (!aiLoading) {
       setShowWaitNotice(false);
       return;
     }
     setShowWaitNotice(false);
     const timer = setTimeout(() => setShowWaitNotice(true), WAIT_NOTICE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [aiLoading, aiResult]);
+  }, [aiLoading]);
 
   const fetchAyah = useCallback(async (globalAyah: number) => {
     if (ayahCache[globalAyah] || fetchingRef.current.has(globalAyah)) return;
@@ -124,8 +125,12 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
     let holdingReceived = false;
     let errorHandled = false;
 
-    // Pesan penahan karyawan: jawaban biasa, mengganti teks parsial
+    // Pesan penahan hanya bila belum ada jawaban substantif.
     const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      if (accumulated.trim()) {
+        setAiLoading(false);
+        return;
+      }
       const emp = employee || currentEmployee;
       currentEmployee = emp;
       setAiEmployee(emp);
@@ -185,7 +190,7 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
         },
         (holdingText, employee) => applyHolding(holdingText, employee),
         () => {
-          accumulated = '';
+          if (accumulated.trim()) return; // teks substantif tidak dibuang
           receivedText = false;
           setAiResult('');
         },
