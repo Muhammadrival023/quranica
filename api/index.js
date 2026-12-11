@@ -18,7 +18,7 @@ const AI_REQUEST_BUDGET_MS = 52000;
 const AI_FIRST_TOKEN_TIMEOUT_MS = 10000;
 const AI_STREAM_IDLE_TIMEOUT_MS = 12000;
 const AI_NONSTREAM_TIMEOUT_MS = 18000;
-const AI_EXTENSION_MIN_REMAINING_MS = 8000;
+const AI_EXTENSION_MIN_REMAINING_MS = 10000;
 function aiDeadlineAt() { return Date.now() + AI_REQUEST_BUDGET_MS; }
 function remainingMs(deadlineAt) {
   return Number.isFinite(deadlineAt) ? Math.max(0, deadlineAt - Date.now()) : AI_REQUEST_BUDGET_MS;
@@ -534,6 +534,8 @@ app.post("/api/library/ai-search", async (req, res) => {
     return res.json({ result: holdingMessage, employee, holding: true, matchedCandidates });
   };
   let streamedText = "";
+  let receivedText = "";
+  let tailGuard = null;
   try {
     if (!query) {
       if (useStream) { send({ error: "Query wajib" }); return res.end(); }
@@ -575,16 +577,19 @@ app.post("/api/library/ai-search", async (req, res) => {
       employee
     );
     const messages = [{ role: "user", content: basePrompt }];
+    // Tail-guard: fragmen ekor yang belum utuh ditahan; bila deadline
+    // memutus stream di tengah kata/entri, fragmen itu tidak tampil.
+    tailGuard = createStreamTailGuard((text) => {
+      streamedText += text;
+      if (useStream) send({ chunk: text });
+    });
     let attempt = 0;
     const makeGuardedChunk = (transform) => {
       const mine = ++attempt;
       return (t) => {
         if (mine !== attempt) return;
         const text = transform ? transform(t) : t;
-        if (text) {
-          streamedText += text;
-          if (useStream) send({ chunk: text });
-        }
+        if (text) { receivedText += text; tailGuard.push(text); }
       };
     };
     let out;
@@ -599,9 +604,9 @@ app.post("/api/library/ai-search", async (req, res) => {
         deadlineAt,
       });
     } catch (e) {
-      if (streamedText.trim()) {
+      if (receivedText.trim()) {
         console.log("[Library] Provider gagal setelah teks terkirim; pertahankan teks parsial:", (e && e.message) || e);
-        out = { reply: streamedText, usedModel: null, partial: true };
+        out = { reply: receivedText, usedModel: null, partial: true };
       } else {
         console.log("[Library] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", (e && e.message) || e);
         return sendHolding();
@@ -620,27 +625,32 @@ app.post("/api/library/ai-search", async (req, res) => {
       return t;
     }) : null;
     const final = await ensureMinimumWords({
-      reply: out.reply, usedModel: out.usedModel, employee, messages,
+      reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
       requestedModel: undefined, systemInstruction, slimInstruction: systemInstruction,
       stream: useStream, makeExtensionOnChunk, deadlineAt,
     });
 
     if (useStream) {
-      sendSignatureChunk(send, final.extended ? final.reply : out.reply, employee);
+      const finalText = final.extended ? final.reply : out.reply;
+      tailGuard.finish(!!(final.partial || endsWithDanglingFragment(finalText)));
+      if (!streamedText.trim()) return sendHolding();
+      sendSignatureChunk(send, streamedText, employee);
       send({ done: true, employee });
       return res.end();
     }
-    return res.json({ result: ensureSignedReply(final.reply, employee), employee, matchedCandidates });
+    return res.json({ result: ensureSignedReply(final.reply, employee, !!(final.partial || endsWithDanglingFragment(final.reply))), employee, matchedCandidates });
   } catch(e) {
     console.error("[Library] Gagal:", (e && e.message) || e);
     if (useStream && res.writableEnded) return;
-    if (streamedText.trim()) {
+    if (receivedText.trim() && tailGuard) {
       if (useStream) {
+        tailGuard.finish(true);
+        if (!streamedText.trim()) return sendHolding();
         sendSignatureChunk(send, streamedText, employee);
         send({ done: true, employee });
         return res.end();
       }
-      return res.json({ result: ensureSignedReply(streamedText, employee), employee, matchedCandidates });
+      return res.json({ result: ensureSignedReply(receivedText, employee, true), employee, matchedCandidates });
     }
     return sendHolding();
   }
@@ -1349,7 +1359,8 @@ async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, st
       }), Math.min(AI_NONSTREAM_TIMEOUT_MS, remainingMs(deadlineAt)), `Gemini ${modelCandidate} timeout`);
       const geminiReply = result.text || "";
       if (!geminiReply.trim()) throw new Error(`Gemini ${modelCandidate}: respon kosong`);
-      return { reply: geminiReply, usedModel: modelCandidate };
+      const geminiFinish = result.candidates?.[0]?.finishReason || "";
+      return { reply: geminiReply, usedModel: modelCandidate, partial: geminiFinish === "MAX_TOKENS" && !tafsirSpec.isCompleteOutput(geminiReply) };
     } catch (err) {
       const partialText = (err && err.partialText) || full;
       if (stream && partialText && partialText.trim()) {
@@ -1376,7 +1387,7 @@ async function runSumopodChat({ apiKey, systemInstruction, messages, deadlineAt 
   const data = await response.json();
   const sumopodReply = data.choices?.[0]?.message?.content;
   if (!sumopodReply || !String(sumopodReply).trim()) throw new Error("Sumopod: respon kosong");
-  return { reply: sumopodReply, usedModel: "deepseek-v4-pro (Sumopod)" };
+  return { reply: sumopodReply, usedModel: "deepseek-v4-pro (Sumopod)", partial: data.choices?.[0]?.finish_reason === "length" };
 }
 
 // ===== PROVIDER OPENAI-COMPATIBLE (OpenAI & GitHub Models) =====
@@ -1448,13 +1459,14 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
         const data = await response.json().catch(() => null);
         const reply = data?.choices?.[0]?.message?.content;
         if (!reply || !String(reply).trim()) throw new Error(`${label} ${modelCandidate}: respon kosong`);
-        return { reply, usedModel: `${modelCandidate} (${label})` };
+        return { reply, usedModel: `${modelCandidate} (${label})`, partial: data?.choices?.[0]?.finish_reason === "length" };
       }
       // Streaming OpenAI-compatible (SSE): data: {"choices":[{"delta":{"content":"..."}}]}
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buf = "";
       let sawDone = false;
+      let finishReason = "";
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -1468,6 +1480,7 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
           if (raw === "[DONE]") { sawDone = true; break; }
           let parsed = null;
           try { parsed = JSON.parse(raw); } catch { continue; }
+          if (parsed?.choices?.[0]?.finish_reason) finishReason = parsed.choices[0].finish_reason;
           const delta = parsed?.choices?.[0]?.delta?.content || "";
           if (delta) {
             full += delta;
@@ -1478,7 +1491,9 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
         if (sawDone) break;
       }
       if (!full.trim()) throw new Error(`${label} ${modelCandidate}: stream kosong`);
-      return { reply: full, usedModel: `${modelCandidate} (${label})`, partial: !sawDone };
+      // partial: stream putus sebelum [DONE], atau model berhenti karena
+      // batas token (finish_reason length) — ekor bisa terputus di tengah kata.
+      return { reply: full, usedModel: `${modelCandidate} (${label})`, partial: !sawDone || finishReason === "length" };
     } catch (e) {
       if (stream && full.trim()) {
         throw partialProviderError(
@@ -1628,6 +1643,7 @@ function withEmployeePersona(systemInstruction, employee) {
     + "Jujurlah bahwa Anda karyawan AI Quranica; bila ditanya identitas, nyatakan itu dengan jelas dan jangan mengaku manusia atau mengklaim pengalaman manusia.\n"
     + "Persona ini TIDAK mengubah aturan format apa pun di atas (bila ada aturan IMRAD, bodynote, dalil verbatim, takhrij, Daftar Pustaka, dan Wallahu A'lam di atas, semuanya tetap berlaku persis).\n"
     + "KEWAJIBAN PANJANG JAWABAN: jawaban Anda WAJIB minimal 1.000 kata berisi substansi — penjelasan yang mendalam, konteks, contoh, dan penerapan/pelajaran praktis — bukan pengulangan, bukan basa-basi, dan bukan daftar kosong. Kembangkan tiap poin sampai tuntas sebelum menutup jawaban. DILARANG mengarang dalil, kutipan, atau referensi demi mencapai panjang; bila dalil/referensi tidak bisa diverifikasi dari bahan yang tersedia, perdalam penjelasan, konteks, contoh, dan penerapan tanpa mengarang sumber.\n"
+    + "ANGGARAN PANJANG & PENUTUP UTUH: targetkan total jawaban sekitar 1.100–1.400 kata dan SELESAIKAN seluruh struktur jawaban di dalam target itu — termasuk Kesimpulan, Wallahu A'lam (bila format mewajibkannya), dan Daftar Pustaka yang ringkas. Bila instruksi format di atas menyebut target lebih panjang, utamakan penutup yang utuh dalam anggaran ini daripada jawaban lebih panjang yang terpotong. Atur kedalaman tiap bagian sejak awal; jangan membuka seksi/bagian baru yang tidak bisa Anda tuntaskan, dan akhiri jawaban dengan kalimat terakhir yang utuh — jangan berhenti di tengah kalimat, tengah kata, atau tengah entri Daftar Pustaka.\n"
     + "JANGAN menulis tanda tangan apa pun di akhir jawaban (jangan menulis baris \"— Nama, Jabatan (karyawan AI Quranica)\"); tanda tangan ditambahkan otomatis oleh sistem sebagai baris terakhir setelah jawaban Anda selesai.";
 }
 function stripEmployeeSignature(text, employee) {
@@ -1645,15 +1661,132 @@ function countAnswerWords(text, employee) {
 }
 function buildExtensionInstruction(currentWords) {
   const needed = Math.max(MIN_ANSWER_WORDS - currentWords, 0);
-  return `Jawaban Anda sebelumnya baru sekitar ${currentWords} kata, padahal wajib minimal 1.000 kata. Lanjutkan dan perdalam jawaban sebelumnya itu SEKARANG dengan tambahan minimal ${needed + 150} kata berisi substansi: penjelasan lebih mendalam, konteks, contoh konkret, dan penerapan/pelajaran praktis. `
+  return `Jawaban Anda sebelumnya baru sekitar ${currentWords} kata, padahal wajib minimal 1.000 kata. Lanjutkan dan perdalam jawaban sebelumnya itu SEKARANG dengan tambahan sekitar ${needed + 100} kata berisi substansi: penjelasan lebih mendalam, konteks, contoh konkret, dan penerapan/pelajaran praktis. `
     + "JANGAN mengulang jawaban dari awal, jangan menyapa ulang, jangan mengulang pembuka/kesimpulan yang sudah ditulis, dan jangan menulis ulang poin yang sama dengan kata berbeda. "
     + "Mulai langsung dari pendalaman (boleh memakai judul bagian lanjutan yang selaras dengan format jawaban sebelumnya) sehingga tambahan ini menyambung mulus setelah teks sebelumnya. "
+    + "ANGGARAN WAKTU SEMPIT: tambahan ini harus TUNTAS — jangan membuka seksi/studi kasus baru yang tidak bisa diselesaikan, prioritaskan menutup jawaban dengan rapi (kesimpulan singkat bila belum ada), dan akhiri dengan kalimat terakhir yang utuh, bukan di tengah kalimat/kata/entri Daftar Pustaka. "
     + "Tetap patuhi seluruh aturan format dan persona di system instruction. DILARANG mengarang dalil, kutipan, atau referensi demi panjang; perdalam penjelasan/konten yang sudah terverifikasi. "
     + "JANGAN menulis tanda tangan apa pun; tanda tangan ditambahkan otomatis oleh sistem.";
 }
-function ensureSignedReply(reply, employee) {
-  const text = stripEmployeeSignature(reply, employee);
+// ===== PERAPIAN EKOR JAWABAN (anti terpotong di tengah kata) =====
+// Deadline request (52 dtk) bisa memutus stream tepat di tengah kata/entri
+// Daftar Pustaka; aturan keras mempertahankan teks parsial itu, lalu tanda
+// tangan ditempel — hasilnya ekor jawaban terpotong di depan pengguna.
+// Dua lapis pertahanan: (1) tail-guard streaming menahan fragmen terakhir
+// yang belum utuh (kalimat/entri belum selesai) dan membuangnya bila jawaban
+// memang terpotong, (2) cleanAnswerTail merapikan teks final non-streaming.
+const COMPLETE_TAIL_RE = /[.!?…]["”'’)\]}*]*$/;
+function endsWithCompleteTail(text) {
+  const t = String(text || "").replace(/\s+$/, "");
+  if (!t) return false;
+  if (COMPLETE_TAIL_RE.test(t)) return true;
+  // Penutup sah tanpa tanda titik: Wallahu A'lam, tautan, URL di akhir.
+  if (/(wallahu a'?lam|والله أعلم)\.?$/i.test(t)) return true;
+  if (/(https?:\/\/\S+|\]\([^)]*\))$/.test(t)) return true;
+  return false;
+}
+// Buang fragmen ekor yang tidak utuh: kalimat terakhir yang belum selesai,
+// entri Daftar Pustaka yang terputus di tengah judul, atau judul seksi yang
+// isinya tidak sempat tertulis. Teks yang berakhir utuh tidak diubah.
+function cleanAnswerTail(text) {
+  let t = String(text || "").replace(/\s+$/, "");
+  if (!t || endsWithCompleteTail(t)) return t;
+  // Kandidat titik potong: akhir kalimat utuh terakhir, atau awal baris
+  // terakhir (entri pustaka/baris fragmen dibuang utuh). Di dalam Daftar
+  // Pustaka, entri yang terputus dibuang SEBARIS penuh — titik di tengah
+  // entri ("Ibnu Katsir. (1999). Tafsir al-Qur...") bukan batas aman.
+  let cut = -1;
+  const biblioAt = t.toLowerCase().lastIndexOf("daftar pustaka");
+  const lastNewline = t.lastIndexOf("\n");
+  if (biblioAt >= 0 && lastNewline > biblioAt) {
+    cut = lastNewline;
+  } else {
+    const sentenceEnds = [...t.matchAll(/[.!?…]["”'’)\]}*]*(?=\s|$)/g)];
+    if (sentenceEnds.length) {
+      const last = sentenceEnds[sentenceEnds.length - 1];
+      cut = last.index + last[0].length;
+    }
+    if (lastNewline > cut) cut = lastNewline;
+  }
+  if (cut <= 0) return t; // tidak ada batas aman; jangan buang seluruh jawaban
+  t = t.slice(0, cut).replace(/\s+$/, "");
+  // Judul seksi yatim di ekor (isinya tidak sempat tertulis) ikut dibuang.
+  t = t.replace(/\n#{1,6}\s+[^\n]*$/, "").replace(/\s+$/, "");
+  return t;
+}
+// Tail-guard streaming: chunk provider ditahan sebatas fragmen terakhir yang
+// belum utuh; yang dilepas ke pengguna hanya teks sampai batas kalimat/baris
+// terakhir. Streaming tetap live (tertahan paling jauh satu kalimat), tetapi
+// kata terputus tidak pernah tampil. finish(truncated): jawaban utuh melepas
+// seluruh sisa buffer; jawaban terpotong hanya melepas bagian yang utuh.
+function createStreamTailGuard(onRelease) {
+  let buffer = "";
+  let lastModel = null;
+  let biblioMode = false;
+  const release = (text) => { if (text) onRelease(text, lastModel); };
+  function safeReleaseLength() {
+    let cut = 0;
+    const nl = buffer.lastIndexOf("\n");
+    if (biblioMode) {
+      // Di dalam Daftar Pustaka hanya baris utuh yang dilepas: titik di
+      // tengah entri ("Ibnu Katsir. (1999). ...") bukan batas aman.
+      if (nl >= 0) cut = nl + 1;
+      return cut;
+    }
+    for (const m of buffer.matchAll(/[.!?…]["”'’)\]}*]*(?=\s)/g)) cut = Math.max(cut, m.index + m[0].length);
+    if (nl >= 0) cut = Math.max(cut, nl + 1);
+    // Judul seksi di ekor buffer ditahan sampai ada kalimat utuh sesudahnya,
+    // supaya judul tidak tampil yatim bila stream terpotong tepat sesudahnya.
+    const heading = buffer.match(/(^|\n)[ \t]*#{1,6}\s+[^\n]*(\n|$)/g);
+    if (heading) {
+      const lastHeading = heading[heading.length - 1];
+      const headingStart = buffer.lastIndexOf(lastHeading) + (lastHeading.startsWith("\n") ? 1 : 0);
+      const afterHeading = buffer.slice(headingStart + lastHeading.trimStart().length);
+      if (!/[.!?…]["”'’)\]}*]*(\s|$)/.test(afterHeading)) cut = Math.min(cut, headingStart);
+    }
+    // Kalimat sangat panjang tanpa tanda akhir: lepas sampai batas kata agar
+    // streaming tidak tertahan terlalu lama.
+    if (buffer.length - cut > 900) {
+      const space = buffer.lastIndexOf(" ", buffer.length - 200);
+      if (space > cut) cut = space + 1;
+    }
+    return cut;
+  }
+  return {
+    push(text, model) {
+      if (model) lastModel = model;
+      buffer += text;
+      if (!biblioMode && /(^|\n)[ \t]*#{0,6}[^\n]*daftar pustaka/i.test(buffer)) biblioMode = true;
+      const cut = safeReleaseLength();
+      if (cut > 0) { release(buffer.slice(0, cut)); buffer = buffer.slice(cut); }
+    },
+    finish(truncated) {
+      if (!buffer) return;
+      // Buffer berisi fragmen setelah batas utuh terakhir. Jawaban utuh
+      // melepasnya apa adanya; jawaban terpotong hanya melepasnya bila
+      // fragmen itu sendiri berakhir utuh (mis. entri pustaka lengkap atau
+      // Wallahu A'lam), selebihnya fragmen dibuang — tidak ada kata/entri
+      // terputus yang tampil sebelum tanda tangan.
+      if (!truncated || endsWithCompleteTail(buffer)) release(buffer);
+      buffer = "";
+    },
+  };
+}
+function ensureSignedReply(reply, employee, truncated) {
+  let text = stripEmployeeSignature(reply, employee);
+  if (truncated) text = cleanAnswerTail(text);
   return text ? text + "\n\n" + employeeSignature(employee) : employeeSignature(employee);
+}
+// Cadangan deteksi terpotong bila provider berhenti "normal" di tengah
+// kalimat: ekor menggantung pada koma/titik dua/kata sambung/kurung terbuka.
+function endsWithDanglingFragment(text) {
+  const t = String(text || "").replace(/\s+$/, "");
+  if (!t || endsWithCompleteTail(t)) return false;
+  if (/[,;:]$/.test(t)) return true;
+  if (/\b(dan|yang|di|ke|dari|untuk|dengan|adalah|dalam|pada|atau|serta|karena|sehingga|namun|tetapi|bahwa|sebagai|oleh|ini|itu)$/i.test(t)) return true;
+  const opens = (t.match(/\(/g) || []).length;
+  const closes = (t.match(/\)/g) || []).length;
+  return opens > closes;
 }
 function sendSignatureChunk(send, reply, employee) {
   const signature = employeeSignature(employee);
@@ -1738,13 +1871,13 @@ async function runChatProviderChain({ requestedModel, systemInstruction, slimIns
 // anggaran waktu cukup. Bila lanjutan gagal — termasuk gagal di tengah
 // stream — jawaban awal (plus potongan lanjutan yang sudah terkirim)
 // dikirim apa adanya; tidak pernah diganti pesan penahan.
-async function ensureMinimumWords({ reply, usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk, deadlineAt }) {
+async function ensureMinimumWords({ reply, usedModel, partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk, deadlineAt }) {
   const base = stripEmployeeSignature(reply, employee);
   const wordCount = countAnswerWords(base, employee);
-  if (wordCount >= MIN_ANSWER_WORDS) return { reply: base, usedModel, extended: false };
+  if (wordCount >= MIN_ANSWER_WORDS) return { reply: base, usedModel, extended: false, partial: !!partial };
   if (remainingMs(deadlineAt) < AI_EXTENSION_MIN_REMAINING_MS) {
     console.log(`[EnsureMinWords] Sisa waktu ${remainingMs(deadlineAt)} ms tidak cukup untuk lanjutan; kirim jawaban apa adanya (${wordCount} kata).`);
-    return { reply: base, usedModel, extended: false };
+    return { reply: base, usedModel, extended: false, partial: !!partial };
   }
   const extensionMessages = [
     ...messages,
@@ -1759,11 +1892,13 @@ async function ensureMinimumWords({ reply, usedModel, employee, messages, reques
       deadlineAt,
     });
     const extensionText = stripEmployeeSignature(ext.reply, employee).trim();
-    if (!extensionText) return { reply: base, usedModel, extended: false };
-    return { reply: base + "\n\n" + extensionText, usedModel: ext.usedModel || usedModel, extended: true };
+    if (!extensionText) return { reply: base, usedModel, extended: false, partial: !!partial };
+    // partial diteruskan: lanjutan yang terpotong deadline/batas token
+    // membuat ekor jawaban gabungan berpotensi terputus di tengah kata.
+    return { reply: base + "\n\n" + extensionText, usedModel: ext.usedModel || usedModel, extended: true, partial: !!(partial || ext.partial) };
   } catch (e) {
     console.log("[EnsureMinWords] Panggilan lanjutan gagal, kirim jawaban apa adanya:", (e && e.message) || e);
-    return { reply: base, usedModel, extended: false };
+    return { reply: base, usedModel, extended: false, partial: !!partial };
   }
 }
 
@@ -1841,15 +1976,15 @@ app.post("/api/chat", async (req, res) => {
       return res.json({ reply: buildHoldingMessage(employee), employee, holding: true, usedModel: null, ...searchFields });
     }
     generatedReply = out.reply || "";
-    const final = await ensureMinimumWords({ reply: out.reply, usedModel: out.usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream: false, deadlineAt });
+    const final = await ensureMinimumWords({ reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream: false, deadlineAt });
     generatedReply = final.reply || generatedReply;
-    return res.json({ reply: ensureSignedReply(final.reply, employee), usedModel: final.usedModel, employee, ...searchFields });
+    return res.json({ reply: ensureSignedReply(final.reply, employee, !!(final.partial || endsWithDanglingFragment(final.reply))), usedModel: final.usedModel, employee, ...searchFields });
   } catch(e) {
     if (res.headersSent) return;
     if (!gatePassed) return res.status(500).json({ error: e.message });
     if (generatedReply.trim()) {
       console.error("[Chat] Kegagalan tak terduga setelah jawaban terbentuk; kirim jawaban apa adanya:", e?.message || e);
-      return res.json({ reply: ensureSignedReply(generatedReply, employee), employee, usedModel: null, ...searchFields });
+      return res.json({ reply: ensureSignedReply(generatedReply, employee, endsWithDanglingFragment(generatedReply)), employee, usedModel: null, ...searchFields });
     }
     console.error("[Chat] Kegagalan tak terduga setelah gerbang, kirim pesan penahan:", e?.message || e);
     return res.json({ reply: buildHoldingMessage(employee), employee, holding: true, usedModel: null, ...searchFields });
@@ -1868,6 +2003,8 @@ app.post("/api/chat/stream", async (req, res) => {
   let employee = resolveEmployee(null, "umum");
   let gatePassed = false;
   let streamedText = "";
+  let receivedText = "";
+  let tailGuard = null;
 
   try {
     const { messages, mode, feature: requestedFeature, employeeId, userTier, model: requestedModel } = req.body || {};
@@ -1909,14 +2046,20 @@ app.post("/api/chat/stream", async (req, res) => {
     // (mis. iterator Gemini setelah watchdog) dibuang agar tidak tercampur.
     // Teks yang SUDAH terkirim ke pengguna tidak pernah dibuang: tidak ada
     // event reset, dan kegagalan setelah teks terkirim mengakhiri jawaban
-    // dengan teks itu + tanda tangan, bukan pesan penahan.
+    // dengan teks itu + tanda tangan, bukan pesan penahan. Tail-guard menahan
+    // fragmen terakhir yang belum utuh supaya deadline yang memutus stream di
+    // tengah kata/entri pustaka tidak menampilkan kata terputus ke pengguna.
+    tailGuard = createStreamTailGuard((text, m) => {
+      streamedText += text;
+      send({ chunk: text, text, model: m });
+    });
     let attempt = 0;
     const makeGuardedChunk = (transform) => {
       const mine = ++attempt;
       return (t, m) => {
         if (mine !== attempt) return;
         const text = transform ? transform(t) : t;
-        if (text) { streamedText += text; send({ chunk: text, text, model: m }); }
+        if (text) { receivedText += text; tailGuard.push(text, m); }
       };
     };
     let out;
@@ -1927,8 +2070,10 @@ app.post("/api/chat/stream", async (req, res) => {
         deadlineAt,
       });
     } catch (e) {
-      if (streamedText.trim()) {
+      if (receivedText.trim()) {
         console.log("[Chat Stream] Provider gagal setelah teks terkirim; pertahankan teks parsial + tanda tangan:", (e && e.message) || e);
+        tailGuard.finish(true);
+        if (!streamedText.trim()) { sendHoldingMessage(send, employee); return res.end(); }
         sendSignatureChunk(send, streamedText, employee);
         send({ done: true, employee });
         return res.end();
@@ -1945,19 +2090,26 @@ app.post("/api/chat/stream", async (req, res) => {
       return t;
     });
     const final = await ensureMinimumWords({
-      reply: out.reply, usedModel: out.usedModel, employee, messages,
+      reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
       requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk, deadlineAt,
     });
-    sendSignatureChunk(send, final.extended ? final.reply : out.reply, employee);
+    const finalText = final.extended ? final.reply : out.reply;
+    // Lepas sisa buffer tail-guard: utuh dilepas apa adanya, terpotong
+    // (deadline/batas token/fragmen menggantung) fragmen ekornya dibuang.
+    tailGuard.finish(!!(final.partial || endsWithDanglingFragment(finalText)));
+    if (!streamedText.trim()) { sendHoldingMessage(send, employee); return res.end(); }
+    sendSignatureChunk(send, streamedText, employee);
     send({ done: true, model: final.usedModel, employee });
     return res.end();
   } catch (error) {
     console.error("Chat Stream API Error:", error);
     if (res.writableEnded) return;
     if (!gatePassed) { send({ error: error.message || "Internal Server Error" }); return res.end(); }
-    if (streamedText.trim()) {
+    if (receivedText.trim() && tailGuard) {
       // Jawaban substantif sudah tampil: tutup dengan tanda tangan, jangan
-      // ganti dengan pesan penahan.
+      // ganti dengan pesan penahan. Fragmen ekor yang belum utuh dibuang.
+      tailGuard.finish(true);
+      if (!streamedText.trim()) { sendHoldingMessage(send, employee); return res.end(); }
       sendSignatureChunk(send, streamedText, employee);
       send({ done: true, employee });
       return res.end();
