@@ -7,57 +7,12 @@ import {
 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import { apiClient, type ResearchTask, type QuranicaEmployee } from '../services/apiClient';
+import {
+  pickNextEmployee, waitNoticeText, holdingMessageText, isGateError,
+  WAIT_NOTICE_DELAY_MS,
+} from '../services/employees';
 import { exportDocumentToPdf } from '../utils/pdfExport';
 import PaymentGatewayModal from './PaymentGatewayModal';
-
-// Karyawan AI Quranica ADHD and AI Developer. Inc. yang menangani Tanya
-// Jawab Tafsir secara bergiliran untuk setiap pertanyaan baru.
-const QURANICA_EMPLOYEES: QuranicaEmployee[] = [
-  { id: 'radinka', name: 'Radinka', role: "Verifikasi Al-Qur'an & Tafsir" },
-  { id: 'abdah', name: 'Abdah', role: 'QC Tafsir' },
-  { id: 'naufal', name: 'Naufal', role: 'QC Tafsir' },
-  { id: 'ridwan', name: 'Ridwan', role: 'Penulis Artikel' }
-];
-
-const EMPLOYEE_COUNTER_KEY = 'quranica-tafsir-employee-counter';
-let fallbackEmployeeCounter = 0;
-
-// Ambil karyawan berikutnya secara bergiliran (counter di localStorage,
-// fallback counter sesi bila localStorage tidak tersedia/gagal).
-function pickNextEmployee(): QuranicaEmployee {
-  try {
-    const parsed = parseInt(window.localStorage.getItem(EMPLOYEE_COUNTER_KEY) || '', 10);
-    const counter = Number.isFinite(parsed) && parsed >= 0 ? parsed : fallbackEmployeeCounter;
-    const employee = QURANICA_EMPLOYEES[counter % QURANICA_EMPLOYEES.length];
-    window.localStorage.setItem(EMPLOYEE_COUNTER_KEY, String(counter + 1));
-    fallbackEmployeeCounter = counter + 1;
-    return employee;
-  } catch {
-    const employee = QURANICA_EMPLOYEES[fallbackEmployeeCounter % QURANICA_EMPLOYEES.length];
-    fallbackEmployeeCounter += 1;
-    return employee;
-  }
-}
-
-// Pesan penahan bila jawaban belum bisa diberikan (kegagalan non-gerbang).
-function holdingMessage(employee: QuranicaEmployee): string {
-  return `Assalamu'alaikum. Mohon tunggu maksimal 5 menit ya — saya, ${employee.name} (${employee.role}), sedang mencarikan dan memverifikasi jawaban untuk pertanyaan ini. Pertanyaan Anda sudah kami terima dan tidak terabaikan; silakan tunggu sebentar, lalu kirim ulang pertanyaan yang sama bila jawaban belum muncul setelah 5 menit.\n\n— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
-}
-
-// Error gerbang kuota/Platinum/Patungan/Premium: tetap banner + modal
-// pembayaran seperti sebelumnya, BUKAN pesan penahan.
-function isGateError(message: string): boolean {
-  const msg = message.toLowerCase();
-  return (
-    msg.includes('10 chat') ||
-    msg.includes('30 chat') ||
-    msg.includes('200 chat') ||
-    msg.includes('patungan') ||
-    msg.includes('platinum') ||
-    msg.includes('premium') ||
-    msg.includes('deep research 5 layer')
-  );
-}
 
 interface TanyaTafsirSectionProps {
   currentUser?: { uid: string; email: string; displayName?: string; tier?: string } | null;
@@ -80,6 +35,7 @@ export default function TanyaTafsirSection({
   const [activeEmployee, setActiveEmployee] = useState<QuranicaEmployee | null>(null);
   const [isHoldingAnswer, setIsHoldingAnswer] = useState(false);
   const [showWaitNotice, setShowWaitNotice] = useState(false);
+  const [answerStarted, setAnswerStarted] = useState(false);
 
   // Quota status state
   const [quota, setQuota] = useState<{
@@ -118,16 +74,16 @@ export default function TanyaTafsirSection({
     fetchQuotaStatus();
   }, [currentUser]);
 
-  // Indikator menunggu: proses berjalan > 3 detik
+  // Indikator menunggu: jawaban belum mulai muncul dalam 10 detik
   useEffect(() => {
-    if (!isLoading) {
+    if (!isLoading || answerStarted) {
       setShowWaitNotice(false);
       return;
     }
     setShowWaitNotice(false);
-    const timer = setTimeout(() => setShowWaitNotice(true), 3000);
+    const timer = setTimeout(() => setShowWaitNotice(true), WAIT_NOTICE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [isLoading]);
+  }, [isLoading, answerStarted]);
 
   // Deep Research Polling Effect (Fast on-time progressive updates)
   useEffect(() => {
@@ -190,6 +146,7 @@ export default function TanyaTafsirSection({
     setStreamingText('');
     setIsHoldingAnswer(false);
     setShowWaitNotice(false);
+    setAnswerStarted(false);
 
     // Smooth scroll seketika ke kartu jawaban agar pengguna langsung melihat respon muncul
     setTimeout(() => {
@@ -206,8 +163,8 @@ export default function TanyaTafsirSection({
       return;
     }
 
-    // Pertanyaan baru: pilih karyawan AI secara bergiliran
-    let currentEmployee = pickNextEmployee();
+    // Pertanyaan baru: pilih karyawan AI bergiliran dari pool mode ini
+    let currentEmployee = pickNextEmployee(modeToUse);
     setActiveEmployee(currentEmployee);
 
     if (modeToUse === 'deep_research') {
@@ -239,16 +196,17 @@ export default function TanyaTafsirSection({
       const emp = employee || currentEmployee;
       currentEmployee = emp;
       setActiveEmployee(emp);
-      const text = holdingText || holdingMessage(emp);
+      const text = holdingText || holdingMessageText(emp);
       accumulated = text;
       holdingReceived = true;
       setIsHoldingAnswer(true);
+      setAnswerStarted(true);
       setStreamingText(text);
       if (modeToUse === 'deep_research') {
         setResearchTask(rt => rt ? {
           ...rt,
           status: 'failed',
-          currentStage: `${emp.name} sedang mencarikan jawaban. Mohon tunggu maksimal 5 menit ya — pertanyaan Anda sudah diterima dan tidak terabaikan.`,
+          currentStage: waitNoticeText(emp),
           steps: rt.steps.map(st => st.status === 'running' ? { ...st, status: 'pending' as const } : st),
           result: text
         } : null);
@@ -297,6 +255,7 @@ export default function TanyaTafsirSection({
             accumulated = '';
           }
           receivedText = true;
+          setAnswerStarted(true);
           accumulated += chunk;
           setStreamingText(accumulated);
           if (modeToUse === 'deep_research') {
@@ -362,11 +321,13 @@ export default function TanyaTafsirSection({
         () => {
           accumulated = '';
           receivedText = false;
+          setAnswerStarted(false);
           setStreamingText('');
           if (modeToUse === 'deep_research') {
             setResearchTask(rt => rt ? { ...rt, status: 'running', result: '' } : null);
           }
-        }
+        },
+        modeToUse
       );
       // Stream selesai tanpa teks jawaban: pesan penahan karyawan
       if (!receivedText && !holdingReceived && !errorHandled) {
@@ -382,7 +343,7 @@ export default function TanyaTafsirSection({
     if (isLoading || !streamingText) return;
     const promptContinuation = "Lanjutkan penjelasan tadi persis dari kalimat terakhir, selesaikan hingga tuntas sampai kesimpulan penutup tanpa mengulang yang sudah ditulis sebelumnya.";
     // Perdalam/Lanjutkan memakai karyawan yang sama, tidak bergilir
-    let currentEmployee = activeEmployee || QURANICA_EMPLOYEES[0];
+    let currentEmployee = activeEmployee || pickNextEmployee(qaMode);
     if (!activeEmployee) setActiveEmployee(currentEmployee);
     let accumulated = streamingText;
     let receivedText = false;
@@ -390,6 +351,8 @@ export default function TanyaTafsirSection({
     let errorHandled = false;
     setIsLoading(true);
     setErrorMessage(null);
+    setAnswerStarted(false);
+    setShowWaitNotice(false);
 
     // Kegagalan non-gerbang: jawaban lama dipertahankan, pesan penahan
     // ditambahkan setelahnya
@@ -399,7 +362,8 @@ export default function TanyaTafsirSection({
       setActiveEmployee(emp);
       holdingReceived = true;
       setIsHoldingAnswer(true);
-      accumulated = `${accumulated}\n\n${holdingText || holdingMessage(emp)}`;
+      setAnswerStarted(true);
+      accumulated = `${accumulated}\n\n${holdingText || holdingMessageText(emp)}`;
       setStreamingText(accumulated);
     };
 
@@ -432,6 +396,7 @@ export default function TanyaTafsirSection({
         'gemini-3.1-flash-lite',
         (chunk, detectedModel) => {
           receivedText = true;
+          setAnswerStarted(true);
           setIsHoldingAnswer(false);
           accumulated += chunk;
           setStreamingText(accumulated);
@@ -470,8 +435,10 @@ export default function TanyaTafsirSection({
         () => {
           accumulated = streamingText;
           receivedText = false;
+          setAnswerStarted(false);
           setStreamingText(accumulated);
-        }
+        },
+        qaMode
       );
       // Stream selesai tanpa teks lanjutan: pesan penahan setelah jawaban lama
       if (!receivedText && !holdingReceived && !errorHandled) {
@@ -985,7 +952,7 @@ export default function TanyaTafsirSection({
                       )}
                       {isLoading && showWaitNotice && activeEmployee && (
                         <p className="text-xs text-amber-300 font-medium bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mt-4">
-                          {activeEmployee.name} sedang mencarikan jawaban. Mohon tunggu maksimal 5 menit ya — pertanyaan Anda sudah diterima dan tidak terabaikan.
+                          {waitNoticeText(activeEmployee)}
                         </p>
                       )}
                     </div>
@@ -1003,7 +970,7 @@ export default function TanyaTafsirSection({
                       )}
                       {showWaitNotice && activeEmployee && (
                         <p className="text-xs text-amber-300 font-medium max-w-md leading-relaxed bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5">
-                          {activeEmployee.name} sedang mencarikan jawaban. Mohon tunggu maksimal 5 menit ya — pertanyaan Anda sudah diterima dan tidak terabaikan.
+                          {waitNoticeText(activeEmployee)}
                         </p>
                       )}
                       <p className="text-xs text-slate-300 font-medium max-w-md leading-relaxed">

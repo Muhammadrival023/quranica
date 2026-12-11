@@ -5,6 +5,8 @@
  * dengan aplikasi eksternal (seperti Quranica Library).
  */
 
+import type { EmployeeFeature, QuranicaEmployee } from './employees';
+
 export interface McpServer {
   id: string;
   name: string;
@@ -27,16 +29,7 @@ export interface ResearchStep {
   result?: string;
 }
 
-/**
- * Karyawan AI Quranica yang menangani pertanyaan (dipilih frontend secara
- * bergiliran, dikirim sebagai `employeeId`, dan dikembalikan backend pada
- * SSE `connected`/`done` serta payload penahan `holding`).
- */
-export interface QuranicaEmployee {
-  id: string;
-  name: string;
-  role: string;
-}
+export type { EmployeeFeature, QuranicaEmployee };
 
 export interface ResearchTask {
   id: string;
@@ -232,12 +225,13 @@ export class QuranicaApiClient {
     mode: 'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research' = 'tafsir',
     userTier?: string,
     model: string = 'gemini-3.8-flash',
-    employeeId?: string
+    employeeId?: string,
+    feature?: EmployeeFeature
   ): Promise<{ reply: string; usedModel?: string; employee?: QuranicaEmployee; holding?: boolean; videos?: YouTubeVideo[]; webResults?: WebResult[]; archiveResults?: CrossCheckResult[]; turathResults?: CrossCheckResult[]; scholarResults?: CrossCheckResult[]; scopusResults?: CrossCheckResult[] }> {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model, employeeId })
+      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model, employeeId, feature })
     });
     if (!res.ok) {
       const ct = res.headers.get("content-type") || "";
@@ -268,12 +262,13 @@ export class QuranicaApiClient {
     employeeId?: string,
     onEmployee?: (employee: QuranicaEmployee) => void,
     onHolding?: (holdingText: string, employee?: QuranicaEmployee) => void,
-    onReset?: () => void
+    onReset?: () => void,
+    feature?: EmployeeFeature
   ): Promise<string> {
     const res = await fetch(`${this.baseUrl}/api/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model, uid, employeeId })
+      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model, uid, employeeId, feature })
     });
 
     if (!res.ok) {

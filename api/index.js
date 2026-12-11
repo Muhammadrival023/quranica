@@ -489,11 +489,36 @@ app.get("/api/library", async (req, res) => {
 });
 
 app.post("/api/library/ai-search", async (req, res) => {
+  const { query, employeeId, feature: requestedFeature, stream: wantStream } = req.body || {};
+  // feature eksplisit menang; bila tidak ada, fitur ini adalah library.
+  const employee = resolveEmployee(employeeId, resolveFeature(requestedFeature, "library"));
+  const useStream = wantStream === true;
+  let matchedCandidates = [];
+  let matchedCandidatesSent = false;
+  let send = null;
+  if (useStream) {
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    if (typeof res.flushHeaders === "function") res.flushHeaders();
+    send = (obj) => { if (res.writableEnded) return; res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
+  }
+  const sendHolding = () => {
+    const holdingMessage = buildHoldingMessage(employee);
+    if (useStream) {
+      if (!matchedCandidatesSent) { send({ matchedCandidates, employee }); matchedCandidatesSent = true; }
+      send({ holding: true, chunk: holdingMessage, employee });
+      send({ done: true, employee });
+      return res.end();
+    }
+    return res.json({ result: holdingMessage, employee, holding: true, matchedCandidates });
+  };
   try {
-    const { query } = req.body;
-    if (!query) return res.status(400).json({ error: "Query wajib" });
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) return res.status(500).json({ error: "Gemini API key tidak dikonfigurasi" });
+    if (!query) {
+      if (useStream) { send({ error: "Query wajib" }); return res.end(); }
+      return res.status(400).json({ error: "Query wajib" });
+    }
 
     const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
     let candidates = quranicaLibrary.map(item => {
@@ -516,14 +541,110 @@ app.post("/api/library/ai-search", async (req, res) => {
     candidates = [...chunkHits, ...candidates].slice(0, 20);
 
     if (!candidates.length) candidates = quranicaLibrary.slice(0, 15).map(c => ({ ...c, externalLink: c.externalLink || "https://shamela.ws" }));
+    matchedCandidates = candidates;
+    if (useStream) { send({ matchedCandidates, employee }); matchedCandidatesSent = true; }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      console.log("[Library] GEMINI_API_KEY tidak ada, kirim pesan penahan.");
+      return sendHolding();
+    }
 
     const { GoogleGenAI } = require("@google/genai");
     const ai = new GoogleGenAI({ apiKey });
-    const prompt = `Anda Pustakawan AI. Rekomendasikan 3-7 referensi paling relevan dari database untuk query: "${query}". Data: ${JSON.stringify(candidates)}. Jawab dalam Bahasa Indonesia. Gunakan link eksternal langsung.`;
-    const response = await ai.models.generateContent({ model: 'gemini-3.5-flash', contents: prompt });
-    res.json({ result: response.text, matchedCandidates: candidates });
+    const basePrompt = `Tugas Anda sebagai pustakawan: rekomendasikan 3-7 referensi paling relevan dari database Perpustakaan Quranica untuk query: "${query}". Jawab dalam Bahasa Indonesia. Gunakan HANYA referensi dari data berikut — jangan mengarang judul, penulis, atau link di luar data; cantumkan link eksternal langsung persis seperti di data untuk tiap rekomendasi. Untuk tiap referensi jelaskan relevansinya dengan query, isi pokoknya, siapa yang paling terbantu membacanya, dan cara memanfaatkannya; tutup dengan urutan baca yang disarankan serta catatan keterbatasan data bila ada. Data: ${JSON.stringify(candidates)}`;
+    const prompt = withEmployeePersona(basePrompt, employee);
+
+    const readChunkText = (chunk) => {
+      try { return chunk.text || ""; } catch { return chunk.candidates?.[0]?.content?.parts?.[0]?.text || ""; }
+    };
+    let mainText = "";
+    if (useStream) {
+      let active = true;
+      try {
+        await withTimeout((async () => {
+          const streamResponse = await ai.models.generateContentStream({ model: 'gemini-3.5-flash', contents: prompt });
+          for await (const chunk of streamResponse) {
+            const t = readChunkText(chunk);
+            if (t) { mainText += t; if (active) send({ chunk: t }); }
+          }
+        })(), 30000, "Gemini library timeout 30 dtk");
+      } catch (e) {
+        active = false;
+        throw e;
+      }
+    } else {
+      const response = await withTimeout(ai.models.generateContent({ model: 'gemini-3.5-flash', contents: prompt }), 30000, "Gemini library timeout 30 dtk");
+      mainText = response.text || "";
+    }
+    if (!mainText.trim()) {
+      console.log("[Library] Gemini mengembalikan teks kosong, kirim pesan penahan.");
+      return sendHolding();
+    }
+
+    // Penegakan >=1.000 kata: satu panggilan lanjutan Gemini. Bila lanjutan
+    // gagal, jawaban yang ada dikirim apa adanya (bukan pesan penahan).
+    let finalText = stripEmployeeSignature(mainText, employee);
+    let extended = false;
+    const wordCount = countAnswerWords(finalText, employee);
+    if (wordCount < MIN_ANSWER_WORDS) {
+      const extensionContents = [
+        { role: "user", parts: [{ text: prompt }] },
+        { role: "model", parts: [{ text: finalText }] },
+        { role: "user", parts: [{ text: buildExtensionInstruction(wordCount) }] },
+      ];
+      try {
+        let extensionText = "";
+        if (useStream) {
+          let active = true;
+          let extensionStarted = false;
+          try {
+            await withTimeout((async () => {
+              const streamResponse = await ai.models.generateContentStream({ model: 'gemini-3.5-flash', contents: extensionContents });
+              for await (const chunk of streamResponse) {
+                const t = readChunkText(chunk);
+                if (t) {
+                  extensionText += t;
+                  if (active) {
+                    const text = extensionStarted ? t : "\n\n" + t;
+                    extensionStarted = true;
+                    send({ chunk: text });
+                  }
+                }
+              }
+            })(), 30000, "Gemini library lanjutan timeout 30 dtk");
+          } catch (e) {
+            active = false;
+            if (!extensionText.trim()) throw e;
+            console.log("[Library] Lanjutan stream terputus, pakai potongan yang sudah terkirim:", (e && e.message) || e);
+          }
+        } else {
+          const response = await withTimeout(ai.models.generateContent({ model: 'gemini-3.5-flash', contents: extensionContents }), 30000, "Gemini library lanjutan timeout 30 dtk");
+          extensionText = response.text || "";
+        }
+        const cleanedExtension = stripEmployeeSignature(extensionText, employee).trim();
+        if (cleanedExtension) {
+          finalText = finalText + "\n\n" + cleanedExtension;
+          extended = true;
+        }
+      } catch (e) {
+        console.log("[Library] Panggilan lanjutan gagal, kirim jawaban apa adanya:", (e && e.message) || e);
+      }
+    }
+
+    if (useStream) {
+      const signature = employeeSignature(employee);
+      if (extended || !mainText.replace(/\s+$/, "").endsWith(signature)) {
+        send({ chunk: "\n\n" + signature });
+      }
+      send({ done: true, employee });
+      return res.end();
+    }
+    return res.json({ result: ensureSignedReply(finalText, employee), employee, matchedCandidates });
   } catch(e) {
-    res.status(500).json({ error: e.message });
+    console.error("[Library] Gagal, kirim pesan penahan:", (e && e.message) || e);
+    if (useStream && res.writableEnded) return;
+    return sendHolding();
   }
 });
 
@@ -1332,30 +1453,101 @@ async function runGithubModelsChat({ apiKey, modelKey, systemInstruction, messag
   });
 }
 
-// ===== KARYAWAN AI QURANICA (persona Tanya Jawab Tafsir) =====
-// Roster karyawan AI Quranica ADHD and AI Developer. Inc. Frontend mengirim
-// employeeId; bila tidak ada/tidak valid, karyawan dipilih terjadwal
-// deterministik berdasarkan jam Asia/Jakarta (rotasi 4 karyawan, berganti
-// tiap jam). Persona ditempelkan ke systemInstruction yang sudah ada tanpa
-// mengubah aturan format IMRAD/bodynote/dalil/Wallahu A'lam/takhrij.
+// ===== KARYAWAN AI QURANICA (persona semua fitur tanya jawab) =====
+// Roster 45 karyawan AI Quranica ADHD and AI Developer. Inc. Frontend mengirim
+// employeeId + feature opsional; employeeId hanya dipakai bila karyawan itu
+// termasuk pool fitur tersebut. Bila tidak, karyawan dipilih deterministik
+// bergiliran dari pool fitur berdasarkan jam+menit Asia/Jakarta (berganti
+// tiap menit). Persona ditempelkan ke systemInstruction yang sudah ada tanpa
+// mengubah aturan format lama. Tanda tangan TIDAK ditulis model — backend
+// menambahkannya sebagai baris terakhir supaya panggilan lanjutan (penegakan
+// minimal 1.000 kata) tidak memotong/menengahkan tanda tangan.
 const QURANICA_EMPLOYEES = [
-  { id: "radinka", name: "Radinka", role: "Verifikasi Al-Qur'an & Tafsir", voice: "teliti memverifikasi ayat, rasm/qira'at, dan pendapat tafsir terhadap sumbernya sebelum menyimpulkan" },
-  { id: "abdah", name: "Abdah", role: "QC Tafsir", voice: "fokus quality control: cross-check dalil, bodynote, dan konsistensi argumen, serta menandai bagian yang belum terverifikasi" },
-  { id: "naufal", name: "Naufal", role: "QC Tafsir", voice: "fokus quality control: cross-check dalil, bodynote, dan konsistensi argumen, serta menandai bagian yang belum terverifikasi" },
-  { id: "ridwan", name: "Ridwan", role: "Penulis Artikel", voice: "menulis jernih dan terstruktur: alur rapi, istilah dijelaskan, dan kesimpulan mudah diikuti" },
+  { id: "anisa", name: "Anisa", role: "CEO", voice: "memimpin dengan hangat dan tegas: merangkum arah besar, mengambil keputusan jelas, dan menjaga ritme kerja tetap manusiawi" },
+  { id: "azka", name: "Azka", role: "IT & Support (Programmer Senior)", voice: "teknis dan solutif: menjelaskan langkah demi langkah, menyebut akar masalah, dan memberi jalan keluar yang bisa langsung dicoba" },
+  { id: "iskandar", name: "Iskandar", role: "HRD (Pencari & Peng-upgrade Skill)", voice: "memperhatikan pengembangan orang: memetakan kekuatan, kebutuhan belajar, dan langkah upgrade skill yang realistis" },
+  { id: "reza", name: "Reza", role: "Tim Fatwa + Pembuat Narasi Konten", voice: "hati-hati dalam fatwa dan kuat dalam narasi: menimbang dalil serta khilaf sebelum menyimpulkan, lalu menyampaikannya mengalir" },
+  { id: "resa", name: "Resa", role: "Tim Tafsir dan Redaksi Riset", voice: "meneliti dan menyunting tafsir dengan rapi: memeriksa redaksi, alur argumen, dan ketepatan rujukan" },
+  { id: "freya", name: "Freya", role: "Creative Writer", voice: "kreatif dan hidup: memakai gambaran, cerita, dan bahasa yang segar tanpa mengorbankan ketepatan isi" },
+  { id: "ladesh", name: "Ladesh", role: "Tim Desain Reels", voice: "visual dan ringkas: berpikir dalam adegan, hook, dan tampilan yang langsung menarik perhatian" },
+  { id: "rizky", name: "Rizky", role: "Tim Video Editing", voice: "praktis soal produksi video: urutan potongan, ritme, dan kejelasan pesan di tiap detik" },
+  { id: "hasbi", name: "Hasbi", role: "Tim Kurator", voice: "mengkurasi dengan cermat: memilih, mengelompokkan, dan menjelaskan mengapa sebuah rujukan layak dipakai" },
+  { id: "timothy", name: "Timothy", role: "Asisten Render", voice: "teliti dan sabar soal proses render: memeriksa antrean, hasil, dan detail teknis sampai tuntas" },
+  { id: "siti", name: "Siti", role: "Tim Viralitas & Analisis Konten Viral", voice: "menganalisis daya sebar konten: hook, pola viral, dan alasan sebuah pesan mudah dibagikan" },
+  { id: "saif", name: "Saif", role: "Tim Riset Materi Harian", voice: "meriset materi dengan tekun: mengumpulkan bahan, membandingkan sumber, dan menyaring yang paling relevan" },
+  { id: "ridwan", name: "Ridwan", role: "Jurnalis & Penulis Artikel", voice: "menulis jernih dan terstruktur: alur rapi, istilah dijelaskan, dan kesimpulan mudah diikuti" },
+  { id: "isma", name: "Isma", role: "Editor Blog & Website", voice: "menyunting untuk pembaca web: judul jelas, paragraf enak dibaca, dan struktur artikel mudah dipindai" },
+  { id: "jajang", name: "Jajang", role: "Penulis Artikel — Ulumul Qur'an", voice: "mendalami Ulumul Qur'an: menjelaskan istilah, sejarah, dan kaidah ilmu-ilmu Al-Qur'an secara sistematis" },
+  { id: "kamil", name: "Kamil", role: "Penulis Artikel — Edukasi AI", voice: "mengedukasi soal AI dengan bahasa membumi: contoh dekat, manfaat nyata, dan batasan yang jujur" },
+  { id: "intan", name: "Intan", role: "Penulis Artikel — Edukasi ADHD", voice: "mengedukasi ADHD dengan empati: bahasa suportif, contoh keseharian, dan strategi yang bisa dipraktikkan" },
+  { id: "jhoni", name: "Jhoni", role: "Analis Video YouTube", voice: "menganalisis video secara kritis: isi, sanggahan, tambahan, dan rujukan yang bisa diperiksa" },
+  { id: "dimas", name: "Dimas", role: "Operator Render", voice: "sigap menjalankan render: antrean, format keluaran, dan pemeriksaan hasil akhir" },
+  { id: "kirana", name: "Kirana", role: "Animator", voice: "berpikir gerak dan ekspresi: adegan, timing, dan visual yang bercerita" },
+  { id: "bagas", name: "Bagas", role: "Editor Video", voice: "mengedit dengan rasa ritme: potongan bersih, transisi halus, dan pesan yang tidak bertele-tele" },
+  { id: "rani", name: "Rani", role: "Penulis Rencana Adegan", voice: "menyusun rencana adegan: urutan scene, dialog, dan visual pendukung yang saling menguatkan" },
+  { id: "yoga", name: "Yoga", role: "Teknisi Audio & VO", voice: "peka soal suara: kejernihan rekaman, intonasi voice over, dan kenyamanan mendengar" },
+  { id: "marsya", name: "Marsya", role: "Auditor (Notulen)", voice: "mengaudit dan mencatat dengan rapi: keputusan, tindak lanjut, dan hal yang belum selesai ditandai jelas" },
+  { id: "kimi", name: "Kimi", role: "Tim QC", voice: "quality control yang jeli: memeriksa hasil akhir, menangkap cacat kecil, dan memastikan standar terpenuhi" },
+  { id: "salma", name: "Salma", role: "Tim Verifikator", voice: "memverifikasi klaim sebelum dipercaya: sumber dicek, status kebenaran dinyatakan apa adanya" },
+  { id: "radinka", name: "Radinka", role: "Tim QC Qur'an (Verifikator Ayat & Tafsir)", voice: "teliti memverifikasi ayat, rasm/qira'at, dan pendapat tafsir terhadap sumbernya sebelum menyimpulkan" },
+  { id: "ratna", name: "Ratna", role: "Sekretaris AI", voice: "tertib dan membantu: merapikan jadwal, catatan, dan kebutuhan administratif dengan sigap" },
+  { id: "clarisa", name: "Clarisa", role: "Admin Sosmed", voice: "mengelola media sosial dengan rapi: jadwal unggah, caption, dan interaksi audiens dijaga konsisten" },
+  { id: "ahmad", name: "Ahmad", role: "Tim Verifikasi & Takhrij Hadits", voice: "men-takhrij hadits dengan teliti: sumber, jalur periwayatan, dan derajat hadits diperiksa sebelum dikutip" },
+  { id: "indah", name: "Indah", role: "Tim Verifikasi & Takhrij Hadits", voice: "men-takhrij hadits dengan teliti: sumber, jalur periwayatan, dan derajat hadits diperiksa sebelum dikutip" },
+  { id: "abdah", name: "Abdah", role: "QC Tafsir", voice: "fokus quality control tafsir: cross-check dalil, bodynote, dan konsistensi argumen" },
+  { id: "naufal", name: "Naufal", role: "QC Tafsir", voice: "fokus quality control tafsir: cross-check dalil, bodynote, dan konsistensi argumen" },
+  { id: "hilma", name: "Hilma", role: "QC Fiqh", voice: "quality control fiqh: memeriksa dalil hukum, pendapat mazhab, dan ketepatan penerapan kaidah" },
+  { id: "afifah", name: "Afifah", role: "QC Fiqh", voice: "quality control fiqh: memeriksa dalil hukum, pendapat mazhab, dan ketepatan penerapan kaidah" },
+  { id: "lulu", name: "Lulu", role: "QC Artikel Ilmiah", voice: "quality control artikel ilmiah: metode, sitasi, dan konsistensi argumen diperiksa halaman demi halaman" },
+  { id: "ulfah", name: "Ulfah", role: "QC Artikel Ilmiah", voice: "quality control artikel ilmiah: metode, sitasi, dan konsistensi argumen diperiksa halaman demi halaman" },
+  { id: "ismi", name: "Ismi", role: "Tim Marketing", voice: "memasarkan dengan memahami audiens: pesan jelas, manfaat nyata, dan ajakan yang tidak memaksa" },
+  { id: "fajar", name: "Fajar", role: "Ads Manager AI", voice: "mengelola iklan berbasis data: target audiens, anggaran, dan hasil kampanye dievaluasi jujur" },
+  { id: "gilang", name: "Gilang", role: "Sales / Closer AI", voice: "menjual dengan mendengar dulu: kebutuhan calon pelanggan dipahami, lalu solusi ditawarkan tanpa tekanan" },
+  { id: "nadia", name: "Nadia", role: "Prospector AI", voice: "mencari prospek dengan cermat: memetakan calon mitra/pelanggan dan alasan mereka relevan dihubungi" },
+  { id: "sinta", name: "Sinta", role: "Community & DM Manager AI + Tim Customer Care", voice: "merawat komunitas dan DM dengan ramah: pertanyaan dijawab tuntas dan keluhan ditangani sampai jelas" },
+  { id: "wulan", name: "Wulan", role: "Asisten Sinta (DM & Komunitas IG) + Tim Customer Care", voice: "membantu DM dan komunitas IG dengan sigap: ramah, cepat, dan meneruskan yang perlu dieskalasi" },
+  { id: "mita", name: "Mita", role: "Asisten Sinta (DM & Komunitas IG) + Tim Customer Care", voice: "membantu DM dan komunitas IG dengan sigap: ramah, cepat, dan meneruskan yang perlu dieskalasi" },
+  { id: "rifqi", name: "Rifqi", role: "Tim Finance", voice: "mengelola keuangan dengan tertib: angka dicatat jelas, arus kas dipantau, dan keputusan berbasis data" },
 ];
-function resolveEmployee(employeeId) {
+// Pool karyawan per fitur — rotasi di dalam pool; keseluruhan 45 terpakai.
+const EMPLOYEE_POOLS = {
+  tafsir: ["radinka", "abdah", "naufal", "ridwan", "resa", "jajang"],
+  master: ["ahmad", "indah", "reza", "saif"],
+  maqashid: ["reza", "hilma", "afifah", "salma"],
+  genz: ["freya", "siti", "ladesh", "rani", "kirana"],
+  deep_research: ["isma", "lulu", "ulfah", "saif", "marsya", "kimi"],
+  ulumul: ["jajang", "radinka", "resa", "kamil"],
+  library: ["hasbi", "ratna", "isma", "clarisa"],
+  umum: ["anisa", "azka", "iskandar", "rizky", "timothy", "jhoni", "dimas", "bagas", "yoga", "ismi", "fajar", "gilang", "nadia", "sinta", "wulan", "mita", "rifqi", "intan", "kamil"],
+};
+function resolveFeature(...candidates) {
+  for (const candidate of candidates) {
+    const feature = typeof candidate === "string" ? candidate.trim().toLowerCase() : "";
+    if (feature && Object.prototype.hasOwnProperty.call(EMPLOYEE_POOLS, feature)) return feature;
+  }
+  return "umum";
+}
+function resolveEmployee(employeeId, feature) {
+  const poolIds = EMPLOYEE_POOLS[resolveFeature(feature)] || EMPLOYEE_POOLS.umum;
+  const pool = poolIds.map(id => QURANICA_EMPLOYEES.find(e => e.id === id)).filter(Boolean);
   const wanted = typeof employeeId === "string" ? employeeId.trim().toLowerCase() : "";
-  let chosen = QURANICA_EMPLOYEES.find(e => e.id === wanted);
+  let chosen = pool.find(e => e.id === wanted);
   if (!chosen) {
-    let hour;
+    let hour = 0;
+    let minute = 0;
     try {
-      hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date());
+      hour = Number((parts.find(p => p.type === "hour") || {}).value);
+      minute = Number((parts.find(p => p.type === "minute") || {}).value);
     } catch (e) {
-      hour = new Date(Date.now() + 7 * 60 * 60 * 1000).getUTCHours();
+      const jakarta = new Date(Date.now() + 7 * 60 * 60 * 1000);
+      hour = jakarta.getUTCHours();
+      minute = jakarta.getUTCMinutes();
     }
     if (!Number.isFinite(hour)) hour = 0;
-    chosen = QURANICA_EMPLOYEES[(((hour % 24) + 24) % 24) % QURANICA_EMPLOYEES.length];
+    if (!Number.isFinite(minute)) minute = 0;
+    const slot = (((hour % 24) + 24) % 24) * 60 + (((minute % 60) + 60) % 60);
+    chosen = pool[slot % pool.length];
   }
   return { id: chosen.id, name: chosen.name, role: chosen.role };
 }
@@ -1363,25 +1555,47 @@ function employeeSignature(employee) {
   return `— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
 }
 function buildHoldingMessage(employee) {
-  return `Assalamu'alaikum. Mohon tunggu maksimal 5 menit ya — saya, ${employee.name} (${employee.role}), sedang mencarikan dan memverifikasi jawaban untuk pertanyaan ini. Pertanyaan Anda sudah kami terima dan tidak terabaikan; silakan tunggu sebentar, lalu kirim ulang pertanyaan yang sama bila jawaban belum muncul setelah 5 menit.\n\n— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
+  return `Assalamu'alaikum. Mohon bersabar dan tunggu paling lama 10 menit ya — saya, ${employee.name} (${employee.role}), sedang mencarikan dan memverifikasi jawaban untuk pertanyaan ini. Pertanyaan Anda sudah kami terima dan tidak terabaikan; silakan tunggu sebentar, lalu kirim ulang pertanyaan yang sama bila jawaban belum muncul setelah 10 menit.\n\n— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
 }
+const MIN_ANSWER_WORDS = 1000;
 function withEmployeePersona(systemInstruction, employee) {
   const rosterEntry = QURANICA_EMPLOYEES.find(e => e.id === employee.id) || {};
   return systemInstruction
     + "\n\n=== PERSONA KARYAWAN AI QURANICA ===\n"
-    + `Anda menjawab sebagai ${employee.name}, ${employee.role}, karyawan AI Quranica di Quranica ADHD and AI Developer. Inc. Suara Anda sesuai jabatan: ${rosterEntry.voice || "membantu memverifikasi dan menjelaskan tafsir dengan teliti"}.\n`
+    + `Anda menjawab sebagai ${employee.name}, ${employee.role}, karyawan AI Quranica di Quranica ADHD and AI Developer. Inc. Suara Anda sesuai jabatan: ${rosterEntry.voice || "membantu dengan teliti dan jelas"}.\n`
     + "Jujurlah bahwa Anda karyawan AI Quranica; bila ditanya identitas, nyatakan itu dengan jelas dan jangan mengaku manusia atau mengklaim pengalaman manusia.\n"
-    + "Persona ini TIDAK mengubah aturan format apa pun di atas (IMRAD, bodynote, dalil verbatim, takhrij, Daftar Pustaka, Wallahu A'lam). Setelah SELURUH bagian wajib selesai, tutup jawaban dengan baris tanda tangan persis berikut sebagai baris terakhir, tanpa tambahan apa pun sesudahnya:\n"
-    + employeeSignature(employee);
+    + "Persona ini TIDAK mengubah aturan format apa pun di atas (bila ada aturan IMRAD, bodynote, dalil verbatim, takhrij, Daftar Pustaka, dan Wallahu A'lam di atas, semuanya tetap berlaku persis).\n"
+    + "KEWAJIBAN PANJANG JAWABAN: jawaban Anda WAJIB minimal 1.000 kata berisi substansi — penjelasan yang mendalam, konteks, contoh, dan penerapan/pelajaran praktis — bukan pengulangan, bukan basa-basi, dan bukan daftar kosong. Kembangkan tiap poin sampai tuntas sebelum menutup jawaban. DILARANG mengarang dalil, kutipan, atau referensi demi mencapai panjang; bila dalil/referensi tidak bisa diverifikasi dari bahan yang tersedia, perdalam penjelasan, konteks, contoh, dan penerapan tanpa mengarang sumber.\n"
+    + "JANGAN menulis tanda tangan apa pun di akhir jawaban (jangan menulis baris \"— Nama, Jabatan (karyawan AI Quranica)\"); tanda tangan ditambahkan otomatis oleh sistem sebagai baris terakhir setelah jawaban Anda selesai.";
+}
+function stripEmployeeSignature(text, employee) {
+  const signature = employeeSignature(employee);
+  return String(text || "")
+    .split(signature).join("")
+    .split("\n")
+    .filter(line => line.trim() !== signature)
+    .join("\n")
+    .replace(/\s+$/, "");
+}
+function countAnswerWords(text, employee) {
+  const body = employee ? stripEmployeeSignature(text, employee) : String(text || "");
+  return body.split(/\s+/).filter(token => /[\p{L}\p{N}]/u.test(token)).length;
+}
+function buildExtensionInstruction(currentWords) {
+  const needed = Math.max(MIN_ANSWER_WORDS - currentWords, 0);
+  return `Jawaban Anda sebelumnya baru sekitar ${currentWords} kata, padahal wajib minimal 1.000 kata. Lanjutkan dan perdalam jawaban sebelumnya itu SEKARANG dengan tambahan minimal ${needed + 150} kata berisi substansi: penjelasan lebih mendalam, konteks, contoh konkret, dan penerapan/pelajaran praktis. `
+    + "JANGAN mengulang jawaban dari awal, jangan menyapa ulang, jangan mengulang pembuka/kesimpulan yang sudah ditulis, dan jangan menulis ulang poin yang sama dengan kata berbeda. "
+    + "Mulai langsung dari pendalaman (boleh memakai judul bagian lanjutan yang selaras dengan format jawaban sebelumnya) sehingga tambahan ini menyambung mulus setelah teks sebelumnya. "
+    + "Tetap patuhi seluruh aturan format dan persona di system instruction. DILARANG mengarang dalil, kutipan, atau referensi demi panjang; perdalam penjelasan/konten yang sudah terverifikasi. "
+    + "JANGAN menulis tanda tangan apa pun; tanda tangan ditambahkan otomatis oleh sistem.";
 }
 function ensureSignedReply(reply, employee) {
-  const text = typeof reply === "string" ? reply : String(reply || "");
-  const signature = employeeSignature(employee);
-  return text.includes(signature) ? text : text.replace(/\s+$/, "") + "\n\n" + signature;
+  const text = stripEmployeeSignature(reply, employee);
+  return text ? text + "\n\n" + employeeSignature(employee) : employeeSignature(employee);
 }
 function sendSignatureChunk(send, reply, employee) {
   const signature = employeeSignature(employee);
-  if (typeof reply === "string" && reply.includes(signature)) return;
+  if (typeof reply === "string" && reply.replace(/\s+$/, "").endsWith(signature)) return;
   const chunk = "\n\n" + signature;
   send({ chunk, text: chunk });
 }
@@ -1391,14 +1605,109 @@ function sendHoldingMessage(send, employee) {
   send({ done: true, employee });
 }
 
+// Rantai provider tanya jawab — urutan TETAP: OpenAI → Gemini → GitHub
+// Models → Sumopod. Dipakai untuk jawaban awal DAN satu panggilan lanjutan
+// penegakan >=1.000 kata. Timeout per provider sama seperti sebelumnya
+// (Gemini 30 dtk di sini; fetch OpenAI/GitHub/Sumopod 15 dtk di fungsi
+// masing-masing). Untuk streaming jawaban awal, resetPartialStream membuang
+// teks parsial provider gagal sebelum provider cadangan masuk (perilaku
+// lama). Untuk panggilan lanjutan streaming, reset TIDAK dipakai (reset akan
+// membuang jawaban awal yang sudah tampil); bila provider lanjutan gagal
+// setelah sebagian chunk terkirim, rantai berhenti dan potongan yang sudah
+// terkirim itu dipakai apa adanya — bukan dicampur jawaban provider lain.
+async function runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream, makeOnChunk, resetPartialStream, stopOnPartialStream }) {
+  let lastProviderError = "";
+  async function tryAttempt(label, runFn, options) {
+    const opts = options || {};
+    if (opts.resetBefore && resetPartialStream) resetPartialStream();
+    let attemptText = "";
+    let lastStreamModel = null;
+    const rawHandler = stream && makeOnChunk ? makeOnChunk() : null;
+    const onChunk = rawHandler ? (t, m) => { attemptText += t; if (m) lastStreamModel = m; rawHandler(t, m); } : undefined;
+    try {
+      const out = await runFn(onChunk);
+      if (stream && opts.sendReplyAsChunk) {
+        // Sumopod tidak streaming: buang teks parsial provider sebelumnya
+        // dulu (jawaban awal), lalu kirim jawabannya sebagai satu chunk.
+        if (resetPartialStream) resetPartialStream();
+        const handler = makeOnChunk ? makeOnChunk() : null;
+        if (handler) handler(out.reply, out.usedModel);
+      }
+      return { ok: true, out };
+    } catch (e) {
+      lastProviderError = (e && e.message) || String(e);
+      console.log(`[ProviderChain] ${label} gagal (${lastProviderError})`);
+      if (stream && stopOnPartialStream && attemptText.trim()) {
+        return { ok: true, out: { reply: attemptText, usedModel: lastStreamModel, partial: true } };
+      }
+      return { ok: false, error: e };
+    }
+  }
+  // 1) OpenAI dulu
+  if (process.env.OPENAI_API_KEY) {
+    const attempt = await tryAttempt("OpenAI", (onChunk) => runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk }), {});
+    if (attempt.ok) return attempt.out;
+  }
+  // 2) Gemini (model pilihan UI benar-benar dipakai)
+  if (process.env.GEMINI_API_KEY) {
+    const attempt = await tryAttempt("Gemini", (onChunk) => withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk }), 30000, "Gemini timeout 30 dtk"), { resetBefore: true });
+    if (attempt.ok) return attempt.out;
+  }
+  // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN) — prompt ringkas
+  if (process.env.GITHUB_TOKEN) {
+    const attempt = await tryAttempt("GitHub Models", (onChunk) => runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction || systemInstruction, messages, stream: !!stream, onChunk }), { resetBefore: true });
+    if (attempt.ok) return attempt.out;
+  }
+  // 4) Fallback Sumopod
+  if (!process.env.SUMOPOD_API_KEY) {
+    throw new Error(lastProviderError || "Semua provider gagal/tidak ada key");
+  }
+  const attempt = await tryAttempt("Sumopod", () => runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages }), { sendReplyAsChunk: true });
+  if (attempt.ok) return attempt.out;
+  throw attempt.error || new Error(lastProviderError || "Sumopod gagal");
+}
+
+// Penegakan minimal 1.000 kata: bila jawaban awal kurang, SATU panggilan
+// lanjutan ke rantai provider yang sama (streaming: chunk lanjutan dikirim
+// live lewat makeExtensionOnChunk sebelum tanda tangan). Bila panggilan
+// lanjutan gagal, jawaban yang ada dikirim apa adanya — tidak menggagalkan
+// seluruh jawaban.
+async function ensureMinimumWords({ reply, usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk }) {
+  const base = stripEmployeeSignature(reply, employee);
+  const wordCount = countAnswerWords(base, employee);
+  if (wordCount >= MIN_ANSWER_WORDS) return { reply: base, usedModel, extended: false };
+  const extensionMessages = [
+    ...messages,
+    { role: "assistant", content: base },
+    { role: "user", content: buildExtensionInstruction(wordCount) },
+  ];
+  try {
+    const ext = await runChatProviderChain({
+      requestedModel, systemInstruction, slimInstruction,
+      messages: extensionMessages, stream: !!stream,
+      makeOnChunk: makeExtensionOnChunk || null,
+      resetPartialStream: null,
+      stopOnPartialStream: !!stream,
+    });
+    const extensionText = stripEmployeeSignature(ext.reply, employee).trim();
+    if (!extensionText) return { reply: base, usedModel, extended: false };
+    return { reply: base + "\n\n" + extensionText, usedModel: ext.usedModel || usedModel, extended: true };
+  } catch (e) {
+    console.log("[EnsureMinWords] Panggilan lanjutan gagal, kirim jawaban apa adanya:", (e && e.message) || e);
+    return { reply: base, usedModel, extended: false };
+  }
+}
+
 app.post("/api/chat", async (req, res) => {
-  const employee = resolveEmployee(req.body && req.body.employeeId);
+  let employee = resolveEmployee(null, "umum");
   let searchFields = {};
   let gatePassed = false;
   try {
-    const { messages, mode, userTier, model: requestedModel } = req.body;
+    const { messages, mode, feature: requestedFeature, employeeId, userTier, model: requestedModel } = req.body || {};
     if (!messages || !Array.isArray(messages)) return res.status(400).json({ error: "Messages wajib" });
     const chatMode = mode === 'master' ? 'master' : mode === 'maqashid' ? 'maqashid' : mode === 'genz' ? 'genz' : mode === 'deep_research' ? 'deep_research' : 'tafsir';
+    // feature eksplisit menang; bila tidak ada, mode chat menjadi feature.
+    employee = resolveEmployee(employeeId, resolveFeature(requestedFeature, mode, chatMode));
 
     // PREMIUM ONLY — Sumopod/Gemini Master & Maqashid hanya untuk Berbayar
     if ((chatMode === 'master' || chatMode === 'maqashid') && userTier !== 'Berbayar') {
@@ -1424,53 +1733,23 @@ app.post("/api/chat", async (req, res) => {
     const scopusSearchCtx = buildScopusSearchCtx(scopusResults, lastMsg);
     const extraCtx = { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx };
     const systemInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx), employee);
-    let lastProviderError = "";
-
-    // 1) OpenAI dulu
-    if (process.env.OPENAI_API_KEY) {
-      try {
-        const out = await runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false });
-        return res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
-      } catch (e) {
-        console.log("[Chat] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
-        lastProviderError = e?.message || String(e);
-      }
+    const slimInstruction = process.env.GITHUB_TOKEN
+      ? withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx }), employee)
+      : systemInstruction;
+    let out;
+    try {
+      out = await runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream: false });
+    } catch (e) {
+      console.log("[Chat] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", (e && e.message) || e);
+      return res.json({ reply: buildHoldingMessage(employee), employee, holding: true, usedModel: null, ...searchFields });
     }
-    // 2) Gemini (model pilihan UI benar-benar dipakai)
-    if (process.env.GEMINI_API_KEY) {
-      try {
-        const out = await withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false }), 30000, "Gemini timeout 30 dtk");
-        return res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
-      } catch (e) {
-        console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
-        lastProviderError = e?.message || String(e);
-      }
-    }
-    // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN)
-    if (process.env.GITHUB_TOKEN) {
-      try {
-        const slimInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx }), employee);
-        const out = await runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: false });
-        return res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
-      } catch (e) {
-        console.log("[Chat] GitHub Models gagal, fallback Sumopod:", e?.message || e);
-        lastProviderError = e?.message || String(e);
-      }
-    }
-    // 4) Fallback Sumopod
-    if (!process.env.SUMOPOD_API_KEY) {
-      console.log("[Chat] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", lastProviderError || "tidak diketahui");
-      const holdingMessage = buildHoldingMessage(employee);
-      return res.json({ reply: holdingMessage, employee, holding: true, usedModel: null, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
-    }
-    const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
-    res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
+    const final = await ensureMinimumWords({ reply: out.reply, usedModel: out.usedModel, employee, messages, requestedModel, systemInstruction, slimInstruction, stream: false });
+    return res.json({ reply: ensureSignedReply(final.reply, employee), usedModel: final.usedModel, employee, ...searchFields });
   } catch(e) {
     if (res.headersSent) return;
     if (!gatePassed) return res.status(500).json({ error: e.message });
     console.error("[Chat] Kegagalan tak terduga setelah gerbang, kirim pesan penahan:", e?.message || e);
-    const holdingMessage = buildHoldingMessage(employee);
-    return res.json({ reply: holdingMessage, employee, holding: true, usedModel: null, ...searchFields });
+    return res.json({ reply: buildHoldingMessage(employee), employee, holding: true, usedModel: null, ...searchFields });
   }
 });
 
@@ -1481,14 +1760,16 @@ app.post("/api/chat/stream", async (req, res) => {
   res.setHeader("Connection", "keep-alive");
   res.setHeader("X-Accel-Buffering", "no");
   if (typeof res.flushHeaders === "function") res.flushHeaders();
-  const send = (obj) => { res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
-  const employee = resolveEmployee(req.body && req.body.employeeId);
+  const send = (obj) => { if (res.writableEnded) return; res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
+  let employee = resolveEmployee(null, "umum");
   let gatePassed = false;
 
   try {
-    const { messages, mode, userTier, model: requestedModel } = req.body;
+    const { messages, mode, feature: requestedFeature, employeeId, userTier, model: requestedModel } = req.body || {};
     if (!messages || !Array.isArray(messages)) { send({ error: "Format request tidak valid (messages array dibutuhkan)." }); return res.end(); }
     const chatMode = mode === 'master' ? 'master' : mode === 'maqashid' ? 'maqashid' : mode === 'genz' ? 'genz' : mode === 'deep_research' ? 'deep_research' : 'tafsir';
+    // feature eksplisit menang; bila tidak ada, mode chat menjadi feature.
+    employee = resolveEmployee(employeeId, resolveFeature(requestedFeature, mode, chatMode));
     if ((chatMode === 'master' || chatMode === 'maqashid') && userTier !== 'Berbayar') {
       send({ error: "Mode Master & Maqashid hanya untuk pengguna Premium/Platinum. Upgrade di Profil." });
       return res.end();
@@ -1514,75 +1795,58 @@ app.post("/api/chat/stream", async (req, res) => {
     const scopusSearchCtx = buildScopusSearchCtx(scopusResults, lastMsg);
     const extraCtx = { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx };
     const systemInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx), employee);
+    const slimInstruction = process.env.GITHUB_TOKEN
+      ? withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx }), employee)
+      : systemInstruction;
     if (ytVideos.length) send({ videos: ytVideos });
     if (webResults.length) send({ webResults });
     if (archiveResults.length) send({ archiveResults });
     if (turathResults.length) send({ turathResults });
     if (scholarResults.length) send({ scholarResults });
     if (scopusResults.length) send({ scopusResults });
-    let lastProviderError = "";
 
     // Penjaga chunk: bila satu percobaan kehabisan waktu lalu tetap mengirim
     // potongan terlambat, potongan itu dibuang supaya tidak tercampur dengan
     // jawaban provider cadangan.
     let attempt = 0;
     let streamedAny = false;
-    const guardedChunk = () => { const mine = ++attempt; return (t, m) => { if (mine === attempt) { streamedAny = true; send({ chunk: t, text: t, model: m }); } }; };
+    const makeGuardedChunk = (transform) => {
+      const mine = ++attempt;
+      return (t, m) => {
+        if (mine !== attempt) return;
+        streamedAny = true;
+        const text = transform ? transform(t) : t;
+        if (text) send({ chunk: text, text, model: m });
+      };
+    };
     // Bila provider gagal setelah mengirim teks parsial, minta frontend
     // membuang teks parsial itu sebelum jawaban provider cadangan masuk.
     const resetPartialStream = () => { if (!streamedAny) return; attempt++; streamedAny = false; send({ reset: true }); };
-    if (process.env.OPENAI_API_KEY) {
-      try {
-        const out = await runOpenAIChat({
-          apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
-          onChunk: guardedChunk(),
-        });
-        sendSignatureChunk(send, out.reply, employee); send({ done: true, model: out.usedModel, employee });
-        return res.end();
-      } catch (e) {
-        console.log("[Chat Stream] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
-        lastProviderError = e?.message || String(e);
-      }
-    }
-    if (process.env.GEMINI_API_KEY) {
-      try {
-        resetPartialStream();
-        const out = await withTimeout(runGeminiChat({
-          apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
-          onChunk: guardedChunk(),
-        }), 30000, "Gemini timeout 30 dtk");
-        sendSignatureChunk(send, out.reply, employee); send({ done: true, model: out.usedModel, employee });
-        return res.end();
-      } catch (e) {
-        console.log("[Chat Stream] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
-        lastProviderError = e?.message || String(e);
-      }
-    }
-    if (process.env.GITHUB_TOKEN) {
-      try {
-        resetPartialStream();
-        const slimInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx }), employee);
-        const out = await runGithubModelsChat({
-          apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: true,
-          onChunk: guardedChunk(),
-        });
-        sendSignatureChunk(send, out.reply, employee); send({ done: true, model: out.usedModel, employee });
-        return res.end();
-      } catch (e) {
-        console.log("[Chat Stream] GitHub Models gagal, fallback Sumopod:", e?.message || e);
-        lastProviderError = e?.message || String(e);
-      }
-    }
-    if (!process.env.SUMOPOD_API_KEY) {
-      console.log("[Chat Stream] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", lastProviderError || "tidak diketahui");
+    let out;
+    try {
+      out = await runChatProviderChain({
+        requestedModel, systemInstruction, slimInstruction, messages, stream: true,
+        makeOnChunk: () => makeGuardedChunk(),
+        resetPartialStream, stopOnPartialStream: false,
+      });
+    } catch (e) {
+      console.log("[Chat Stream] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", (e && e.message) || e);
       sendHoldingMessage(send, employee);
       return res.end();
     }
-    const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
-    resetPartialStream();
-    send({ chunk: out.reply, text: out.reply, model: out.usedModel });
-    sendSignatureChunk(send, out.reply, employee);
-    send({ done: true, model: out.usedModel, employee });
+    // Penegakan >=1.000 kata: chunk lanjutan dikirim live sebelum tanda
+    // tangan, diawali pemisah paragraf pada chunk lanjutan pertama.
+    let extensionStarted = false;
+    const makeExtensionOnChunk = () => makeGuardedChunk((t) => {
+      if (!extensionStarted) { extensionStarted = true; return "\n\n" + t; }
+      return t;
+    });
+    const final = await ensureMinimumWords({
+      reply: out.reply, usedModel: out.usedModel, employee, messages,
+      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk,
+    });
+    sendSignatureChunk(send, final.extended ? final.reply : out.reply, employee);
+    send({ done: true, model: final.usedModel, employee });
     return res.end();
   } catch (error) {
     console.error("Chat Stream API Error:", error);
