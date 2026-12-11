@@ -6,19 +6,25 @@ const tafsirSpec = require("./tafsirOutputSpec.cjs"); // Sistem output Tab Tafsi
 app.use(express.json({ limit: "50mb" }));
 
 // Anggaran waktu AI: function Vercel dibatasi maxDuration 60 dtk. Seluruh
-// rantai provider (jawaban awal + satu lanjutan >=1.000 kata) berbagi satu
+// rantai provider (jawaban awal + lanjutan >=1.000 kata) berbagi satu
 // deadline 52 dtk sejak request masuk, menyisakan ruang untuk pencarian
-// konteks, penulisan SSE, dan tanda tangan. Timeout stream BUKAN batas total
-// durasi jawaban — jawaban 1.000+ kata yang aktif mengalir boleh berjalan
-// sampai deadline — melainkan batas token pertama dan jeda antar-chunk.
-// Timeout total lama (OpenAI/GitHub 15 dtk, Gemini 30 dtk) memutus stream
-// yang sedang sehat, lalu teks parsial dibuang oleh reset/fallback dan
-// pengguna akhirnya hanya menerima pesan penahan.
+// konteks, penulisan SSE, dan tanda tangan. Jawaban awal diberi soft-deadline
+// yang menyisakan cadangan khusus lanjutan: tanpa cadangan itu jawaban awal
+// yang lambat (terutama mode Maqashid dengan prompt/pencarian besar) bisa
+// menghabiskan anggaran, lalu penegakan 1.000 kata dilewati diam-diam.
+// Timeout stream BUKAN batas total durasi jawaban — jawaban 1.000+ kata yang
+// aktif mengalir boleh berjalan sampai soft-deadline/deadline — melainkan
+// batas token pertama dan jeda antar-chunk. Timeout total lama (OpenAI/GitHub
+// 15 dtk, Gemini 30 dtk) memutus stream yang sedang sehat, lalu teks parsial
+// dibuang oleh reset/fallback dan pengguna akhirnya hanya menerima pesan
+// penahan.
 const AI_REQUEST_BUDGET_MS = 52000;
 const AI_FIRST_TOKEN_TIMEOUT_MS = 10000;
 const AI_STREAM_IDLE_TIMEOUT_MS = 12000;
 const AI_NONSTREAM_TIMEOUT_MS = 18000;
-const AI_EXTENSION_MIN_REMAINING_MS = 10000;
+const AI_EXTENSION_MIN_REMAINING_MS = 6000;
+const AI_EXTENSION_RESERVE_MS = 15000;
+const AI_EXTENSION_MAX_ROUNDS = 3;
 function aiDeadlineAt() { return Date.now() + AI_REQUEST_BUDGET_MS; }
 function remainingMs(deadlineAt) {
   return Number.isFinite(deadlineAt) ? Math.max(0, deadlineAt - Date.now()) : AI_REQUEST_BUDGET_MS;
@@ -594,7 +600,7 @@ app.post("/api/library/ai-search", async (req, res) => {
     };
     let out;
     try {
-      out = await runChatProviderChain({
+      out = await runInitialAnswerChain({
         requestedModel: undefined,
         systemInstruction,
         slimInstruction: systemInstruction,
@@ -1659,11 +1665,27 @@ function countAnswerWords(text, employee) {
   const body = employee ? stripEmployeeSignature(text, employee) : String(text || "");
   return body.split(/\s+/).filter(token => /[\p{L}\p{N}]/u.test(token)).length;
 }
-function buildExtensionInstruction(currentWords) {
+function missingAnswerClosing(text) {
+  const t = String(text || "");
+  return {
+    daftarPustaka: !/daftar pustaka/i.test(t),
+    wallahuAlam: !/wallahu a'?lam/i.test(t),
+  };
+}
+function buildExtensionInstruction(currentWords, currentText, requireClosing) {
   const needed = Math.max(MIN_ANSWER_WORDS - currentWords, 0);
-  return `Jawaban Anda sebelumnya baru sekitar ${currentWords} kata, padahal wajib minimal 1.000 kata. Lanjutkan dan perdalam jawaban sebelumnya itu SEKARANG dengan tambahan sekitar ${needed + 100} kata berisi substansi: penjelasan lebih mendalam, konteks, contoh konkret, dan penerapan/pelajaran praktis. `
+  const targetAdditional = needed > 0 ? needed + 150 : 180;
+  const missing = requireClosing ? missingAnswerClosing(currentText) : { daftarPustaka: false, wallahuAlam: false };
+  const closingInstruction = (missing.daftarPustaka || missing.wallahuAlam)
+    ? "PENUTUP YANG HILANG WAJIB DIPULIHKAN di akhir tambahan ini"
+      + (missing.daftarPustaka ? ": akhiri pembahasan dengan Kesimpulan singkat (bila belum ada), lalu bagian \"### 📚 Daftar Pustaka\" berisi hanya rujukan yang benar-benar sudah disitasi/disediakan dalam bahan jawaban (minimal 10 bila format mode ini mensyaratkannya; jangan mengarang judul, penulis, tahun, halaman, atau link)" : "")
+      + (missing.wallahuAlam ? ", dan tutup seluruh jawaban dengan baris \"Wallahu A'lam\" setelah Daftar Pustaka" : "")
+      + ". "
+    : "";
+  return `Jawaban Anda sebelumnya baru sekitar ${currentWords} kata, padahal wajib minimal 1.000 kata. Lanjutkan dan perdalam jawaban sebelumnya itu SEKARANG dengan tambahan sekitar ${targetAdditional} kata berisi substansi: penjelasan lebih mendalam, konteks, contoh konkret, dan penerapan/pelajaran praktis. `
     + "JANGAN mengulang jawaban dari awal, jangan menyapa ulang, jangan mengulang pembuka/kesimpulan yang sudah ditulis, dan jangan menulis ulang poin yang sama dengan kata berbeda. "
     + "Mulai langsung dari pendalaman (boleh memakai judul bagian lanjutan yang selaras dengan format jawaban sebelumnya) sehingga tambahan ini menyambung mulus setelah teks sebelumnya. "
+    + closingInstruction
     + "ANGGARAN WAKTU SEMPIT: tambahan ini harus TUNTAS — jangan membuka seksi/studi kasus baru yang tidak bisa diselesaikan, prioritaskan menutup jawaban dengan rapi (kesimpulan singkat bila belum ada), dan akhiri dengan kalimat terakhir yang utuh, bukan di tengah kalimat/kata/entri Daftar Pustaka. "
     + "Tetap patuhi seluruh aturan format dan persona di system instruction. DILARANG mengarang dalil, kutipan, atau referensi demi panjang; perdalam penjelasan/konten yang sudah terverifikasi. "
     + "JANGAN menulis tanda tangan apa pun; tanda tangan ditambahkan otomatis oleh sistem.";
@@ -1800,18 +1822,20 @@ function sendHoldingMessage(send, employee) {
   send({ done: true, employee });
 }
 
-// Rantai provider tanya jawab — urutan TETAP: OpenAI → Gemini → GitHub
-// Models → Sumopod. Dipakai untuk jawaban awal DAN satu panggilan lanjutan
-// penegakan >=1.000 kata, berbagi deadline request yang sama.
+// Rantai provider tanya jawab — urutan dasar: OpenAI → Gemini → GitHub
+// Models → Sumopod. Dipakai untuk jawaban awal DAN lanjutan penegakan
+// >=1.000 kata, berbagi deadline request yang sama. Pada ronde lanjutan
+// berikutnya urutan digeser (providerOffset) supaya provider yang baru saja
+// menghasilkan teks parsial/kurang tidak langsung diulang; provider
+// berikutnya yang menambal kekurangan itu.
 //
 // ATURAN KERAS: teks substantif yang sudah ter-stream TIDAK PERNAH dibuang.
 // Tidak ada event reset. Bila provider gagal/timeout setelah mengirim teks,
 // rantai berhenti dan teks parsial itu menjadi jawaban (lalu diperdalam oleh
-// ensureMinimumWords bila masih <1.000 kata dan waktu cukup). Provider
-// cadangan hanya dicoba bila provider sebelumnya gagal SEBELUM mengirim
-// teks apa pun. Pesan penahan hanya keluar bila tidak ada teks substantif
-// sama sekali dari semua provider.
-async function runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream, makeOnChunk, deadlineAt }) {
+// ensureMinimumWords). Provider cadangan hanya dicoba bila provider
+// sebelumnya gagal SEBELUM mengirim teks apa pun. Pesan penahan hanya keluar
+// bila tidak ada teks substantif sama sekali dari semua provider.
+async function runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream, makeOnChunk, deadlineAt, providerOffset = 0 }) {
   const deadline = Number.isFinite(deadlineAt) ? deadlineAt : aiDeadlineAt();
   let lastProviderError = "";
   async function tryAttempt(label, runFn, options) {
@@ -1841,65 +1865,153 @@ async function runChatProviderChain({ requestedModel, systemInstruction, slimIns
       return { ok: false, error: e };
     }
   }
-  // 1) OpenAI dulu
-  if (process.env.OPENAI_API_KEY && remainingMs(deadline) > 1000) {
-    const attempt = await tryAttempt("OpenAI", (onChunk) => runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }), {});
+  const providers = [
+    {
+      label: "OpenAI",
+      available: () => !!process.env.OPENAI_API_KEY,
+      run: (onChunk) => runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }),
+      options: {},
+    },
+    {
+      label: "Gemini",
+      available: () => !!process.env.GEMINI_API_KEY,
+      run: (onChunk) => runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }),
+      options: {},
+    },
+    {
+      label: "GitHub Models",
+      available: () => !!process.env.GITHUB_TOKEN,
+      run: (onChunk) => runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction || systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }),
+      options: {},
+    },
+    {
+      label: "Sumopod",
+      available: () => !!process.env.SUMOPOD_API_KEY,
+      run: () => runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages, deadlineAt: deadline }),
+      options: { sendReplyAsChunk: true },
+    },
+  ];
+  const offset = ((Number(providerOffset) || 0) % providers.length + providers.length) % providers.length;
+  const orderedProviders = providers.slice(offset).concat(providers.slice(0, offset));
+  for (const provider of orderedProviders) {
+    if (!provider.available() || remainingMs(deadline) <= 1000) continue;
+    const attempt = await tryAttempt(provider.label, provider.run, provider.options);
     if (attempt.ok) return attempt.out;
   }
-  // 2) Gemini (model pilihan UI benar-benar dipakai)
-  if (process.env.GEMINI_API_KEY && remainingMs(deadline) > 1000) {
-    const attempt = await tryAttempt("Gemini", (onChunk) => runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }), {});
-    if (attempt.ok) return attempt.out;
-  }
-  // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN) — prompt ringkas
-  if (process.env.GITHUB_TOKEN && remainingMs(deadline) > 1000) {
-    const attempt = await tryAttempt("GitHub Models", (onChunk) => runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction || systemInstruction, messages, stream: !!stream, onChunk, deadlineAt: deadline }), {});
-    if (attempt.ok) return attempt.out;
-  }
-  // 4) Fallback Sumopod
-  if (!process.env.SUMOPOD_API_KEY || remainingMs(deadline) <= 1000) {
-    throw new Error(lastProviderError || "Semua provider gagal/tidak ada key");
-  }
-  const attempt = await tryAttempt("Sumopod", () => runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages, deadlineAt: deadline }), { sendReplyAsChunk: true });
-  if (attempt.ok) return attempt.out;
-  throw attempt.error || new Error(lastProviderError || "Sumopod gagal");
+  throw new Error(lastProviderError || "Semua provider gagal/tidak ada key");
 }
 
-// Penegakan minimal 1.000 kata: bila jawaban awal kurang, SATU panggilan
-// lanjutan ke rantai provider yang sama (streaming: chunk lanjutan dikirim
-// live lewat makeExtensionOnChunk sebelum tanda tangan), hanya bila sisa
-// anggaran waktu cukup. Bila lanjutan gagal — termasuk gagal di tengah
-// stream — jawaban awal (plus potongan lanjutan yang sudah terkirim)
-// dikirim apa adanya; tidak pernah diganti pesan penahan.
-async function ensureMinimumWords({ reply, usedModel, partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk, deadlineAt }) {
-  const base = stripEmployeeSignature(reply, employee);
-  const wordCount = countAnswerWords(base, employee);
-  if (wordCount >= MIN_ANSWER_WORDS) return { reply: base, usedModel, extended: false, partial: !!partial };
-  if (remainingMs(deadlineAt) < AI_EXTENSION_MIN_REMAINING_MS) {
-    console.log(`[EnsureMinWords] Sisa waktu ${remainingMs(deadlineAt)} ms tidak cukup untuk lanjutan; kirim jawaban apa adanya (${wordCount} kata).`);
-    return { reply: base, usedModel, extended: false, partial: !!partial };
-  }
-  const extensionMessages = [
-    ...messages,
-    { role: "assistant", content: base },
-    { role: "user", content: buildExtensionInstruction(wordCount) },
-  ];
+// Jawaban awal memakai soft-deadline yang menyisakan cadangan lanjutan.
+// Bila soft-deadline membuat semua provider gagal SEBELUM teks apa pun,
+// coba sekali lagi sampai deadline penuh daripada langsung pesan penahan;
+// pengorbanan cadangan hanya terjadi bila memang belum ada jawaban sama
+// sekali. Bila teks parsial sudah terkirim, rantai mengembalikan teks itu
+// dan cadangan dipakai ensureMinimumWords untuk menambalnya.
+async function runInitialAnswerChain(args) {
+  const deadline = Number.isFinite(args.deadlineAt) ? args.deadlineAt : aiDeadlineAt();
+  const remaining = remainingMs(deadline);
+  const softDeadline = remaining > AI_EXTENSION_RESERVE_MS + 8000
+    ? deadline - AI_EXTENSION_RESERVE_MS
+    : deadline;
   try {
-    const ext = await runChatProviderChain({
-      requestedModel, systemInstruction, slimInstruction,
-      messages: extensionMessages, stream: !!stream,
-      makeOnChunk: makeExtensionOnChunk || null,
-      deadlineAt,
-    });
-    const extensionText = stripEmployeeSignature(ext.reply, employee).trim();
-    if (!extensionText) return { reply: base, usedModel, extended: false, partial: !!partial };
-    // partial diteruskan: lanjutan yang terpotong deadline/batas token
-    // membuat ekor jawaban gabungan berpotensi terputus di tengah kata.
-    return { reply: base + "\n\n" + extensionText, usedModel: ext.usedModel || usedModel, extended: true, partial: !!(partial || ext.partial) };
+    return await runChatProviderChain({ ...args, deadlineAt: softDeadline });
   } catch (e) {
-    console.log("[EnsureMinWords] Panggilan lanjutan gagal, kirim jawaban apa adanya:", (e && e.message) || e);
-    return { reply: base, usedModel, extended: false, partial: !!partial };
+    if (softDeadline >= deadline || remainingMs(deadline) <= 1000) throw e;
+    console.log(`[InitialAnswer] Soft-deadline tercapai tanpa teks (${(e && e.message) || e}); coba lagi sampai deadline penuh agar tidak langsung pesan penahan.`);
+    return runChatProviderChain({ ...args, deadlineAt: deadline });
   }
+}
+
+// Penegakan minimal 1.000 kata + penutup wajib: LOOP sampai target tercapai,
+// bukan satu panggilan. Tiap ronde dihitung ulang; ronde berikutnya memakai
+// urutan provider yang digeser agar provider berikutnya menambal bila ronde
+// sebelumnya gagal di tengah stream atau hasilnya masih kurang. Chunk tiap
+// ronde dikirim live sebelum tanda tangan. Bila target tetap tidak tercapai,
+// alasan terakhir dicatat eksplisit di log dan jawaban yang sudah ada tetap
+// dikirim apa adanya — tidak pernah diganti pesan penahan.
+async function ensureMinimumWords({ reply, usedModel, partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk, deadlineAt, requireClosing = false }) {
+  let current = stripEmployeeSignature(reply, employee);
+  let currentUsedModel = usedModel;
+  let currentPartial = !!partial;
+  let extended = false;
+  let roundsUsed = 0;
+  let lastReason = "";
+  const needsMore = () => {
+    const words = countAnswerWords(current, employee);
+    const missing = requireClosing ? missingAnswerClosing(current) : { daftarPustaka: false, wallahuAlam: false };
+    return { words, missing, needed: words < MIN_ANSWER_WORDS || missing.daftarPustaka || missing.wallahuAlam };
+  };
+  let state = needsMore();
+  if (!state.needed) {
+    return { reply: current, usedModel: currentUsedModel, extended: false, partial: currentPartial, wordCount: state.words, minWordsMet: true, rounds: 0 };
+  }
+  console.log(`[EnsureMinWords] Mulai penegakan: ${state.words} kata, kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms.`);
+  for (let round = 0; round < AI_EXTENSION_MAX_ROUNDS; round++) {
+    roundsUsed = round + 1;
+    state = needsMore();
+    if (!state.needed) break;
+    if (remainingMs(deadlineAt) < AI_EXTENSION_MIN_REMAINING_MS) {
+      lastReason = `sisa waktu ${remainingMs(deadlineAt)}ms < ${AI_EXTENSION_MIN_REMAINING_MS}ms`;
+      break;
+    }
+    const extensionMessages = [
+      ...messages,
+      { role: "assistant", content: current },
+      { role: "user", content: buildExtensionInstruction(state.words, current, requireClosing) },
+    ];
+    // Pemisah paragraf antar-ronde disisipkan pada chunk pertama ronde ini;
+    // handler rute sendiri menambahkan pemisah sebelum ronde pertama.
+    let separatorPending = round > 0;
+    const makeRoundOnChunk = makeExtensionOnChunk ? () => {
+      const handler = makeExtensionOnChunk();
+      return (t, m) => {
+        if (separatorPending) { separatorPending = false; handler("\n\n" + t, m); }
+        else handler(t, m);
+      };
+    } : null;
+    try {
+      const ext = await runChatProviderChain({
+        requestedModel, systemInstruction, slimInstruction,
+        messages: extensionMessages, stream: !!stream,
+        makeOnChunk: makeRoundOnChunk,
+        deadlineAt,
+        providerOffset: round,
+      });
+      const extensionText = stripEmployeeSignature(ext.reply, employee).trim();
+      if (!extensionText) {
+        lastReason = `ronde ${round + 1} mengembalikan teks kosong`;
+        console.log(`[EnsureMinWords] ${lastReason}; coba ronde/provider berikutnya bila waktu cukup.`);
+        continue;
+      }
+      const beforeWords = state.words;
+      current = current + "\n\n" + extensionText;
+      currentUsedModel = ext.usedModel || currentUsedModel;
+      currentPartial = !!(currentPartial || ext.partial);
+      extended = true;
+      state = needsMore();
+      console.log(`[EnsureMinWords] Ronde ${round + 1} via ${ext.usedModel || "provider tidak diketahui"}: +${state.words - beforeWords} kata, total=${state.words}, kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms.`);
+      if (!state.needed) break;
+      lastReason = `setelah ronde ${round + 1} total baru ${state.words} kata`;
+    } catch (e) {
+      lastReason = `ronde ${round + 1} gagal: ${(e && e.message) || e}`;
+      console.log(`[EnsureMinWords] ${lastReason}; coba ronde/provider berikutnya bila waktu cukup.`);
+    }
+  }
+  state = needsMore();
+  if (state.needed) {
+    console.warn(`[EnsureMinWords] TARGET TIDAK TERCAPAI: ${state.words} kata (minimal ${MIN_ANSWER_WORDS}), kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms, alasan=${lastReason || "ronde lanjutan habis"}. Jawaban yang ada tetap dikirim.`);
+  } else if (extended) {
+    console.log(`[EnsureMinWords] Target tercapai: ${state.words} kata.`);
+  }
+  return {
+    reply: current,
+    usedModel: currentUsedModel,
+    extended,
+    partial: currentPartial,
+    wordCount: state.words,
+    minWordsMet: state.words >= MIN_ANSWER_WORDS,
+    rounds: roundsUsed,
+  };
 }
 
 
@@ -1970,13 +2082,13 @@ app.post("/api/chat", async (req, res) => {
       : systemInstruction;
     let out;
     try {
-      out = await runChatProviderChain({ requestedModel, systemInstruction, slimInstruction, messages, stream: false, deadlineAt });
+      out = await runInitialAnswerChain({ requestedModel, systemInstruction, slimInstruction, messages, stream: false, deadlineAt });
     } catch (e) {
       console.log("[Chat] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", (e && e.message) || e);
       return res.json({ reply: buildHoldingMessage(employee), employee, holding: true, usedModel: null, ...searchFields });
     }
     generatedReply = out.reply || "";
-    const final = await ensureMinimumWords({ reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream: false, deadlineAt });
+    const final = await ensureMinimumWords({ reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream: false, deadlineAt, requireClosing: true });
     generatedReply = final.reply || generatedReply;
     return res.json({ reply: ensureSignedReply(final.reply, employee, !!(final.partial || endsWithDanglingFragment(final.reply))), usedModel: final.usedModel, employee, ...searchFields });
   } catch(e) {
@@ -2064,7 +2176,7 @@ app.post("/api/chat/stream", async (req, res) => {
     };
     let out;
     try {
-      out = await runChatProviderChain({
+      out = await runInitialAnswerChain({
         requestedModel, systemInstruction, slimInstruction, messages, stream: true,
         makeOnChunk: () => makeGuardedChunk(),
         deadlineAt,
@@ -2091,7 +2203,7 @@ app.post("/api/chat/stream", async (req, res) => {
     });
     const final = await ensureMinimumWords({
       reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
-      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk, deadlineAt,
+      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk, deadlineAt, requireClosing: true,
     });
     const finalText = final.extended ? final.reply : out.reply;
     // Lepas sisa buffer tail-guard: utuh dilepas apa adanya, terpotong
