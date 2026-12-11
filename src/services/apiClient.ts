@@ -305,15 +305,27 @@ export class QuranicaApiClient {
       }
       if (payload.model) detectedModel = payload.model;
       if (payload.reset) {
-        // Provider sebelumnya gagal setelah teks parsial: buang teks parsial
-        // sebelum jawaban provider cadangan masuk.
-        accumulatedText = "";
-        onReset?.();
+        // Aturan keras: teks substantif yang sudah tampil tidak pernah
+        // dibuang. Reset hanya berlaku bila belum ada teks apa pun.
+        if (!accumulatedText.trim()) onReset?.();
         return;
       }
       if (payload.holding) {
-        // Jawaban penahan dari karyawan: MENGGANTI teks parsial yang sudah
-        // ter-stream, bukan error dan bukan append biasa.
+        // Pesan penahan hanya untuk keadaan tanpa jawaban substantif. Bila
+        // teks jawaban sudah ter-stream, pertahankan teks itu (tambahkan
+        // tanda tangan karyawan bila belum ada) dan abaikan penahan.
+        if (accumulatedText.trim()) {
+          if (detectedEmployee) {
+            const signature = `— ${detectedEmployee.name}, ${detectedEmployee.role} (karyawan AI Quranica)`;
+            if (!accumulatedText.replace(/\s+$/, "").endsWith(signature)) {
+              const chunk = `\n\n${signature}`;
+              accumulatedText += chunk;
+              onChunk?.(chunk, detectedModel);
+            }
+          }
+          if (payload.done) dispatchDone(detectedModel);
+          return;
+        }
         const holdingText = payload.chunk !== undefined ? payload.chunk : payload.text;
         if (typeof holdingText === "string" && holdingText) {
           accumulatedText = holdingText;

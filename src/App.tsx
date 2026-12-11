@@ -161,7 +161,6 @@ function App() {
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isChatStreaming, setIsChatStreaming] = useState(false);
   const [activeStreamingModel, setActiveStreamingModel] = useState<string>("");
-  const [chatAnswerStarted, setChatAnswerStarted] = useState(false);
   const [showChatWaitNotice, setShowChatWaitNotice] = useState(false);
   const [qaMode, setQaMode] = useState<'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research'>('tafsir');
   const [implLang, setImplLang] = useState<'rust' | 'python'>('rust');
@@ -562,7 +561,6 @@ function App() {
   const [researchResult, setResearchResult] = useState("");
   const [researchError, setResearchError] = useState<string | null>(null);
   const [researchEmployee, setResearchEmployee] = useState<QuranicaEmployee | null>(null);
-  const [researchAnswerStarted, setResearchAnswerStarted] = useState(false);
   const [showResearchWaitNotice, setShowResearchWaitNotice] = useState(false);
 
   // Riwayat Deep Research
@@ -619,37 +617,39 @@ function App() {
   const [libraryEmployee, setLibraryEmployee] = useState<QuranicaEmployee | null>(null);
   const [showLibraryWaitNotice, setShowLibraryWaitNotice] = useState(false);
 
-  // Indikator menunggu 10 detik/10 menit: tampil bila jawaban belum mulai
-  // muncul dalam 10 detik (chat utama, Deep Research, Pencarian AI Perpustakaan).
+  // Indikator sabar 10 detik/10 menit: tampil setelah 10 detik selama
+  // jawaban belum selesai — termasuk bila teks parsial sudah tampil — dan
+  // hilang saat selesai. Timer hanya bergantung status loading agar tidak
+  // di-reset oleh chunk/reset (chat, Deep Research, Perpustakaan).
   useEffect(() => {
-    if (!isChatLoading || chatAnswerStarted) {
+    if (!isChatLoading) {
       setShowChatWaitNotice(false);
       return;
     }
     setShowChatWaitNotice(false);
     const timer = setTimeout(() => setShowChatWaitNotice(true), WAIT_NOTICE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [isChatLoading, chatAnswerStarted]);
+  }, [isChatLoading]);
 
   useEffect(() => {
-    if (!isResearchRunning || researchAnswerStarted) {
+    if (!isResearchRunning) {
       setShowResearchWaitNotice(false);
       return;
     }
     setShowResearchWaitNotice(false);
     const timer = setTimeout(() => setShowResearchWaitNotice(true), WAIT_NOTICE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [isResearchRunning, researchAnswerStarted]);
+  }, [isResearchRunning]);
 
   useEffect(() => {
-    if (!aiSearchLoading || aiSearchResult) {
+    if (!aiSearchLoading) {
       setShowLibraryWaitNotice(false);
       return;
     }
     setShowLibraryWaitNotice(false);
     const timer = setTimeout(() => setShowLibraryWaitNotice(true), WAIT_NOTICE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [aiSearchLoading, aiSearchResult]);
+  }, [aiSearchLoading]);
 
   // Google Drive Reference Sync State
   const [googleUser, setGoogleUser] = useState<any>(null);
@@ -1612,8 +1612,10 @@ function App() {
     let accumulated = "";
     let holdingReceived = false;
 
-    // Pesan penahan karyawan: hasil biasa, bukan error
+    // Pesan penahan hanya bila belum ada hasil substantif; teks yang sudah
+    // tampil tidak pernah diganti penahan.
     const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      if (accumulated.trim()) return;
       const emp = employee || currentEmployee;
       currentEmployee = emp;
       setLibraryEmployee(emp);
@@ -1860,7 +1862,6 @@ function App() {
     // Riset baru: karyawan bergiliran dari pool deep_research
     let currentEmployee = pickNextEmployee('deep_research');
     setResearchEmployee(currentEmployee);
-    setResearchAnswerStarted(false);
     setShowResearchWaitNotice(false);
     setIsResearchRunning(true);
     setResearchProgress(10);
@@ -1884,13 +1885,16 @@ function App() {
     let holdingReceived = false;
     let errorHandled = false;
 
-    // Pesan penahan karyawan: hasil biasa, mengganti teks parsial
+    // Pesan penahan hanya bila belum ada hasil substantif.
     const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      if (accumulated.trim()) {
+        setIsResearchRunning(false);
+        return;
+      }
       const emp = employee || currentEmployee;
       currentEmployee = emp;
       setResearchEmployee(emp);
       holdingReceived = true;
-      setResearchAnswerStarted(true);
       accumulated = holdingText || holdingMessageText(emp);
       setResearchResult(accumulated);
       setResearchCurrentStage(waitNoticeText(emp));
@@ -1924,7 +1928,6 @@ function App() {
             accumulated = "";
           }
           receivedText = true;
-          setResearchAnswerStarted(true);
           accumulated += chunk;
           setResearchResult(accumulated);
           const currentLvl = accumulated.includes("Layer 5") ? 5 : accumulated.includes("Layer 4") ? 4 : accumulated.includes("Layer 3") ? 3 : accumulated.includes("Layer 2") ? 2 : 1;
@@ -1975,9 +1978,8 @@ function App() {
         },
         (holdingText, employee) => applyHolding(holdingText, employee),
         () => {
-          accumulated = "";
+          if (accumulated.trim()) return; // teks substantif tidak dibuang
           receivedText = false;
-          setResearchAnswerStarted(false);
           setResearchResult("");
         },
         'deep_research'
@@ -2225,7 +2227,6 @@ function App() {
     if (!customText) setChatInput("");
     setIsChatLoading(true);
     setIsChatStreaming(true);
-    setChatAnswerStarted(false);
     setShowChatWaitNotice(false);
     setActiveStreamingModel(selectedChatModel);
 
@@ -2243,12 +2244,12 @@ function App() {
       });
     };
 
-    // Pesan penahan karyawan: jawaban biasa, mengganti teks parsial
+    // Pesan penahan hanya bila belum ada jawaban substantif.
     const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      if (streamHadContent) return;
       const emp = employee || currentEmployee;
       currentEmployee = emp;
       holdingReceived = true;
-      setChatAnswerStarted(true);
       updateLastModel({ content: holdingText || holdingMessageText(emp), employee: emp });
     };
 
@@ -2260,7 +2261,6 @@ function App() {
         selectedChatModel,
         (chunk, activeModel) => {
           if (activeModel) setActiveStreamingModel(activeModel);
-          setChatAnswerStarted(true);
           if (holdingReceived) {
             // Teks jawaban asli tiba setelah penahan: ganti pesan penahan
             holdingReceived = false;
@@ -2308,8 +2308,7 @@ function App() {
         },
         (holdingText, employee) => applyHolding(holdingText, employee),
         () => {
-          streamHadContent = false;
-          setChatAnswerStarted(false);
+          if (streamHadContent) return; // teks substantif tidak dibuang
           updateLastModel({ content: '' });
         },
         qaMode
@@ -2332,7 +2331,6 @@ function App() {
           );
           // Jawaban (termasuk pesan penahan backend) tampil sebagai jawaban biasa
           if (data.employee) currentEmployee = data.employee;
-          setChatAnswerStarted(true);
           updateLastModel({
             content: data.reply,
             employee: currentEmployee,
@@ -3369,7 +3367,7 @@ function App() {
                           </span>
                         </div>
                       )}
-                      {!msg.content && showChatWaitNotice && msg.employee && i === chatMessages.length - 1 && (
+                      {isChatLoading && showChatWaitNotice && msg.employee && i === chatMessages.length - 1 && (
                         <p className="text-xs text-amber-300 font-medium bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mt-3">
                           {waitNoticeText(msg.employee)}
                         </p>
@@ -5584,6 +5582,12 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                             )}
                           </div>
                         </div>
+                      )}
+
+                      {aiSearchLoading && aiSearchResult && showLibraryWaitNotice && libraryEmployee && (
+                        <p className="text-xs text-amber-300 font-medium bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5">
+                          {waitNoticeText(libraryEmployee)}
+                        </p>
                       )}
 
                       {aiSearchResult && (
