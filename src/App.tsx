@@ -3,7 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Mic, Square, Play, Activity, BookOpen, Settings, Terminal as TerminalIcon, ShieldCheck, BookText, MessageSquare, Send, Search, FileDown, Database, Share2, Globe, RefreshCw, CheckCircle, AlertCircle, Trash2, Plus, HardDrive, Sparkles, ChevronRight, Cloud, UploadCloud, LogOut, FolderOpen, Link, Wand2, Users, UserPlus, Crown, Lock, Tag, QrCode, CreditCard, Clock, Smartphone, Monitor, User, Award, Printer, Pencil, Check, Volume2, Pause, Users2, FileText, Cpu, Copy, Layers, LayoutGrid, Compass, X, Scale, ExternalLink, Sun, Moon, Youtube, Brain, Route, Newspaper } from 'lucide-react';
 import { QURAN_SURAHS } from './surahs';
 import { fetchQuranMcpData } from './services/quranMcpService';
-import { apiClient, type YouTubeVideo, type WebResult, type CrossCheckResult } from './services/apiClient';
+import { apiClient, type YouTubeVideo, type WebResult, type CrossCheckResult, type QuranicaEmployee } from './services/apiClient';
+import {
+  pickNextEmployee, waitNoticeText, holdingMessageText, isGateError,
+  WAIT_NOTICE_DELAY_MS,
+} from './services/employees';
 import { fetchQuranApiEdition, QURAN_API_EDITIONS, QURAN_API_TRANSLATIONS, QURAN_API_REPO_URL, type QuranApiTranslationId } from './services/quranApi';
 import { initAuth, googleSignIn, logout, getAccessToken } from './services/firebaseAuth';
 import Markdown from 'react-markdown';
@@ -152,11 +156,13 @@ function App() {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }, [activeTab, blogSlug]);
-  const [chatMessages, setChatMessages] = useState<{role: string, content: string, videos?: YouTubeVideo[], webResults?: WebResult[], archiveResults?: CrossCheckResult[], turathResults?: CrossCheckResult[], scholarResults?: CrossCheckResult[], scopusResults?: CrossCheckResult[]}[]>([]);
+  const [chatMessages, setChatMessages] = useState<{role: string, content: string, employee?: QuranicaEmployee, videos?: YouTubeVideo[], webResults?: WebResult[], archiveResults?: CrossCheckResult[], turathResults?: CrossCheckResult[], scholarResults?: CrossCheckResult[], scopusResults?: CrossCheckResult[]}[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isChatStreaming, setIsChatStreaming] = useState(false);
   const [activeStreamingModel, setActiveStreamingModel] = useState<string>("");
+  const [chatAnswerStarted, setChatAnswerStarted] = useState(false);
+  const [showChatWaitNotice, setShowChatWaitNotice] = useState(false);
   const [qaMode, setQaMode] = useState<'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research'>('tafsir');
   const [implLang, setImplLang] = useState<'rust' | 'python'>('rust');
   const [selectedChatModel, setSelectedChatModel] = useState<'gemini-3.1-flash-lite' | 'gemini-3.8-flash' | 'gemini-flash-latest'>('gemini-3.1-flash-lite');
@@ -555,6 +561,9 @@ function App() {
   const [researchSteps, setResearchSteps] = useState<any[]>([]);
   const [researchResult, setResearchResult] = useState("");
   const [researchError, setResearchError] = useState<string | null>(null);
+  const [researchEmployee, setResearchEmployee] = useState<QuranicaEmployee | null>(null);
+  const [researchAnswerStarted, setResearchAnswerStarted] = useState(false);
+  const [showResearchWaitNotice, setShowResearchWaitNotice] = useState(false);
 
   // Riwayat Deep Research
   interface ResearchHistory { id: string; topic: string; result: string; createdAt: string; }
@@ -607,6 +616,40 @@ function App() {
   const [aiSearchResult, setAiSearchResult] = useState("");
   const [aiSearchError, setAiSearchError] = useState<string | null>(null);
   const [aiMatchedCandidates, setAiMatchedCandidates] = useState<any[]>([]);
+  const [libraryEmployee, setLibraryEmployee] = useState<QuranicaEmployee | null>(null);
+  const [showLibraryWaitNotice, setShowLibraryWaitNotice] = useState(false);
+
+  // Indikator menunggu 10 detik/10 menit: tampil bila jawaban belum mulai
+  // muncul dalam 10 detik (chat utama, Deep Research, Pencarian AI Perpustakaan).
+  useEffect(() => {
+    if (!isChatLoading || chatAnswerStarted) {
+      setShowChatWaitNotice(false);
+      return;
+    }
+    setShowChatWaitNotice(false);
+    const timer = setTimeout(() => setShowChatWaitNotice(true), WAIT_NOTICE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isChatLoading, chatAnswerStarted]);
+
+  useEffect(() => {
+    if (!isResearchRunning || researchAnswerStarted) {
+      setShowResearchWaitNotice(false);
+      return;
+    }
+    setShowResearchWaitNotice(false);
+    const timer = setTimeout(() => setShowResearchWaitNotice(true), WAIT_NOTICE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isResearchRunning, researchAnswerStarted]);
+
+  useEffect(() => {
+    if (!aiSearchLoading || aiSearchResult) {
+      setShowLibraryWaitNotice(false);
+      return;
+    }
+    setShowLibraryWaitNotice(false);
+    const timer = setTimeout(() => setShowLibraryWaitNotice(true), WAIT_NOTICE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [aiSearchLoading, aiSearchResult]);
 
   // Google Drive Reference Sync State
   const [googleUser, setGoogleUser] = useState<any>(null);
@@ -1555,12 +1598,29 @@ function App() {
 
   const handleLibraryAiSearch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!aiSearchQuery.trim()) return;
+    if (!aiSearchQuery.trim() || aiSearchLoading) return;
 
+    // Pencarian baru: karyawan bergiliran dari pool library
+    let currentEmployee = pickNextEmployee('library');
+    setLibraryEmployee(currentEmployee);
     setAiSearchLoading(true);
     setAiSearchError(null);
     setAiSearchResult("");
     setAiMatchedCandidates([]);
+    setShowLibraryWaitNotice(false);
+
+    let accumulated = "";
+    let holdingReceived = false;
+
+    // Pesan penahan karyawan: hasil biasa, bukan error
+    const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      const emp = employee || currentEmployee;
+      currentEmployee = emp;
+      setLibraryEmployee(emp);
+      holdingReceived = true;
+      accumulated = holdingText || holdingMessageText(emp);
+      setAiSearchResult(accumulated);
+    };
 
     try {
       const response = await fetch("/api/library/ai-search", {
@@ -1568,19 +1628,119 @@ function App() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ query: aiSearchQuery }),
+        body: JSON.stringify({
+          query: aiSearchQuery,
+          employeeId: currentEmployee.id,
+          feature: 'library',
+          stream: true,
+        }),
       });
 
-      const data = await response.json();
       if (!response.ok) {
-        throw new Error(data.error || `Server returned error status ${response.status}`);
+        const ct = response.headers.get("content-type") || "";
+        const errText = ct.includes("json")
+          ? (await response.json()).error
+          : await response.text().then(t => t.slice(0, 200));
+        throw new Error(errText || `Server returned error status ${response.status}`);
       }
 
-      setAiSearchResult(data.result);
-      setAiMatchedCandidates(data.matchedCandidates || []);
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("text/event-stream") || !response.body) {
+        // Respons JSON (backend lama): hasil + kandidat + karyawan sekaligus.
+        // Pesan penahan (holding) ditampilkan sebagai hasil biasa.
+        const data = await response.json();
+        if (data.employee) {
+          currentEmployee = data.employee;
+          setLibraryEmployee(data.employee);
+        }
+        setAiMatchedCandidates(data.matchedCandidates || []);
+        if (data.result) {
+          accumulated = data.result;
+          setAiSearchResult(accumulated);
+        }
+      } else {
+        // Streaming SSE live: {matchedCandidates} / {chunk} /
+        // {done, employee} / {holding:true, chunk, employee}
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        const processPayload = (payload: any) => {
+          if (payload.employee && typeof payload.employee === "object") {
+            currentEmployee = payload.employee;
+            setLibraryEmployee(payload.employee);
+          }
+          if (Array.isArray(payload.matchedCandidates)) {
+            setAiMatchedCandidates(payload.matchedCandidates);
+          }
+          if (payload.holding) {
+            const holdingText = payload.chunk !== undefined ? payload.chunk : payload.text;
+            applyHolding(typeof holdingText === "string" && holdingText ? holdingText : undefined, currentEmployee);
+            return;
+          }
+          if (payload.error) {
+            throw new Error(payload.error);
+          }
+          const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
+          if (typeof chunkText === "string" && chunkText) {
+            if (holdingReceived) {
+              // Teks jawaban asli tiba setelah penahan: ganti pesan penahan
+              holdingReceived = false;
+              accumulated = "";
+            }
+            accumulated += chunkText;
+            setAiSearchResult(accumulated);
+          }
+        };
+
+        const processLine = (line: string) => {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) return;
+          const rawJson = trimmed.slice(5).trim();
+          if (!rawJson) return;
+          let payload: any;
+          try {
+            payload = JSON.parse(rawJson);
+          } catch {
+            return; // frame tak lengkap/bukan JSON: abaikan
+          }
+          processPayload(payload);
+        };
+
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              processLine(line);
+            }
+          }
+          if (buffer.trim()) {
+            processLine(buffer);
+          }
+        } finally {
+          reader.releaseLock();
+        }
+      }
+
+      // Selesai tanpa teks hasil: pesan penahan karyawan sebagai hasil biasa
+      if (!accumulated && !holdingReceived) {
+        applyHolding();
+      }
     } catch (err: any) {
       console.error("AI Library Search Error:", err);
-      setAiSearchError(err.message || "Gagal melakukan pencarian dengan AI.");
+      const errorMsg = err.message || "Gagal melakukan pencarian dengan AI.";
+      if (holdingReceived) {
+        // Pesan penahan sudah tampil sebagai hasil biasa
+      } else if (isGateError(errorMsg)) {
+        // Gerbang kuota/Premium/Platinum/Patungan: banner error seperti semula
+        setAiSearchError(errorMsg);
+      } else {
+        applyHolding();
+      }
     } finally {
       setAiSearchLoading(false);
     }
@@ -1697,11 +1857,16 @@ function App() {
       return;
     }
 
+    // Riset baru: karyawan bergiliran dari pool deep_research
+    let currentEmployee = pickNextEmployee('deep_research');
+    setResearchEmployee(currentEmployee);
+    setResearchAnswerStarted(false);
+    setShowResearchWaitNotice(false);
     setIsResearchRunning(true);
     setResearchProgress(10);
-    setResearchCurrentStage("Menginisialisasi Deep Research 5 Layer (Turats & Ahkam)...");
+    setResearchCurrentStage(`${currentEmployee.name} (${currentEmployee.role}) memulai Deep Research 5 Layer (Turats & Ahkam)...`);
     setResearchLogs([
-      "Membuka sambungan streaming real-time ke Dewan Pakar Quranica AI...",
+      `${currentEmployee.name} membuka sambungan streaming real-time ke Dewan Pakar Quranica AI...`,
       "Layer 1: Inventarisasi Kitab Turats 4 Mazhab & Kitab Ahkam..."
     ]);
     setResearchSteps([
@@ -1714,8 +1879,38 @@ function App() {
     setResearchResult("");
     setResearchError(null);
 
+    let accumulated = "";
+    let receivedText = false;
+    let holdingReceived = false;
+    let errorHandled = false;
+
+    // Pesan penahan karyawan: hasil biasa, mengganti teks parsial
+    const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      const emp = employee || currentEmployee;
+      currentEmployee = emp;
+      setResearchEmployee(emp);
+      holdingReceived = true;
+      setResearchAnswerStarted(true);
+      accumulated = holdingText || holdingMessageText(emp);
+      setResearchResult(accumulated);
+      setResearchCurrentStage(waitNoticeText(emp));
+      setResearchSteps(prev => prev.map(st => st.status === 'running' ? { ...st, status: 'pending' } : st));
+    };
+
+    const handleResearchError = (errorMsg: string) => {
+      if (errorHandled) return;
+      errorHandled = true;
+      setIsResearchRunning(false);
+      if (holdingReceived) return; // pesan penahan sudah tampil
+      if (isGateError(errorMsg)) {
+        // Gerbang kuota/Premium/Platinum/Patungan: banner error seperti semula
+        setResearchError(errorMsg);
+      } else {
+        applyHolding();
+      }
+    };
+
     try {
-      let accumulated = "";
       const messages = [{ role: 'user', content: researchTopic.trim() }];
       await apiClient.streamChatMessage(
         messages,
@@ -1723,12 +1918,19 @@ function App() {
         userProfile?.tier || 'Berbayar',
         'gemini-3.1-flash-lite',
         (chunk) => {
+          if (holdingReceived) {
+            // Teks jawaban asli tiba setelah penahan: ganti pesan penahan
+            holdingReceived = false;
+            accumulated = "";
+          }
+          receivedText = true;
+          setResearchAnswerStarted(true);
           accumulated += chunk;
           setResearchResult(accumulated);
           const currentLvl = accumulated.includes("Layer 5") ? 5 : accumulated.includes("Layer 4") ? 4 : accumulated.includes("Layer 3") ? 3 : accumulated.includes("Layer 2") ? 2 : 1;
           const progressPercent = Math.min(95, currentLvl * 18 + Math.min(10, Math.floor(accumulated.length / 300)));
           setResearchProgress(progressPercent);
-          setResearchCurrentStage(`Menulis Layer ${currentLvl}/5: Generasi Teks Riset Turats...`);
+          setResearchCurrentStage(`Layer ${currentLvl}/5: ${currentEmployee.name} menulis analisis mendalam...`);
           setResearchSteps([
             { name: "Layer 1: Inventarisasi Kitab Turats", status: currentLvl > 1 ? "completed" : "running", detail: "Katalog Tafsir & Kutub Ahkam selesai dirumuskan" },
             { name: "Layer 2: Verifikasi & Takhrij Sumber", status: currentLvl > 2 ? "completed" : currentLvl === 2 ? "running" : "pending", detail: "Uji otentisitas sanad & matan kutub mu'tabarah" },
@@ -1745,23 +1947,49 @@ function App() {
             return [...prev.slice(-12), newLog];
           });
         },
+        (_activeModel, employee) => {
+          setIsResearchRunning(false);
+          if (employee) {
+            currentEmployee = employee;
+            setResearchEmployee(employee);
+          }
+          if (!holdingReceived) {
+            setResearchProgress(100);
+            setResearchCurrentStage("Riset 5 Layer Selesai Tuntas.");
+            setResearchSteps(prev => prev.map(s => ({ ...s, status: "completed" })));
+            setResearchLogs(prev => [...prev, "Kajian ilmiah 5 layer selesai diarsipkan secara sempurna."]);
+          }
+        },
+        (errorMsg) => handleResearchError(errorMsg),
+        userProfile?.email,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        currentEmployee.id,
+        (employee) => {
+          currentEmployee = employee;
+          setResearchEmployee(employee);
+        },
+        (holdingText, employee) => applyHolding(holdingText, employee),
         () => {
-          setIsResearchRunning(false);
-          setResearchProgress(100);
-          setResearchCurrentStage("Riset 5 Layer Selesai Tuntas.");
-          setResearchSteps(prev => prev.map(s => ({ ...s, status: "completed" })));
-          setResearchLogs(prev => [...prev, "Kajian ilmiah 5 layer selesai diarsipkan secara sempurna."]);
+          accumulated = "";
+          receivedText = false;
+          setResearchAnswerStarted(false);
+          setResearchResult("");
         },
-        (errorMsg) => {
-          setIsResearchRunning(false);
-          setResearchError(errorMsg);
-        },
-        userProfile?.email
+        'deep_research'
       );
+      // Stream selesai tanpa teks hasil: pesan penahan karyawan
+      if (!receivedText && !holdingReceived && !errorHandled) {
+        applyHolding();
+        setIsResearchRunning(false);
+      }
     } catch (err: any) {
       console.error("Start research error:", err);
-      setResearchError(err.message || "Gagal memulai deep research.");
-      setIsResearchRunning(false);
+      handleResearchError(err.message || "Gagal memulai deep research.");
     }
   };
 
@@ -1984,19 +2212,45 @@ function App() {
     const textToSend = (customText || chatInput).trim();
     if (!textToSend || isChatLoading) return;
 
+    // Pertanyaan baru: karyawan bergiliran dari pool mode qaMode
+    let currentEmployee = pickNextEmployee(qaMode);
+
     const userMsg = textToSend;
     const updatedMessages = [...chatMessages, { role: 'user', content: userMsg }];
-    // Kirim ke API hanya role+content (videos hanya untuk tampilan, bukan konteks model)
+    // Kirim ke API hanya role+content (videos/atribusi hanya untuk tampilan)
     const apiMessages = updatedMessages.map(({ role, content }) => ({ role, content }));
-    
+
     // Siapkan placeholder pesan bot yang akan terisi secara real-time streaming
-    setChatMessages([...updatedMessages, { role: 'model', content: '' }]);
+    setChatMessages([...updatedMessages, { role: 'model', content: '', employee: currentEmployee }]);
     if (!customText) setChatInput("");
     setIsChatLoading(true);
     setIsChatStreaming(true);
+    setChatAnswerStarted(false);
+    setShowChatWaitNotice(false);
     setActiveStreamingModel(selectedChatModel);
 
     let streamHadContent = false;
+    let holdingReceived = false;
+
+    const updateLastModel = (patch: Partial<{ content: string; employee: QuranicaEmployee; videos: YouTubeVideo[]; webResults: WebResult[]; archiveResults: CrossCheckResult[]; turathResults: CrossCheckResult[]; scholarResults: CrossCheckResult[]; scopusResults: CrossCheckResult[] }>) => {
+      setChatMessages(prev => {
+        const next = [...prev];
+        const lastIdx = next.length - 1;
+        if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+          next[lastIdx] = { ...next[lastIdx], ...patch };
+        }
+        return next;
+      });
+    };
+
+    // Pesan penahan karyawan: jawaban biasa, mengganti teks parsial
+    const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      const emp = employee || currentEmployee;
+      currentEmployee = emp;
+      holdingReceived = true;
+      setChatAnswerStarted(true);
+      updateLastModel({ content: holdingText || holdingMessageText(emp), employee: emp });
+    };
 
     try {
       await apiClient.streamChatMessage(
@@ -2005,23 +2259,35 @@ function App() {
         userProfile?.tier || 'Berbayar',
         selectedChatModel,
         (chunk, activeModel) => {
-          streamHadContent = true;
           if (activeModel) setActiveStreamingModel(activeModel);
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = {
-                ...next[lastIdx],
-                content: next[lastIdx].content + chunk
-              };
-            }
-            return next;
-          });
+          setChatAnswerStarted(true);
+          if (holdingReceived) {
+            // Teks jawaban asli tiba setelah penahan: ganti pesan penahan
+            holdingReceived = false;
+            streamHadContent = true;
+            updateLastModel({ content: chunk });
+          } else {
+            streamHadContent = true;
+            setChatMessages(prev => {
+              const next = [...prev];
+              const lastIdx = next.length - 1;
+              if (lastIdx >= 0 && next[lastIdx].role === 'model') {
+                next[lastIdx] = {
+                  ...next[lastIdx],
+                  content: next[lastIdx].content + chunk
+                };
+              }
+              return next;
+            });
+          }
           chatEndRef.current?.scrollIntoView({ behavior: 'auto' });
         },
-        (activeModel) => {
+        (activeModel, employee) => {
           if (activeModel) setActiveStreamingModel(activeModel);
+          if (employee) {
+            currentEmployee = employee;
+            updateLastModel({ employee });
+          }
           setIsChatStreaming(false);
           setIsChatLoading(false);
         },
@@ -2029,107 +2295,66 @@ function App() {
           console.warn("[Stream Chat] Peringatan stream:", errMsg);
         },
         userProfile?.uid,
-        (videos) => {
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], videos };
-            }
-            return next;
-          });
+        (videos) => updateLastModel({ videos }),
+        (results) => updateLastModel({ webResults: results }),
+        (results) => updateLastModel({ archiveResults: results }),
+        (results) => updateLastModel({ turathResults: results }),
+        (results) => updateLastModel({ scholarResults: results }),
+        (results) => updateLastModel({ scopusResults: results }),
+        currentEmployee.id,
+        (employee) => {
+          currentEmployee = employee;
+          updateLastModel({ employee });
         },
-        (results) => {
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], webResults: results };
-            }
-            return next;
-          });
+        (holdingText, employee) => applyHolding(holdingText, employee),
+        () => {
+          streamHadContent = false;
+          setChatAnswerStarted(false);
+          updateLastModel({ content: '' });
         },
-        (results) => {
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], archiveResults: results };
-            }
-            return next;
-          });
-        },
-        (results) => {
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], turathResults: results };
-            }
-            return next;
-          });
-        },
-        (results) => {
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], scholarResults: results };
-            }
-            return next;
-          });
-        },
-        (results) => {
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], scopusResults: results };
-            }
-            return next;
-          });
-        }
+        qaMode
       );
+      // Stream selesai tanpa teks jawaban: pesan penahan karyawan
+      if (!streamHadContent && !holdingReceived) {
+        applyHolding();
+      }
     } catch (error: any) {
       console.warn("[Stream Chat] Gagal streaming, mencoba fallback standard...", error);
-      if (!streamHadContent) {
+      if (!streamHadContent && !holdingReceived) {
         try {
           const data = await apiClient.sendChatMessage(
             apiMessages,
             qaMode,
             userProfile?.tier || 'Berbayar',
-            selectedChatModel
+            selectedChatModel,
+            currentEmployee.id,
+            qaMode
           );
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = {
-                ...next[lastIdx],
-                content: data.reply,
-                ...(data.videos && data.videos.length > 0 ? { videos: data.videos } : {}),
-                ...(data.webResults && data.webResults.length > 0 ? { webResults: data.webResults } : {}),
-                ...(data.archiveResults && data.archiveResults.length > 0 ? { archiveResults: data.archiveResults } : {}),
-                ...(data.turathResults && data.turathResults.length > 0 ? { turathResults: data.turathResults } : {}),
-                ...(data.scholarResults && data.scholarResults.length > 0 ? { scholarResults: data.scholarResults } : {}),
-                ...(data.scopusResults && data.scopusResults.length > 0 ? { scopusResults: data.scopusResults } : {}),
-              };
-            }
-            return next;
+          // Jawaban (termasuk pesan penahan backend) tampil sebagai jawaban biasa
+          if (data.employee) currentEmployee = data.employee;
+          setChatAnswerStarted(true);
+          updateLastModel({
+            content: data.reply,
+            employee: currentEmployee,
+            ...(data.videos && data.videos.length > 0 ? { videos: data.videos } : {}),
+            ...(data.webResults && data.webResults.length > 0 ? { webResults: data.webResults } : {}),
+            ...(data.archiveResults && data.archiveResults.length > 0 ? { archiveResults: data.archiveResults } : {}),
+            ...(data.turathResults && data.turathResults.length > 0 ? { turathResults: data.turathResults } : {}),
+            ...(data.scholarResults && data.scholarResults.length > 0 ? { scholarResults: data.scholarResults } : {}),
+            ...(data.scopusResults && data.scopusResults.length > 0 ? { scopusResults: data.scopusResults } : {}),
           });
         } catch (fallbackError: any) {
           const rawMsg = fallbackError.message || String(fallbackError);
-          const isi = rawMsg.includes('FUNCTION_INVOCATION_FAILED')
-            ? 'Server Vercel mati sebelum Gemini sempat menjawab (function kehabisan batas waktu). Bukan salah Gemini — coba lagi setelah redeploy perbaikan.'
-            : rawMsg;
-          setChatMessages(prev => {
-            const next = [...prev];
-            const lastIdx = next.length - 1;
-            if (lastIdx >= 0 && next[lastIdx].role === 'model') {
-              next[lastIdx] = { ...next[lastIdx], content: `[Gagal menghubungi Google Gemini API (${selectedChatModel})]: ${isi}` };
-            }
-            return next;
-          });
+          if (isGateError(rawMsg)) {
+            // Gerbang kuota/Premium/Platinum/Patungan: pesan gerbang seperti semula
+            updateLastModel({ content: `[Gagal menghubungi Google Gemini API (${selectedChatModel})]: ${rawMsg}`, employee: currentEmployee });
+          } else {
+            const isi = rawMsg.includes('FUNCTION_INVOCATION_FAILED')
+              ? 'Server Vercel mati sebelum Gemini sempat menjawab (function kehabisan batas waktu). Bukan salah Gemini — coba lagi setelah redeploy perbaikan.'
+              : rawMsg;
+            console.warn("[Chat] Fallback gagal:", isi);
+            applyHolding();
+          }
         }
       }
     } finally {
@@ -3077,7 +3302,7 @@ function App() {
                   {msg.role !== 'user' && (
                     <div className="flex items-center gap-2 text-[11px] font-semibold text-emerald-400 px-1">
                       <Sparkles size={12} className="text-emerald-400" />
-                      <span>Gemini Tafsir AI</span>
+                      <span>{msg.employee ? `${msg.employee.name} — ${msg.employee.role} (karyawan AI Quranica)` : 'Gemini Tafsir AI'}</span>
                       {isChatStreaming && i === chatMessages.length - 1 && (
                         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 shadow-sm animate-pulse">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
@@ -3136,11 +3361,18 @@ function App() {
                             <div className="w-2 h-2 bg-emerald-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }} />
                           </div>
                           <span className="text-xs text-emerald-400 font-medium font-sans">
-                            {qaMode === 'maqashid' 
-                              ? 'Gemini sedang memproses kajian 20 paragraf Maqashid Syariah dengan 5 rujukan per paragraf...' 
+                            {msg.employee
+                              ? `${msg.employee.name} (${msg.employee.role}) sedang mencarikan jawaban...`
+                              : qaMode === 'maqashid'
+                              ? 'Gemini sedang memproses kajian 20 paragraf Maqashid Syariah dengan 5 rujukan per paragraf...'
                               : 'Gemini sedang menyusun jawaban secara real-time...'}
                           </span>
                         </div>
+                      )}
+                      {!msg.content && showChatWaitNotice && msg.employee && i === chatMessages.length - 1 && (
+                        <p className="text-xs text-amber-300 font-medium bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mt-3">
+                          {waitNoticeText(msg.employee)}
+                        </p>
                       )}
                     </div>
 
@@ -3494,6 +3726,16 @@ function App() {
                         {isResearchRunning && <Activity className="animate-pulse text-emerald-400" size={16} />}
                         {researchCurrentStage}
                       </p>
+                      {researchEmployee && (
+                        <p className="text-xs font-semibold text-emerald-300 mt-2">
+                          {researchEmployee.name} — {researchEmployee.role} (karyawan AI Quranica)
+                        </p>
+                      )}
+                      {isResearchRunning && showResearchWaitNotice && researchEmployee && (
+                        <p className="text-xs text-amber-300 font-medium bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mt-3">
+                          {waitNoticeText(researchEmployee)}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -3601,6 +3843,11 @@ function App() {
                     <h2 className="text-xl md:text-2xl font-bold text-slate-100 mt-1">
                       Research Results {isResearchRunning ? "(Live Draft)" : ""}
                     </h2>
+                    {researchEmployee && (
+                      <p className="text-xs font-semibold text-emerald-300 mt-1">
+                        Dijawab oleh {researchEmployee.name} — {researchEmployee.role} (karyawan AI Quranica)
+                      </p>
+                    )}
                   </div>
                   <button
                     onClick={downloadResearchResult}
@@ -5301,6 +5548,11 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                           SUMBER KHUSUS
                         </span>
                       </div>
+                      {libraryEmployee && (
+                        <p className="text-xs font-semibold text-emerald-300 -mt-2">
+                          {libraryEmployee.name} — {libraryEmployee.role} (karyawan AI Quranica)
+                        </p>
+                      )}
 
                       {aiSearchError && (
                         <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl text-xs flex items-start gap-2.5">
@@ -5312,7 +5564,7 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                         </div>
                       )}
 
-                      {aiSearchLoading && (
+                      {aiSearchLoading && !aiSearchResult && (
                         <div className="py-12 flex flex-col items-center justify-center space-y-4 text-center">
                           <div className="relative">
                             <div className="w-12 h-12 rounded-full border-2 border-emerald-500/20 border-t-emerald-500 animate-spin"></div>
@@ -5321,8 +5573,15 @@ KEDALAMAN: ringkas. Jawaban inti maksimal 5 paragraf + Daftar Pustaka.`}</pre>
                           <div>
                             <h5 className="text-sm font-bold text-slate-300 font-sans">Menganalisis Kueri & Database Rujukan...</h5>
                             <p className="text-xs text-slate-500 mt-1 max-w-sm leading-relaxed">
-                              Sistem sedang melakukan filtering, penentuan orisinalitas sanad, dan merekomendasikan rujukan yang valid dari database utama.
+                              {libraryEmployee
+                                ? `${libraryEmployee.name} (${libraryEmployee.role}) sedang menyaring database rujukan dan merekomendasikan sumber yang valid.`
+                                : 'Sistem sedang melakukan filtering, penentuan orisinalitas sanad, dan merekomendasikan rujukan yang valid dari database utama.'}
                             </p>
+                            {showLibraryWaitNotice && libraryEmployee && (
+                              <p className="text-xs text-amber-300 font-medium bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mt-4 max-w-md">
+                                {waitNoticeText(libraryEmployee)}
+                              </p>
+                            )}
                           </div>
                         </div>
                       )}

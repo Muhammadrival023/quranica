@@ -5,7 +5,7 @@
 // ke Vercel serverless) — melainkan dari Tafsir AI Quranica, dan diberi label
 // demikian di UI. Tidak ada teks tafsir/i'rab/asbab yang dikarang di file ini.
 
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen, Library, Scale, Languages, Loader2, ExternalLink,
   ChevronRight, Sparkles, AlertTriangle, ScrollText, BookMarked,
@@ -18,7 +18,11 @@ import {
   BOOK_TYPE_LABEL, globalToSurahAyah, surahAyahLabel,
 } from '../data/ulumQiraatBooks';
 import { QURAN_SURAHS } from '../surahs';
-import { apiClient } from '../services/apiClient';
+import { apiClient, type QuranicaEmployee } from '../services/apiClient';
+import {
+  pickNextEmployee, waitNoticeText, holdingMessageText, isGateError,
+  WAIT_NOTICE_DELAY_MS,
+} from '../services/employees';
 import DataVersionBadge from './DataVersionBadge';
 
 type SubView = 'mutasyabihat' | 'durrah' | 'kitab' | 'banding' | 'irab';
@@ -60,6 +64,19 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
   const [aiResult, setAiResult] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [aiEmployee, setAiEmployee] = useState<QuranicaEmployee | null>(null);
+  const [showWaitNotice, setShowWaitNotice] = useState(false);
+
+  // Indikator menunggu: jawaban belum mulai muncul dalam 10 detik
+  useEffect(() => {
+    if (!aiLoading || aiResult) {
+      setShowWaitNotice(false);
+      return;
+    }
+    setShowWaitNotice(false);
+    const timer = setTimeout(() => setShowWaitNotice(true), WAIT_NOTICE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [aiLoading, aiResult]);
 
   const fetchAyah = useCallback(async (globalAyah: number) => {
     if (ayahCache[globalAyah] || fetchingRef.current.has(globalAyah)) return;
@@ -94,11 +111,42 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
 
   const runAi = useCallback(async (prompt: string, title: string) => {
     if (aiLoading) return;
+    // Pertanyaan baru: karyawan bergiliran dari pool ulumul
+    let currentEmployee = pickNextEmployee('ulumul');
+    setAiEmployee(currentEmployee);
     setAiTitle(title);
     setAiResult('');
     setAiError(null);
+    setShowWaitNotice(false);
     setAiLoading(true);
     let accumulated = '';
+    let receivedText = false;
+    let holdingReceived = false;
+    let errorHandled = false;
+
+    // Pesan penahan karyawan: jawaban biasa, mengganti teks parsial
+    const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      const emp = employee || currentEmployee;
+      currentEmployee = emp;
+      setAiEmployee(emp);
+      holdingReceived = true;
+      accumulated = holdingText || holdingMessageText(emp);
+      setAiResult(accumulated);
+    };
+
+    const handleStreamError = (errorMsg: string) => {
+      if (errorHandled) return;
+      errorHandled = true;
+      setAiLoading(false);
+      if (holdingReceived) return; // pesan penahan sudah tampil
+      if (isGateError(errorMsg)) {
+        // Gerbang kuota/Premium/Platinum/Patungan: banner error seperti semula
+        setAiError(errorMsg);
+      } else {
+        applyHolding();
+      }
+    };
+
     try {
       await apiClient.streamChatMessage(
         [{ role: 'user', content: prompt }],
@@ -106,18 +154,50 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
         'Berbayar',
         'gemini-3.1-flash-lite',
         (chunk) => {
+          if (holdingReceived) {
+            // Teks jawaban asli tiba setelah penahan: ganti pesan penahan
+            holdingReceived = false;
+            accumulated = '';
+          }
+          receivedText = true;
           accumulated += chunk;
           setAiResult(accumulated);
         },
-        () => setAiLoading(false),
-        (msg) => {
+        (_detectedModel, employee) => {
           setAiLoading(false);
-          setAiError(msg || 'Tafsir AI gagal menjawab.');
+          if (employee) {
+            currentEmployee = employee;
+            setAiEmployee(employee);
+          }
         },
+        (msg) => handleStreamError(msg || 'Tafsir AI gagal menjawab.'),
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        currentEmployee.id,
+        (employee) => {
+          currentEmployee = employee;
+          setAiEmployee(employee);
+        },
+        (holdingText, employee) => applyHolding(holdingText, employee),
+        () => {
+          accumulated = '';
+          receivedText = false;
+          setAiResult('');
+        },
+        'ulumul',
       );
+      // Stream selesai tanpa teks jawaban: pesan penahan karyawan
+      if (!receivedText && !holdingReceived && !errorHandled) {
+        applyHolding();
+        setAiLoading(false);
+      }
     } catch (err) {
-      setAiLoading(false);
-      setAiError(err instanceof Error ? err.message : 'Tafsir AI gagal menjawab.');
+      handleStreamError(err instanceof Error ? err.message : 'Tafsir AI gagal menjawab.');
     }
   }, [aiLoading]);
 
@@ -227,11 +307,23 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
         <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2">
           <Sparkles size={15} className="text-green-700" /> {aiTitle}
         </h4>
-        <span className="text-[11px] text-stone-500">Jawaban dari Tafsir AI Quranica</span>
+        <span className="text-[11px] text-stone-500">
+          {aiEmployee
+            ? `${aiEmployee.name} — ${aiEmployee.role} (karyawan AI Quranica)`
+            : 'Jawaban dari Tafsir AI Quranica'}
+        </span>
       </div>
       {aiLoading && !aiResult && (
         <p className="text-xs text-stone-600 flex items-center gap-2">
-          <Loader2 size={14} className="animate-spin text-green-700" /> Tafsir AI sedang menulis…
+          <Loader2 size={14} className="animate-spin text-green-700" />
+          {aiEmployee
+            ? `${aiEmployee.name} (${aiEmployee.role}) sedang mencarikan jawaban…`
+            : 'Tafsir AI sedang menulis…'}
+        </p>
+      )}
+      {aiLoading && showWaitNotice && aiEmployee && (
+        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 mb-3">
+          {waitNoticeText(aiEmployee)}
         </p>
       )}
       {aiError && (
