@@ -1189,6 +1189,7 @@ async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, st
           }
           if (!gotAny) break;
         }
+        if (!full.trim()) throw new Error(`Gemini ${modelCandidate}: stream kosong`);
         return { reply: full, usedModel: modelCandidate };
       }
       const result = await ai.models.generateContent({
@@ -1196,7 +1197,9 @@ async function runGeminiChat({ apiKey, modelKey, systemInstruction, messages, st
         contents,
         config: { systemInstruction, temperature: profile.temperature, maxOutputTokens: profile.maxOutputTokens },
       });
-      return { reply: result.text || "", usedModel: modelCandidate };
+      const geminiReply = result.text || "";
+      if (!geminiReply.trim()) throw new Error(`Gemini ${modelCandidate}: respon kosong`);
+      return { reply: geminiReply, usedModel: modelCandidate };
     } catch (err) {
       lastError = err;
       console.log(`[Gemini Chat] Model ${modelCandidate} gagal (${err?.message || err}), coba cadangan...`);
@@ -1217,7 +1220,9 @@ async function runSumopodChat({ apiKey, systemInstruction, messages }) {
     throw new Error(`Sumopod error (${response.status}): ${errText}`);
   }
   const data = await response.json();
-  return { reply: data.choices?.[0]?.message?.content || "Tidak ada respon", usedModel: "deepseek-v4-pro (Sumopod)" };
+  const sumopodReply = data.choices?.[0]?.message?.content;
+  if (!sumopodReply || !String(sumopodReply).trim()) throw new Error("Sumopod: respon kosong");
+  return { reply: sumopodReply, usedModel: "deepseek-v4-pro (Sumopod)" };
 }
 
 // ===== PROVIDER OPENAI-COMPATIBLE (OpenAI & GitHub Models) =====
@@ -1274,7 +1279,7 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
       if (!stream) {
         const data = await response.json().catch(() => null);
         const reply = data?.choices?.[0]?.message?.content;
-        if (!reply) throw new Error(`${label} ${modelCandidate}: respon kosong`);
+        if (!reply || !String(reply).trim()) throw new Error(`${label} ${modelCandidate}: respon kosong`);
         return { reply, usedModel: `${modelCandidate} (${label})` };
       }
       // Streaming OpenAI-compatible (SSE): data: {"choices":[{"delta":{"content":"..."}}]}
@@ -1298,7 +1303,7 @@ async function runOpenAICompatibleChat({ baseUrl, label, apiKey, modelKey, candi
           if (delta) { full += delta; onChunk(delta, modelCandidate); }
         }
       }
-      if (!full) throw new Error(`${label} ${modelCandidate}: stream kosong`);
+      if (!full.trim()) throw new Error(`${label} ${modelCandidate}: stream kosong`);
       return { reply: full, usedModel: `${modelCandidate} (${label})` };
     } catch (e) {
       if (e && /token tidak valid/.test(e.message)) throw e;
@@ -1327,7 +1332,69 @@ async function runGithubModelsChat({ apiKey, modelKey, systemInstruction, messag
   });
 }
 
+// ===== KARYAWAN AI QURANICA (persona Tanya Jawab Tafsir) =====
+// Roster karyawan AI Quranica ADHD and AI Developer. Inc. Frontend mengirim
+// employeeId; bila tidak ada/tidak valid, karyawan dipilih terjadwal
+// deterministik berdasarkan jam Asia/Jakarta (rotasi 4 karyawan, berganti
+// tiap jam). Persona ditempelkan ke systemInstruction yang sudah ada tanpa
+// mengubah aturan format IMRAD/bodynote/dalil/Wallahu A'lam/takhrij.
+const QURANICA_EMPLOYEES = [
+  { id: "radinka", name: "Radinka", role: "Verifikasi Al-Qur'an & Tafsir", voice: "teliti memverifikasi ayat, rasm/qira'at, dan pendapat tafsir terhadap sumbernya sebelum menyimpulkan" },
+  { id: "abdah", name: "Abdah", role: "QC Tafsir", voice: "fokus quality control: cross-check dalil, bodynote, dan konsistensi argumen, serta menandai bagian yang belum terverifikasi" },
+  { id: "naufal", name: "Naufal", role: "QC Tafsir", voice: "fokus quality control: cross-check dalil, bodynote, dan konsistensi argumen, serta menandai bagian yang belum terverifikasi" },
+  { id: "ridwan", name: "Ridwan", role: "Penulis Artikel", voice: "menulis jernih dan terstruktur: alur rapi, istilah dijelaskan, dan kesimpulan mudah diikuti" },
+];
+function resolveEmployee(employeeId) {
+  const wanted = typeof employeeId === "string" ? employeeId.trim().toLowerCase() : "";
+  let chosen = QURANICA_EMPLOYEES.find(e => e.id === wanted);
+  if (!chosen) {
+    let hour;
+    try {
+      hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Jakarta", hour: "numeric", hourCycle: "h23" }).format(new Date()));
+    } catch (e) {
+      hour = new Date(Date.now() + 7 * 60 * 60 * 1000).getUTCHours();
+    }
+    if (!Number.isFinite(hour)) hour = 0;
+    chosen = QURANICA_EMPLOYEES[(((hour % 24) + 24) % 24) % QURANICA_EMPLOYEES.length];
+  }
+  return { id: chosen.id, name: chosen.name, role: chosen.role };
+}
+function employeeSignature(employee) {
+  return `— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
+}
+function buildHoldingMessage(employee) {
+  return `Assalamu'alaikum. Mohon tunggu maksimal 5 menit ya — saya, ${employee.name} (${employee.role}), sedang mencarikan dan memverifikasi jawaban untuk pertanyaan ini. Pertanyaan Anda sudah kami terima dan tidak terabaikan; silakan tunggu sebentar, lalu kirim ulang pertanyaan yang sama bila jawaban belum muncul setelah 5 menit.\n\n— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
+}
+function withEmployeePersona(systemInstruction, employee) {
+  const rosterEntry = QURANICA_EMPLOYEES.find(e => e.id === employee.id) || {};
+  return systemInstruction
+    + "\n\n=== PERSONA KARYAWAN AI QURANICA ===\n"
+    + `Anda menjawab sebagai ${employee.name}, ${employee.role}, karyawan AI Quranica di Quranica ADHD and AI Developer. Inc. Suara Anda sesuai jabatan: ${rosterEntry.voice || "membantu memverifikasi dan menjelaskan tafsir dengan teliti"}.\n`
+    + "Jujurlah bahwa Anda karyawan AI Quranica; bila ditanya identitas, nyatakan itu dengan jelas dan jangan mengaku manusia atau mengklaim pengalaman manusia.\n"
+    + "Persona ini TIDAK mengubah aturan format apa pun di atas (IMRAD, bodynote, dalil verbatim, takhrij, Daftar Pustaka, Wallahu A'lam). Setelah SELURUH bagian wajib selesai, tutup jawaban dengan baris tanda tangan persis berikut sebagai baris terakhir, tanpa tambahan apa pun sesudahnya:\n"
+    + employeeSignature(employee);
+}
+function ensureSignedReply(reply, employee) {
+  const text = typeof reply === "string" ? reply : String(reply || "");
+  const signature = employeeSignature(employee);
+  return text.includes(signature) ? text : text.replace(/\s+$/, "") + "\n\n" + signature;
+}
+function sendSignatureChunk(send, reply, employee) {
+  const signature = employeeSignature(employee);
+  if (typeof reply === "string" && reply.includes(signature)) return;
+  const chunk = "\n\n" + signature;
+  send({ chunk, text: chunk });
+}
+function sendHoldingMessage(send, employee) {
+  const holdingMessage = buildHoldingMessage(employee);
+  send({ holding: true, employee, chunk: holdingMessage, text: holdingMessage });
+  send({ done: true, employee });
+}
+
 app.post("/api/chat", async (req, res) => {
+  const employee = resolveEmployee(req.body && req.body.employeeId);
+  let searchFields = {};
+  let gatePassed = false;
   try {
     const { messages, mode, userTier, model: requestedModel } = req.body;
     if (!messages || !Array.isArray(messages)) return res.status(400).json({ error: "Messages wajib" });
@@ -1337,6 +1404,7 @@ app.post("/api/chat", async (req, res) => {
     if ((chatMode === 'master' || chatMode === 'maqashid') && userTier !== 'Berbayar') {
       return res.status(403).json({ error: "Mode Master & Maqashid hanya untuk pengguna Premium/Platinum. Upgrade di Profil." });
     }
+    gatePassed = true;
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
     const ctx = buildChatContexts(lastMsg);
@@ -1347,6 +1415,7 @@ app.post("/api/chat", async (req, res) => {
     const turathResults = withGenericBackup(turathResultsRaw);
     const scholarResults = withGenericBackup(scholarResultsRaw);
     const scopusResults = withGenericBackup(scopusResultsRaw);
+    searchFields = { videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults };
     const youtubeSearchCtx = buildYouTubeSearchCtx(ytVideos, lastMsg);
     const webSearchCtx = buildWebSearchCtx(webResults, lastMsg);
     const archiveSearchCtx = buildArchiveSearchCtx(archiveResults, lastMsg);
@@ -1354,14 +1423,14 @@ app.post("/api/chat", async (req, res) => {
     const scholarSearchCtx = buildScholarSearchCtx(scholarResults, lastMsg);
     const scopusSearchCtx = buildScopusSearchCtx(scopusResults, lastMsg);
     const extraCtx = { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx };
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx);
+    const systemInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx), employee);
     let lastProviderError = "";
 
     // 1) OpenAI dulu
     if (process.env.OPENAI_API_KEY) {
       try {
         const out = await runOpenAIChat({ apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
+        return res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
       } catch (e) {
         console.log("[Chat] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -1371,7 +1440,7 @@ app.post("/api/chat", async (req, res) => {
     if (process.env.GEMINI_API_KEY) {
       try {
         const out = await withTimeout(runGeminiChat({ apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: false }), 30000, "Gemini timeout 30 dtk");
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
+        return res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
       } catch (e) {
         console.log("[Chat] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -1380,9 +1449,9 @@ app.post("/api/chat", async (req, res) => {
     // 3) GitHub Models gratis (PAT sebagai GITHUB_TOKEN)
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx });
+        const slimInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx }), employee);
         const out = await runGithubModelsChat({ apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: false });
-        return res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
+        return res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
       } catch (e) {
         console.log("[Chat] GitHub Models gagal, fallback Sumopod:", e?.message || e);
         lastProviderError = e?.message || String(e);
@@ -1390,13 +1459,18 @@ app.post("/api/chat", async (req, res) => {
     }
     // 4) Fallback Sumopod
     if (!process.env.SUMOPOD_API_KEY) {
-      const noKeysAtAll = !process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY && !process.env.GITHUB_TOKEN;
-      return res.status(500).json({ error: noKeysAtAll ? "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" : ("Semua provider gagal. Terakhir: " + (lastProviderError || "tidak diketahui")) });
+      console.log("[Chat] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", lastProviderError || "tidak diketahui");
+      const holdingMessage = buildHoldingMessage(employee);
+      return res.json({ reply: holdingMessage, employee, holding: true, usedModel: null, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
     }
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
-    res.json({ reply: out.reply, usedModel: out.usedModel, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
+    res.json({ reply: ensureSignedReply(out.reply, employee), usedModel: out.usedModel, employee, videos: ytVideos, webResults, archiveResults, turathResults, scholarResults, scopusResults });
   } catch(e) {
-    res.status(500).json({ error: e.message });
+    if (res.headersSent) return;
+    if (!gatePassed) return res.status(500).json({ error: e.message });
+    console.error("[Chat] Kegagalan tak terduga setelah gerbang, kirim pesan penahan:", e?.message || e);
+    const holdingMessage = buildHoldingMessage(employee);
+    return res.json({ reply: holdingMessage, employee, holding: true, usedModel: null, ...searchFields });
   }
 });
 
@@ -1408,6 +1482,8 @@ app.post("/api/chat/stream", async (req, res) => {
   res.setHeader("X-Accel-Buffering", "no");
   if (typeof res.flushHeaders === "function") res.flushHeaders();
   const send = (obj) => { res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
+  const employee = resolveEmployee(req.body && req.body.employeeId);
+  let gatePassed = false;
 
   try {
     const { messages, mode, userTier, model: requestedModel } = req.body;
@@ -1417,11 +1493,12 @@ app.post("/api/chat/stream", async (req, res) => {
       send({ error: "Mode Master & Maqashid hanya untuk pengguna Premium/Platinum. Upgrade di Profil." });
       return res.end();
     }
+    gatePassed = true;
 
     const lastMsg = messages.slice().reverse().find(m => m.role === "user")?.content || "";
     const ctx = buildChatContexts(lastMsg);
     const profile = tafsirSpec.resolveChatModel(requestedModel);
-    send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0] });
+    send({ connected: true, mode: chatMode, model: profile.geminiCandidates[0], employee });
     const [ytVideosRaw, webResultsRaw, archiveResultsRaw, turathResultsRaw, scholarResultsRaw, scopusResultsRaw] = await Promise.all([searchYouTubeVideos(lastMsg), searchWeb(lastMsg), searchArchive(lastMsg), searchTurath(lastMsg), searchScholar(lastMsg), searchScopus(lastMsg)]);
     const webResults = await attachBackupLinks(webResultsRaw);
     const ytVideos = withGenericBackup(ytVideosRaw);
@@ -1436,7 +1513,7 @@ app.post("/api/chat/stream", async (req, res) => {
     const scholarSearchCtx = buildScholarSearchCtx(scholarResults, lastMsg);
     const scopusSearchCtx = buildScopusSearchCtx(scopusResults, lastMsg);
     const extraCtx = { referenceContext: ctx.referenceContext, globalCtx: ctx.globalCtx, youtubeCtx: ctx.youtubeCtx, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx };
-    const systemInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx);
+    const systemInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, extraCtx), employee);
     if (ytVideos.length) send({ videos: ytVideos });
     if (webResults.length) send({ webResults });
     if (archiveResults.length) send({ archiveResults });
@@ -1449,14 +1526,18 @@ app.post("/api/chat/stream", async (req, res) => {
     // potongan terlambat, potongan itu dibuang supaya tidak tercampur dengan
     // jawaban provider cadangan.
     let attempt = 0;
-    const guardedChunk = () => { const mine = ++attempt; return (t, m) => { if (mine === attempt) send({ chunk: t, text: t, model: m }); }; };
+    let streamedAny = false;
+    const guardedChunk = () => { const mine = ++attempt; return (t, m) => { if (mine === attempt) { streamedAny = true; send({ chunk: t, text: t, model: m }); } }; };
+    // Bila provider gagal setelah mengirim teks parsial, minta frontend
+    // membuang teks parsial itu sebelum jawaban provider cadangan masuk.
+    const resetPartialStream = () => { if (!streamedAny) return; attempt++; streamedAny = false; send({ reset: true }); };
     if (process.env.OPENAI_API_KEY) {
       try {
         const out = await runOpenAIChat({
           apiKey: process.env.OPENAI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
           onChunk: guardedChunk(),
         });
-        send({ done: true, model: out.usedModel });
+        sendSignatureChunk(send, out.reply, employee); send({ done: true, model: out.usedModel, employee });
         return res.end();
       } catch (e) {
         console.log("[Chat Stream] OpenAI gagal semua kandidat, fallback Gemini:", e?.message || e);
@@ -1465,11 +1546,12 @@ app.post("/api/chat/stream", async (req, res) => {
     }
     if (process.env.GEMINI_API_KEY) {
       try {
+        resetPartialStream();
         const out = await withTimeout(runGeminiChat({
           apiKey: process.env.GEMINI_API_KEY, modelKey: requestedModel, systemInstruction, messages, stream: true,
           onChunk: guardedChunk(),
         }), 30000, "Gemini timeout 30 dtk");
-        send({ done: true, model: out.usedModel });
+        sendSignatureChunk(send, out.reply, employee); send({ done: true, model: out.usedModel, employee });
         return res.end();
       } catch (e) {
         console.log("[Chat Stream] Gemini gagal semua kandidat, fallback Sumopod:", e?.message || e);
@@ -1478,26 +1560,35 @@ app.post("/api/chat/stream", async (req, res) => {
     }
     if (process.env.GITHUB_TOKEN) {
       try {
-        const slimInstruction = tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx });
+        resetPartialStream();
+        const slimInstruction = withEmployeePersona(tafsirSpec.buildSystemInstruction(chatMode, requestedModel, { referenceContext: ctx.referenceContext, youtubeSearchCtx, webSearchCtx, archiveSearchCtx, turathSearchCtx, scholarSearchCtx, scopusSearchCtx }), employee);
         const out = await runGithubModelsChat({
           apiKey: process.env.GITHUB_TOKEN, modelKey: requestedModel, systemInstruction: slimInstruction, messages, stream: true,
           onChunk: guardedChunk(),
         });
-        send({ done: true, model: out.usedModel });
+        sendSignatureChunk(send, out.reply, employee); send({ done: true, model: out.usedModel, employee });
         return res.end();
       } catch (e) {
         console.log("[Chat Stream] GitHub Models gagal, fallback Sumopod:", e?.message || e);
         lastProviderError = e?.message || String(e);
       }
     }
-    if (!process.env.SUMOPOD_API_KEY) { const noKeysAtAll = !process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY && !process.env.GITHUB_TOKEN; send({ error: noKeysAtAll ? "OPENAI_API_KEY, GEMINI_API_KEY, GITHUB_TOKEN, dan SUMOPOD_API_KEY tidak dikonfigurasi" : ("Semua provider gagal. Terakhir: " + (lastProviderError || "tidak diketahui")) }); return res.end(); }
+    if (!process.env.SUMOPOD_API_KEY) {
+      console.log("[Chat Stream] Semua provider gagal/tidak ada key, kirim pesan penahan. Terakhir:", lastProviderError || "tidak diketahui");
+      sendHoldingMessage(send, employee);
+      return res.end();
+    }
     const out = await runSumopodChat({ apiKey: process.env.SUMOPOD_API_KEY, systemInstruction, messages });
+    resetPartialStream();
     send({ chunk: out.reply, text: out.reply, model: out.usedModel });
-    send({ done: true, model: out.usedModel });
+    sendSignatureChunk(send, out.reply, employee);
+    send({ done: true, model: out.usedModel, employee });
     return res.end();
   } catch (error) {
     console.error("Chat Stream API Error:", error);
-    send({ error: error.message || "Internal Server Error" });
+    if (res.writableEnded) return;
+    if (!gatePassed) { send({ error: error.message || "Internal Server Error" }); return res.end(); }
+    sendHoldingMessage(send, employee);
     return res.end();
   }
 });

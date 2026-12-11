@@ -27,6 +27,17 @@ export interface ResearchStep {
   result?: string;
 }
 
+/**
+ * Karyawan AI Quranica yang menangani pertanyaan (dipilih frontend secara
+ * bergiliran, dikirim sebagai `employeeId`, dan dikembalikan backend pada
+ * SSE `connected`/`done` serta payload penahan `holding`).
+ */
+export interface QuranicaEmployee {
+  id: string;
+  name: string;
+  role: string;
+}
+
 export interface ResearchTask {
   id: string;
   topic: string;
@@ -220,12 +231,13 @@ export class QuranicaApiClient {
     messages: { role: string; content: string }[],
     mode: 'tafsir' | 'master' | 'maqashid' | 'genz' | 'deep_research' = 'tafsir',
     userTier?: string,
-    model: string = 'gemini-3.8-flash'
-  ): Promise<{ reply: string; usedModel?: string; videos?: YouTubeVideo[]; webResults?: WebResult[]; archiveResults?: CrossCheckResult[]; turathResults?: CrossCheckResult[]; scholarResults?: CrossCheckResult[]; scopusResults?: CrossCheckResult[] }> {
+    model: string = 'gemini-3.8-flash',
+    employeeId?: string
+  ): Promise<{ reply: string; usedModel?: string; employee?: QuranicaEmployee; holding?: boolean; videos?: YouTubeVideo[]; webResults?: WebResult[]; archiveResults?: CrossCheckResult[]; turathResults?: CrossCheckResult[]; scholarResults?: CrossCheckResult[]; scopusResults?: CrossCheckResult[] }> {
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model })
+      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model, employeeId })
     });
     if (!res.ok) {
       const ct = res.headers.get("content-type") || "";
@@ -244,7 +256,7 @@ export class QuranicaApiClient {
     userTier?: string,
     model: string = 'gemini-3.1-flash-lite',
     onChunk?: (chunk: string, activeModel?: string) => void,
-    onDone?: (activeModel?: string) => void,
+    onDone?: (activeModel?: string, employee?: QuranicaEmployee) => void,
     onError?: (errorMsg: string) => void,
     uid?: string,
     onVideos?: (videos: YouTubeVideo[]) => void,
@@ -252,12 +264,16 @@ export class QuranicaApiClient {
     onArchiveResults?: (results: CrossCheckResult[]) => void,
     onTurathResults?: (results: CrossCheckResult[]) => void,
     onScholarResults?: (results: CrossCheckResult[]) => void,
-    onScopusResults?: (results: CrossCheckResult[]) => void
+    onScopusResults?: (results: CrossCheckResult[]) => void,
+    employeeId?: string,
+    onEmployee?: (employee: QuranicaEmployee) => void,
+    onHolding?: (holdingText: string, employee?: QuranicaEmployee) => void,
+    onReset?: () => void
   ): Promise<string> {
     const res = await fetch(`${this.baseUrl}/api/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model, uid })
+      body: JSON.stringify({ messages, mode, userTier: userTier || 'Berbayar', model, uid, employeeId })
     });
 
     if (!res.ok) {
@@ -276,14 +292,88 @@ export class QuranicaApiClient {
     const decoder = new TextDecoder("utf-8");
     let accumulatedText = "";
     let detectedModel = model;
+    let detectedEmployee: QuranicaEmployee | undefined;
     let buffer = "";
     let isDoneDispatched = false;
 
     const dispatchDone = (m?: string) => {
       if (!isDoneDispatched) {
         isDoneDispatched = true;
-        onDone?.(m || detectedModel);
+        onDone?.(m || detectedModel, detectedEmployee);
       }
+    };
+
+    const processPayload = (payload: any) => {
+      if (payload.employee && typeof payload.employee === "object") {
+        detectedEmployee = payload.employee as QuranicaEmployee;
+        onEmployee?.(detectedEmployee);
+      }
+      if (payload.model) detectedModel = payload.model;
+      if (payload.reset) {
+        // Provider sebelumnya gagal setelah teks parsial: buang teks parsial
+        // sebelum jawaban provider cadangan masuk.
+        accumulatedText = "";
+        onReset?.();
+        return;
+      }
+      if (payload.holding) {
+        // Jawaban penahan dari karyawan: MENGGANTI teks parsial yang sudah
+        // ter-stream, bukan error dan bukan append biasa.
+        const holdingText = payload.chunk !== undefined ? payload.chunk : payload.text;
+        if (typeof holdingText === "string" && holdingText) {
+          accumulatedText = holdingText;
+          // Pemanggil lama tanpa onHolding tetap menerima pesan penahan
+          // sebagai jawaban biasa lewat onChunk.
+          if (onHolding) onHolding(holdingText, detectedEmployee);
+          else onChunk?.(holdingText, detectedModel);
+        }
+        if (payload.done) dispatchDone(detectedModel);
+        return;
+      }
+      if (payload.error) {
+        onError?.(payload.error);
+        throw new Error(payload.error);
+      }
+      if (Array.isArray(payload.videos) && payload.videos.length > 0) {
+        onVideos?.(payload.videos);
+      }
+      if (Array.isArray(payload.webResults) && payload.webResults.length > 0) {
+        onWebResults?.(payload.webResults);
+      }
+      if (Array.isArray(payload.archiveResults) && payload.archiveResults.length > 0) {
+        onArchiveResults?.(payload.archiveResults);
+      }
+      if (Array.isArray(payload.turathResults) && payload.turathResults.length > 0) {
+        onTurathResults?.(payload.turathResults);
+      }
+      if (Array.isArray(payload.scholarResults) && payload.scholarResults.length > 0) {
+        onScholarResults?.(payload.scholarResults);
+      }
+      if (Array.isArray(payload.scopusResults) && payload.scopusResults.length > 0) {
+        onScopusResults?.(payload.scopusResults);
+      }
+      const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
+      if (chunkText) {
+        accumulatedText += chunkText;
+        onChunk?.(chunkText, detectedModel);
+      }
+      if (payload.done) {
+        dispatchDone(detectedModel);
+      }
+    };
+
+    const processLine = (line: string) => {
+      const trimmed = line.trim();
+      if (!trimmed.startsWith("data:")) return;
+      const rawJson = trimmed.slice(5).trim();
+      if (!rawJson) return;
+      let payload: any;
+      try {
+        payload = JSON.parse(rawJson);
+      } catch {
+        return; // frame tak lengkap/bukan JSON: abaikan
+      }
+      processPayload(payload);
     };
 
     try {
@@ -297,98 +387,13 @@ export class QuranicaApiClient {
         buffer = lines.pop() || "";
 
         for (const line of lines) {
-          const trimmed = line.trim();
-          if (trimmed.startsWith("data:")) {
-            const rawJson = trimmed.slice(5).trim();
-            if (!rawJson) continue;
-            try {
-              const payload = JSON.parse(rawJson);
-              if (payload.error) {
-                onError?.(payload.error);
-                throw new Error(payload.error);
-              }
-              if (payload.connected) {
-                // Stream connection handshake established
-                if (payload.model) detectedModel = payload.model;
-              }
-              if (Array.isArray(payload.videos) && payload.videos.length > 0) {
-                onVideos?.(payload.videos);
-              }
-              if (Array.isArray(payload.webResults) && payload.webResults.length > 0) {
-                onWebResults?.(payload.webResults);
-              }
-              if (Array.isArray(payload.archiveResults) && payload.archiveResults.length > 0) {
-                onArchiveResults?.(payload.archiveResults);
-              }
-              if (Array.isArray(payload.turathResults) && payload.turathResults.length > 0) {
-                onTurathResults?.(payload.turathResults);
-              }
-              if (Array.isArray(payload.scholarResults) && payload.scholarResults.length > 0) {
-                onScholarResults?.(payload.scholarResults);
-              }
-              if (Array.isArray(payload.scopusResults) && payload.scopusResults.length > 0) {
-                onScopusResults?.(payload.scopusResults);
-              }
-              const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
-              if (chunkText) {
-                accumulatedText += chunkText;
-                if (payload.model) detectedModel = payload.model;
-                onChunk?.(chunkText, detectedModel);
-              }
-              if (payload.done) {
-                if (payload.model) detectedModel = payload.model;
-                dispatchDone(detectedModel);
-              }
-            } catch (parseErr: any) {
-              if (parseErr.message && !parseErr.message.includes("JSON")) {
-                throw parseErr;
-              }
-            }
-          }
+          processLine(line);
         }
       }
 
       // Pastikan sisa buffer terakhir jika ada diproses
       if (buffer.trim()) {
-        const trimmed = buffer.trim();
-        if (trimmed.startsWith("data:")) {
-          const rawJson = trimmed.slice(5).trim();
-          if (rawJson) {
-            try {
-              const payload = JSON.parse(rawJson);
-              if (Array.isArray(payload.videos) && payload.videos.length > 0) {
-                onVideos?.(payload.videos);
-              }
-              if (Array.isArray(payload.webResults) && payload.webResults.length > 0) {
-                onWebResults?.(payload.webResults);
-              }
-              if (Array.isArray(payload.archiveResults) && payload.archiveResults.length > 0) {
-                onArchiveResults?.(payload.archiveResults);
-              }
-              if (Array.isArray(payload.turathResults) && payload.turathResults.length > 0) {
-                onTurathResults?.(payload.turathResults);
-              }
-              if (Array.isArray(payload.scholarResults) && payload.scholarResults.length > 0) {
-                onScholarResults?.(payload.scholarResults);
-              }
-              if (Array.isArray(payload.scopusResults) && payload.scopusResults.length > 0) {
-                onScopusResults?.(payload.scopusResults);
-              }
-              const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
-              if (chunkText) {
-                accumulatedText += chunkText;
-                if (payload.model) detectedModel = payload.model;
-                onChunk?.(chunkText, detectedModel);
-              }
-              if (payload.done) {
-                if (payload.model) detectedModel = payload.model;
-                dispatchDone(detectedModel);
-              }
-            } catch {
-              // Abaikan sisa buffer tak lengkap
-            }
-          }
-        }
+        processLine(buffer);
       }
     } finally {
       reader.releaseLock();

@@ -6,9 +6,58 @@ import {
   Clock, Database, ArrowRight, ExternalLink, Award, Compass, Search, CheckCircle2
 } from 'lucide-react';
 import Markdown from 'react-markdown';
-import { apiClient, type ResearchTask } from '../services/apiClient';
+import { apiClient, type ResearchTask, type QuranicaEmployee } from '../services/apiClient';
 import { exportDocumentToPdf } from '../utils/pdfExport';
 import PaymentGatewayModal from './PaymentGatewayModal';
+
+// Karyawan AI Quranica ADHD and AI Developer. Inc. yang menangani Tanya
+// Jawab Tafsir secara bergiliran untuk setiap pertanyaan baru.
+const QURANICA_EMPLOYEES: QuranicaEmployee[] = [
+  { id: 'radinka', name: 'Radinka', role: "Verifikasi Al-Qur'an & Tafsir" },
+  { id: 'abdah', name: 'Abdah', role: 'QC Tafsir' },
+  { id: 'naufal', name: 'Naufal', role: 'QC Tafsir' },
+  { id: 'ridwan', name: 'Ridwan', role: 'Penulis Artikel' }
+];
+
+const EMPLOYEE_COUNTER_KEY = 'quranica-tafsir-employee-counter';
+let fallbackEmployeeCounter = 0;
+
+// Ambil karyawan berikutnya secara bergiliran (counter di localStorage,
+// fallback counter sesi bila localStorage tidak tersedia/gagal).
+function pickNextEmployee(): QuranicaEmployee {
+  try {
+    const parsed = parseInt(window.localStorage.getItem(EMPLOYEE_COUNTER_KEY) || '', 10);
+    const counter = Number.isFinite(parsed) && parsed >= 0 ? parsed : fallbackEmployeeCounter;
+    const employee = QURANICA_EMPLOYEES[counter % QURANICA_EMPLOYEES.length];
+    window.localStorage.setItem(EMPLOYEE_COUNTER_KEY, String(counter + 1));
+    fallbackEmployeeCounter = counter + 1;
+    return employee;
+  } catch {
+    const employee = QURANICA_EMPLOYEES[fallbackEmployeeCounter % QURANICA_EMPLOYEES.length];
+    fallbackEmployeeCounter += 1;
+    return employee;
+  }
+}
+
+// Pesan penahan bila jawaban belum bisa diberikan (kegagalan non-gerbang).
+function holdingMessage(employee: QuranicaEmployee): string {
+  return `Assalamu'alaikum. Mohon tunggu maksimal 5 menit ya — saya, ${employee.name} (${employee.role}), sedang mencarikan dan memverifikasi jawaban untuk pertanyaan ini. Pertanyaan Anda sudah kami terima dan tidak terabaikan; silakan tunggu sebentar, lalu kirim ulang pertanyaan yang sama bila jawaban belum muncul setelah 5 menit.\n\n— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
+}
+
+// Error gerbang kuota/Platinum/Patungan/Premium: tetap banner + modal
+// pembayaran seperti sebelumnya, BUKAN pesan penahan.
+function isGateError(message: string): boolean {
+  const msg = message.toLowerCase();
+  return (
+    msg.includes('10 chat') ||
+    msg.includes('30 chat') ||
+    msg.includes('200 chat') ||
+    msg.includes('patungan') ||
+    msg.includes('platinum') ||
+    msg.includes('premium') ||
+    msg.includes('deep research 5 layer')
+  );
+}
 
 interface TanyaTafsirSectionProps {
   currentUser?: { uid: string; email: string; displayName?: string; tier?: string } | null;
@@ -28,6 +77,9 @@ export default function TanyaTafsirSection({
   const [activeModel, setActiveModel] = useState('gemini-3.1-flash-lite');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isCopied, setIsCopied] = useState(false);
+  const [activeEmployee, setActiveEmployee] = useState<QuranicaEmployee | null>(null);
+  const [isHoldingAnswer, setIsHoldingAnswer] = useState(false);
+  const [showWaitNotice, setShowWaitNotice] = useState(false);
 
   // Quota status state
   const [quota, setQuota] = useState<{
@@ -65,6 +117,17 @@ export default function TanyaTafsirSection({
   useEffect(() => {
     fetchQuotaStatus();
   }, [currentUser]);
+
+  // Indikator menunggu: proses berjalan > 3 detik
+  useEffect(() => {
+    if (!isLoading) {
+      setShowWaitNotice(false);
+      return;
+    }
+    setShowWaitNotice(false);
+    const timer = setTimeout(() => setShowWaitNotice(true), 3000);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   // Deep Research Polling Effect (Fast on-time progressive updates)
   useEffect(() => {
@@ -125,29 +188,36 @@ export default function TanyaTafsirSection({
     setErrorMessage(null);
     setIsLoading(true);
     setStreamingText('');
+    setIsHoldingAnswer(false);
+    setShowWaitNotice(false);
 
     // Smooth scroll seketika ke kartu jawaban agar pengguna langsung melihat respon muncul
     setTimeout(() => {
       answerCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 40);
 
-    // Deep Research permission check if applicable
-    if (modeToUse === 'deep_research') {
-      if (quota && !quota.canDeepResearch && quota.tier !== 'Platinum' && quota.tier !== 'Admin') {
-        setIsLoading(false);
-        setErrorMessage("Fitur Deep Research 5 Layer memerlukan akun Platinum (Patungan Penelitian 50K). Silakan dukung patungan penelitian untuk mengaktifkannya.");
-        setPaymentDefaultTier('Platinum');
-        setShowPaymentModal(true);
-        return;
-      }
+    // Deep Research permission check if applicable. Gerbang dicek SEBELUM
+    // memilih karyawan agar giliran tidak terkonsumsi bila langsung kena gerbang.
+    if (modeToUse === 'deep_research' && quota && !quota.canDeepResearch && quota.tier !== 'Platinum' && quota.tier !== 'Admin') {
+      setIsLoading(false);
+      setErrorMessage("Fitur Deep Research 5 Layer memerlukan akun Platinum (Patungan Penelitian 50K). Silakan dukung patungan penelitian untuk mengaktifkannya.");
+      setPaymentDefaultTier('Platinum');
+      setShowPaymentModal(true);
+      return;
+    }
 
+    // Pertanyaan baru: pilih karyawan AI secara bergiliran
+    let currentEmployee = pickNextEmployee();
+    setActiveEmployee(currentEmployee);
+
+    if (modeToUse === 'deep_research') {
       setResearchTask({
         id: 'realtime-stream',
         topic: promptToUse,
         status: 'running',
         progress: 10,
-        currentStage: 'Memulai Deep Research 5 Layer: Menginventarisasi Kitab Turats & Tafsir Ahkam...',
-        logs: ['Menginisialisasi Dewan Pakar Fiqh Muqaran...'],
+        currentStage: `${currentEmployee.name} (${currentEmployee.role}) memulai Deep Research 5 Layer: Menginventarisasi Kitab Turats & Tafsir Ahkam...`,
+        logs: [`${currentEmployee.name} menginisialisasi Dewan Pakar Fiqh Muqaran...`],
         steps: [
           { name: "Layer 1: Inventarisasi Kitab & Sumber Turats", status: "running", detail: "Mengkatalogkan Tafsir Ahkam & Kutub 4 Mazhab..." },
           { name: "Layer 2: Verifikasi & Takhrij Sumber", status: "pending", detail: "Uji otentisitas nash & kritik sanad..." },
@@ -159,6 +229,58 @@ export default function TanyaTafsirSection({
       });
     }
 
+    let accumulated = '';
+    let receivedText = false;
+    let holdingReceived = false;
+    let errorHandled = false;
+
+    // Jawaban penahan karyawan: mengganti isi jawaban (termasuk teks parsial)
+    const applyHolding = (holdingText?: string, employee?: QuranicaEmployee) => {
+      const emp = employee || currentEmployee;
+      currentEmployee = emp;
+      setActiveEmployee(emp);
+      const text = holdingText || holdingMessage(emp);
+      accumulated = text;
+      holdingReceived = true;
+      setIsHoldingAnswer(true);
+      setStreamingText(text);
+      if (modeToUse === 'deep_research') {
+        setResearchTask(rt => rt ? {
+          ...rt,
+          status: 'failed',
+          currentStage: `${emp.name} sedang mencarikan jawaban. Mohon tunggu maksimal 5 menit ya — pertanyaan Anda sudah diterima dan tidak terabaikan.`,
+          steps: rt.steps.map(st => st.status === 'running' ? { ...st, status: 'pending' as const } : st),
+          result: text
+        } : null);
+      }
+    };
+
+    const handleStreamError = (errorMsg: string) => {
+      if (errorHandled) return;
+      errorHandled = true;
+      setIsLoading(false);
+      fetchQuotaStatus();
+      if (holdingReceived) return; // jawaban penahan sudah tampil
+      if (isGateError(errorMsg)) {
+        // Gerbang kuota/Platinum/Patungan/Premium: banner + modal seperti semula
+        setErrorMessage(errorMsg);
+        const lower = errorMsg.toLowerCase();
+        setPaymentDefaultTier(lower.includes('platinum') || lower.includes('50k') || modeToUse === 'deep_research' ? 'Platinum' : 'Premium');
+        setShowPaymentModal(true);
+        if (modeToUse === 'deep_research') {
+          setResearchTask(rt => rt ? {
+            ...rt,
+            status: 'failed',
+            currentStage: errorMsg,
+            steps: rt.steps.map(st => st.status === 'running' ? { ...st, status: 'pending' as const } : st)
+          } : null);
+        }
+      } else {
+        // Kegagalan lain (network/provider/timeout): pesan penahan karyawan
+        applyHolding();
+      }
+    };
+
     // REAL-TIME STREAMING UNTUK SEMUA MODE (Tafsir, Master Hadits, Maqashid, Gen Z, Deep Research)
     try {
       const messages = [{ role: 'user', content: promptToUse }];
@@ -168,36 +290,47 @@ export default function TanyaTafsirSection({
         quota?.tier || 'Reguler',
         'gemini-3.1-flash-lite',
         (chunk, detectedModel) => {
-          setStreamingText(prev => {
-            const next = prev + chunk;
-            if (modeToUse === 'deep_research') {
-              const currentLvl = next.includes("Layer 5") ? 5 : next.includes("Layer 4") ? 4 : next.includes("Layer 3") ? 3 : next.includes("Layer 2") ? 2 : 1;
-              setResearchTask(rt => {
-                if (!rt) return null;
-                return {
-                  ...rt,
-                  progress: currentLvl * 20,
-                  currentStage: `Layer ${currentLvl}/5: Menulis analisis mendalam...`,
-                  steps: rt.steps.map((st, idx) => ({
-                    ...st,
-                    status: idx + 1 < currentLvl ? 'completed' : idx + 1 === currentLvl ? 'running' : 'pending'
-                  })),
-                  result: next
-                };
-              });
-            }
-            return next;
-          });
+          if (holdingReceived) {
+            // Teks jawaban asli tiba setelah penahan: ganti pesan penahan
+            holdingReceived = false;
+            setIsHoldingAnswer(false);
+            accumulated = '';
+          }
+          receivedText = true;
+          accumulated += chunk;
+          setStreamingText(accumulated);
+          if (modeToUse === 'deep_research') {
+            const next = accumulated;
+            const currentLvl = next.includes("Layer 5") ? 5 : next.includes("Layer 4") ? 4 : next.includes("Layer 3") ? 3 : next.includes("Layer 2") ? 2 : 1;
+            setResearchTask(rt => {
+              if (!rt) return null;
+              return {
+                ...rt,
+                status: 'running',
+                progress: currentLvl * 20,
+                currentStage: `Layer ${currentLvl}/5: ${currentEmployee.name} menulis analisis mendalam...`,
+                steps: rt.steps.map((st, idx) => ({
+                  ...st,
+                  status: idx + 1 < currentLvl ? 'completed' : idx + 1 === currentLvl ? 'running' : 'pending'
+                })),
+                result: next
+              };
+            });
+          }
           if (detectedModel) setActiveModel(detectedModel);
           // Auto scroll realtime to latest streamed text
           if (answerScrollRef.current) {
             answerScrollRef.current.scrollTop = answerScrollRef.current.scrollHeight;
           }
         },
-        (detectedModel) => {
+        (detectedModel, employee) => {
           setIsLoading(false);
           if (detectedModel) setActiveModel(detectedModel);
-          if (modeToUse === 'deep_research') {
+          if (employee) {
+            currentEmployee = employee;
+            setActiveEmployee(employee);
+          }
+          if (modeToUse === 'deep_research' && !holdingReceived) {
             setResearchTask(rt => rt ? {
               ...rt,
               status: 'completed',
@@ -209,27 +342,83 @@ export default function TanyaTafsirSection({
           fetchQuotaStatus(); // update quota count after chat completion
         },
         (errorMsg) => {
-          setIsLoading(false);
-          setErrorMessage(errorMsg);
-          fetchQuotaStatus();
-          if (errorMsg.includes("10 chat") || errorMsg.includes("30 chat") || errorMsg.includes("200 chat") || errorMsg.includes("Patungan")) {
-            setShowPaymentModal(true);
-          }
+          handleStreamError(errorMsg);
         },
-        currentUser?.uid
+        currentUser?.uid,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        currentEmployee.id,
+        (employee) => {
+          currentEmployee = employee;
+          setActiveEmployee(employee);
+        },
+        (holdingText, employee) => {
+          applyHolding(holdingText, employee);
+        },
+        () => {
+          accumulated = '';
+          receivedText = false;
+          setStreamingText('');
+          if (modeToUse === 'deep_research') {
+            setResearchTask(rt => rt ? { ...rt, status: 'running', result: '' } : null);
+          }
+        }
       );
+      // Stream selesai tanpa teks jawaban: pesan penahan karyawan
+      if (!receivedText && !holdingReceived && !errorHandled) {
+        applyHolding();
+        setIsLoading(false);
+      }
     } catch (err: any) {
-      setIsLoading(false);
-      setErrorMessage(err.message || "Gagal memproses tanya tafsir.");
-      fetchQuotaStatus();
+      handleStreamError(err.message || "Gagal memproses tanya tafsir.");
     }
   };
 
   const handleContinueExplanation = async () => {
     if (isLoading || !streamingText) return;
     const promptContinuation = "Lanjutkan penjelasan tadi persis dari kalimat terakhir, selesaikan hingga tuntas sampai kesimpulan penutup tanpa mengulang yang sudah ditulis sebelumnya.";
+    // Perdalam/Lanjutkan memakai karyawan yang sama, tidak bergilir
+    let currentEmployee = activeEmployee || QURANICA_EMPLOYEES[0];
+    if (!activeEmployee) setActiveEmployee(currentEmployee);
+    let accumulated = streamingText;
+    let receivedText = false;
+    let holdingReceived = false;
+    let errorHandled = false;
     setIsLoading(true);
     setErrorMessage(null);
+
+    // Kegagalan non-gerbang: jawaban lama dipertahankan, pesan penahan
+    // ditambahkan setelahnya
+    const applyHoldingAppend = (holdingText?: string, employee?: QuranicaEmployee) => {
+      const emp = employee || currentEmployee;
+      currentEmployee = emp;
+      setActiveEmployee(emp);
+      holdingReceived = true;
+      setIsHoldingAnswer(true);
+      accumulated = `${accumulated}\n\n${holdingText || holdingMessage(emp)}`;
+      setStreamingText(accumulated);
+    };
+
+    const handleStreamError = (errorMsg: string) => {
+      if (errorHandled) return;
+      errorHandled = true;
+      setIsLoading(false);
+      fetchQuotaStatus();
+      if (holdingReceived) return; // pesan penahan sudah ditambahkan
+      if (isGateError(errorMsg)) {
+        setErrorMessage(errorMsg);
+        const lower = errorMsg.toLowerCase();
+        setPaymentDefaultTier(lower.includes('platinum') || lower.includes('50k') || qaMode === 'deep_research' ? 'Platinum' : 'Premium');
+        setShowPaymentModal(true);
+      } else {
+        applyHoldingAppend();
+      }
+    };
+
     try {
       const messages = [
         { role: 'user', content: queryInput || "Kajian Tafsir & Fiqh" },
@@ -242,26 +431,55 @@ export default function TanyaTafsirSection({
         quota?.tier || 'Reguler',
         'gemini-3.1-flash-lite',
         (chunk, detectedModel) => {
-          setStreamingText(prev => prev + chunk);
+          receivedText = true;
+          setIsHoldingAnswer(false);
+          accumulated += chunk;
+          setStreamingText(accumulated);
           if (detectedModel) setActiveModel(detectedModel);
           if (answerScrollRef.current) {
             answerScrollRef.current.scrollTop = answerScrollRef.current.scrollHeight;
           }
         },
-        (detectedModel) => {
+        (detectedModel, employee) => {
           setIsLoading(false);
           if (detectedModel) setActiveModel(detectedModel);
+          if (employee) {
+            currentEmployee = employee;
+            setActiveEmployee(employee);
+          }
           fetchQuotaStatus();
         },
         (errorMsg) => {
-          setIsLoading(false);
-          setErrorMessage(errorMsg);
+          handleStreamError(errorMsg);
         },
-        currentUser?.uid
+        currentUser?.uid,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        currentEmployee.id,
+        (employee) => {
+          currentEmployee = employee;
+          setActiveEmployee(employee);
+        },
+        (holdingText, employee) => {
+          applyHoldingAppend(holdingText, employee);
+        },
+        () => {
+          accumulated = streamingText;
+          receivedText = false;
+          setStreamingText(accumulated);
+        }
       );
+      // Stream selesai tanpa teks lanjutan: pesan penahan setelah jawaban lama
+      if (!receivedText && !holdingReceived && !errorHandled) {
+        applyHoldingAppend();
+        setIsLoading(false);
+      }
     } catch (err: any) {
-      setIsLoading(false);
-      setErrorMessage(err.message || "Gagal melanjutkan kajian.");
+      handleStreamError(err.message || "Gagal melanjutkan kajian.");
     }
   };
 
@@ -274,7 +492,9 @@ export default function TanyaTafsirSection({
       topic: queryInput || researchTask?.topic || "Kajian Fiqh & Tafsir Ahkam",
       content: textToExport,
       mode: qaMode === 'deep_research' ? "Deep Research 5 Layer" : `Mode ${qaMode.toUpperCase()}`,
-      author: currentUser?.displayName || "Peneliti Quranica AI Studio",
+      author: activeEmployee
+        ? `${activeEmployee.name} — ${activeEmployee.role} (karyawan AI Quranica)`
+        : currentUser?.displayName || "Peneliti Quranica AI Studio",
       tier: quota?.tier
     });
   };
@@ -686,6 +906,11 @@ export default function TanyaTafsirSection({
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                             <span>Real-Time Streaming Aktif</span>
                           </span>
+                        ) : isHoldingAnswer ? (
+                          <span className="text-[10px] text-amber-300 bg-amber-950/70 border border-amber-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 font-semibold">
+                            <Clock size={12} />
+                            <span>Mohon tunggu — {activeEmployee?.name} sedang mencarikan jawaban</span>
+                          </span>
                         ) : (
                           <span className="text-[10px] text-emerald-400 bg-emerald-950/70 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 font-semibold">
                             <CheckCircle2 size={12} />
@@ -693,8 +918,13 @@ export default function TanyaTafsirSection({
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
-                        Model: <strong className="text-emerald-400">{activeModel}</strong> · Terverifikasi Kitab Turats Mu'tabar
+                      {activeEmployee && (
+                        <div className="text-xs font-semibold text-emerald-300">
+                          {activeEmployee.name} — {activeEmployee.role} (karyawan AI Quranica)
+                        </div>
+                      )}
+                      <div className="text-[10px] text-slate-500 font-mono">
+                        Model: <strong className="text-slate-400">{activeModel}</strong> · Terverifikasi Kitab Turats Mu'tabar
                       </div>
                     </div>
                   </div>
@@ -753,6 +983,11 @@ export default function TanyaTafsirSection({
                       {isLoading && qaMode !== 'deep_research' && (
                         <span className="inline-block w-2.5 h-4.5 bg-emerald-400 ml-1 animate-pulse align-middle shadow-md shadow-emerald-400/50 rounded-sm" />
                       )}
+                      {isLoading && showWaitNotice && activeEmployee && (
+                        <p className="text-xs text-amber-300 font-medium bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mt-4">
+                          {activeEmployee.name} sedang mencarikan jawaban. Mohon tunggu maksimal 5 menit ya — pertanyaan Anda sudah diterima dan tidak terabaikan.
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <div className="py-8 px-4 rounded-xl bg-slate-900/60 border border-emerald-500/25 flex flex-col items-center justify-center text-center space-y-3">
@@ -761,6 +996,16 @@ export default function TanyaTafsirSection({
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                         <span className="text-xs font-bold font-mono tracking-wider">REAL-TIME STREAMING TERHUBUNG</span>
                       </div>
+                      {activeEmployee && (
+                        <p className="text-xs text-emerald-300 font-semibold max-w-md leading-relaxed">
+                          {activeEmployee.name} ({activeEmployee.role}) sedang bekerja mencarikan jawaban untuk Anda...
+                        </p>
+                      )}
+                      {showWaitNotice && activeEmployee && (
+                        <p className="text-xs text-amber-300 font-medium max-w-md leading-relaxed bg-amber-950/40 border border-amber-500/30 rounded-xl px-3.5 py-2.5">
+                          {activeEmployee.name} sedang mencarikan jawaban. Mohon tunggu maksimal 5 menit ya — pertanyaan Anda sudah diterima dan tidak terabaikan.
+                        </p>
+                      )}
                       <p className="text-xs text-slate-300 font-medium max-w-md leading-relaxed">
                         {qaMode === 'deep_research' 
                           ? 'Dewan Pakar sedang menginventarisasi literatur Turats & menjalankan riset 5 layer...'
@@ -783,7 +1028,9 @@ export default function TanyaTafsirSection({
                 {/* Footer Note */}
                 <div className="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between text-[11px] text-slate-500 gap-2">
                   <span>
-                    Dihasilkan secara presisi berdasarkan khazanah Turats Islam & Tafsir Ayat Ahkam 4 Mazhab.
+                    {activeEmployee
+                      ? `Dijawab oleh ${activeEmployee.name} — ${activeEmployee.role} (karyawan AI Quranica), Quranica ADHD and AI Developer. Inc.`
+                      : 'Dihasilkan secara presisi berdasarkan khazanah Turats Islam & Tafsir Ayat Ahkam 4 Mazhab.'}
                   </span>
                   <a
                     href="https://drive.google.com/drive/folders/1WI-NCISZe9K2DKb6vFrJrUZXRdIuUgq"
