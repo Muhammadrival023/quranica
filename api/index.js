@@ -169,6 +169,114 @@ try {
 
 // ===== HEALTH =====
 app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
+// ===== E-COURSE: BATAS 3 DEVICE PER KODE AKSES =====
+// Halaman e-course (statis, domain lain) mengirim hash SHA-256 kode akses +
+// sidik device acak dari localStorage peramban pembeli. Server mencatat
+// device per kode di Redis (Upstash/Vercel KV REST): device ke-1..3 diterima,
+// device ke-4 ditolak. Device yang sama membuka lagi tidak menambah hitungan.
+//
+// Penyimpanan persisten WAJIB dikonfigurasi lewat variabel lingkungan:
+//   KV_REST_API_URL + KV_REST_API_TOKEN
+//   (atau UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
+// Tanpa itu endpoint menjawab 503 storage_belum_dikonfigurasi — batas device
+// TIDAK ditegakkan dan tidak pura-pura ditegakkan. Firebase proyek ini hanya
+// Auth; database Firestore-nya belum dibuat, jadi tidak dipakai di sini.
+// Reset device oleh admin butuh ECOURSE_ADMIN_KEY (header x-admin-key).
+const ECOURSE_MAX_DEVICES = 3;
+function ecourseRedisConfig() {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+  return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
+}
+async function ecourseRedis(command) {
+  const cfg = ecourseRedisConfig();
+  const r = await fetch(cfg.url, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + cfg.token, "Content-Type": "application/json" },
+    body: JSON.stringify(command),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) throw new Error("Redis: " + (data.error || r.status));
+  return data.result;
+}
+function ecourseCors(req, res, next) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-key");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  next();
+}
+function ecourseValidHash(v) { return typeof v === "string" && /^[a-f0-9]{64}$/.test(v); }
+function ecourseValidDevice(v) { return typeof v === "string" && /^[A-Za-z0-9_-]{8,128}$/.test(v); }
+function ecourseStorageMissing(res) {
+  return res.status(503).json({
+    ok: false,
+    error: "storage_belum_dikonfigurasi",
+    message: "Pencatat perangkat belum aktif. Hubungi admin WhatsApp 083181642708.",
+  });
+}
+// Atomik: terima bila device sudah tercatat atau slot masih ada.
+const ECOURSE_DEVICE_LUA = [
+  "if redis.call('SISMEMBER', KEYS[1], ARGV[1]) == 1 then",
+  "  return {1, redis.call('SCARD', KEYS[1])}",
+  "end",
+  "local n = redis.call('SCARD', KEYS[1])",
+  "if n < tonumber(ARGV[2]) then",
+  "  redis.call('SADD', KEYS[1], ARGV[1])",
+  "  return {1, n + 1}",
+  "end",
+  "return {0, n}",
+].join("\n");
+app.options("/api/ecourse/device", ecourseCors);
+app.post("/api/ecourse/device", ecourseCors, async (req, res) => {
+  const { codeHash, deviceId } = req.body || {};
+  if (!ecourseValidHash(codeHash) || !ecourseValidDevice(deviceId)) {
+    return res.status(400).json({ ok: false, error: "permintaan_tidak_valid", message: "Kode akses atau perangkat tidak valid." });
+  }
+  if (!ecourseRedisConfig()) return ecourseStorageMissing(res);
+  try {
+    const result = await ecourseRedis(["EVAL", ECOURSE_DEVICE_LUA, "1", "ecourse:devices:" + codeHash, deviceId, String(ECOURSE_MAX_DEVICES)]);
+    const accepted = Array.isArray(result) && Number(result[0]) === 1;
+    const devices = Array.isArray(result) ? Number(result[1]) : ECOURSE_MAX_DEVICES;
+    if (!accepted) {
+      return res.status(403).json({
+        ok: false,
+        error: "batas_device",
+        message: "Kode akses ini sudah dipakai di 3 perangkat. Hubungi admin WhatsApp 083181642708 bila ini perangkat Anda.",
+        devices,
+        maxDevices: ECOURSE_MAX_DEVICES,
+      });
+    }
+    return res.json({ ok: true, devices, maxDevices: ECOURSE_MAX_DEVICES });
+  } catch (e) {
+    console.error("ecourse device:", e.message);
+    return res.status(502).json({ ok: false, error: "pencatat_perangkat_gagal", message: "Pencatat perangkat sedang bermasalah. Coba lagi, atau hubungi admin WhatsApp 083181642708." });
+  }
+});
+app.options("/api/ecourse/device/reset", ecourseCors);
+app.post("/api/ecourse/device/reset", ecourseCors, async (req, res) => {
+  const adminKey = process.env.ECOURSE_ADMIN_KEY || "";
+  if (!adminKey) return ecourseStorageMissing(res);
+  const given = String(req.get("x-admin-key") || "");
+  const crypto = require("crypto");
+  const a = Buffer.from(given), b = Buffer.from(adminKey);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ ok: false, error: "kunci_admin_salah", message: "Kunci admin tidak valid." });
+  }
+  const { codeHash } = req.body || {};
+  if (!ecourseValidHash(codeHash)) {
+    return res.status(400).json({ ok: false, error: "permintaan_tidak_valid", message: "Hash kode tidak valid." });
+  }
+  if (!ecourseRedisConfig()) return ecourseStorageMissing(res);
+  try {
+    await ecourseRedis(["DEL", "ecourse:devices:" + codeHash]);
+    return res.json({ ok: true, message: "Daftar perangkat kode ini sudah direset." });
+  } catch (e) {
+    console.error("ecourse device reset:", e.message);
+    return res.status(502).json({ ok: false, error: "pencatat_perangkat_gagal", message: "Reset perangkat gagal. Coba lagi." });
+  }
+});
+
 
 // ===== USERS =====
 app.post("/api/users/profile", (req, res) => {
