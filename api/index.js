@@ -633,7 +633,7 @@ app.post("/api/library/ai-search", async (req, res) => {
     const final = await ensureMinimumWords({
       reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
       requestedModel: undefined, systemInstruction, slimInstruction: systemInstruction,
-      stream: useStream, makeExtensionOnChunk, deadlineAt,
+      stream: useStream, makeExtensionOnChunk, onExtensionStart: () => tailGuard.startExtension(), deadlineAt,
     });
 
     if (useStream) {
@@ -1641,6 +1641,11 @@ function buildHoldingMessage(employee) {
   return `Assalamu'alaikum. Mohon bersabar dan tunggu paling lama 10 menit ya — saya, ${employee.name} (${employee.role}), sedang mencarikan dan memverifikasi jawaban untuk pertanyaan ini. Pertanyaan Anda sudah kami terima dan tidak terabaikan; silakan tunggu sebentar, lalu kirim ulang pertanyaan yang sama bila jawaban belum muncul setelah 10 menit.\n\n— ${employee.name}, ${employee.role} (karyawan AI Quranica)`;
 }
 const MIN_ANSWER_WORDS = 1000;
+// Target penegakan dihitung pada BADAN jawaban (di luar Daftar Pustaka dan
+// tanda tangan) dengan margin aman di atas minimum pemilik: verifikasi live
+// menunjukkan jawaban bisa lolos 1.000 kata hanya karena Daftar Pustaka ikut
+// dihitung, padahal badannya baru ±885–970 kata.
+const TARGET_BODY_WORDS = 1150;
 function withEmployeePersona(systemInstruction, employee) {
   const rosterEntry = QURANICA_EMPLOYEES.find(e => e.id === employee.id) || {};
   return systemInstruction
@@ -1648,8 +1653,9 @@ function withEmployeePersona(systemInstruction, employee) {
     + `Anda menjawab sebagai ${employee.name}, ${employee.role}, karyawan AI Quranica di Quranica ADHD and AI Developer. Inc. Suara Anda sesuai jabatan: ${rosterEntry.voice || "membantu dengan teliti dan jelas"}.\n`
     + "Jujurlah bahwa Anda karyawan AI Quranica; bila ditanya identitas, nyatakan itu dengan jelas dan jangan mengaku manusia atau mengklaim pengalaman manusia.\n"
     + "Persona ini TIDAK mengubah aturan format apa pun di atas (bila ada aturan IMRAD, bodynote, dalil verbatim, takhrij, Daftar Pustaka, dan Wallahu A'lam di atas, semuanya tetap berlaku persis).\n"
-    + "KEWAJIBAN PANJANG JAWABAN: jawaban Anda WAJIB minimal 1.000 kata berisi substansi — penjelasan yang mendalam, konteks, contoh, dan penerapan/pelajaran praktis — bukan pengulangan, bukan basa-basi, dan bukan daftar kosong. Kembangkan tiap poin sampai tuntas sebelum menutup jawaban. DILARANG mengarang dalil, kutipan, atau referensi demi mencapai panjang; bila dalil/referensi tidak bisa diverifikasi dari bahan yang tersedia, perdalam penjelasan, konteks, contoh, dan penerapan tanpa mengarang sumber.\n"
-    + "ANGGARAN PANJANG & PENUTUP UTUH: targetkan total jawaban sekitar 1.100–1.400 kata dan SELESAIKAN seluruh struktur jawaban di dalam target itu — termasuk Kesimpulan, Wallahu A'lam (bila format mewajibkannya), dan Daftar Pustaka yang ringkas. Bila instruksi format di atas menyebut target lebih panjang, utamakan penutup yang utuh dalam anggaran ini daripada jawaban lebih panjang yang terpotong. Atur kedalaman tiap bagian sejak awal; jangan membuka seksi/bagian baru yang tidak bisa Anda tuntaskan, dan akhiri jawaban dengan kalimat terakhir yang utuh — jangan berhenti di tengah kalimat, tengah kata, atau tengah entri Daftar Pustaka.\n"
+    + "KEWAJIBAN PANJANG JAWABAN: BADAN jawaban Anda (seluruh pembahasan SEBELUM Daftar Pustaka) WAJIB minimal 1.150 kata berisi substansi — penjelasan yang mendalam, konteks, contoh, dan penerapan/pelajaran praktis — bukan pengulangan, bukan basa-basi, dan bukan daftar kosong. Daftar Pustaka tidak dihitung sebagai badan, jadi jangan mengandalkan panjang daftar rujukan untuk memenuhi kewajiban ini. Kembangkan tiap poin sampai tuntas sebelum menutup jawaban. DILARANG mengarang dalil, kutipan, atau referensi demi mencapai panjang; bila dalil/referensi tidak bisa diverifikasi dari bahan yang tersedia, perdalam penjelasan, konteks, contoh, dan penerapan tanpa mengarang sumber.\n"
+    + "ANGGARAN PANJANG & PENUTUP UTUH: targetkan total jawaban sekitar 1.250–1.550 kata dan SELESAIKAN seluruh struktur jawaban di dalam target itu — termasuk Kesimpulan, Wallahu A'lam (bila format mewajibkannya), dan Daftar Pustaka yang ringkas. Bila instruksi format di atas menyebut target lebih panjang, utamakan penutup yang utuh dalam anggaran ini daripada jawaban lebih panjang yang terpotong. Atur kedalaman tiap bagian sejak awal; jangan membuka seksi/bagian baru yang tidak bisa Anda tuntaskan, dan akhiri jawaban dengan kalimat terakhir yang utuh — jangan berhenti di tengah kalimat, tengah kata, atau tengah entri Daftar Pustaka.\n"
+    + "INTEGRITAS PEMBUKA & KUTIPAN ARAB: paragraf pembuka WAJIB berakhir dengan kalimat yang utuh, tidak boleh menggantung di tengah kalimat. Kutipan ayat/hadis berbahasa Arab WAJIB utuh — kutip satu ayat penuh persis sebagaimana tertulis, atau potongan yang jelas batasnya dan ditandai elipsis; DILARANG memotong ayat di tengah, mengubah hurufnya, atau menyisipkan glif/karakter asing ke dalam teks Arab. Periksa teks Arab huruf demi huruf sebelum menulisnya; bila Anda tidak yakin persis redaksi Arabnya, jangan mengarang — tulis terjemahannya saja dan sebutkan rujukannya.\n"
     + "JANGAN menulis tanda tangan apa pun di akhir jawaban (jangan menulis baris \"— Nama, Jabatan (karyawan AI Quranica)\"); tanda tangan ditambahkan otomatis oleh sistem sebagai baris terakhir setelah jawaban Anda selesai.";
 }
 function stripEmployeeSignature(text, employee) {
@@ -1665,6 +1671,24 @@ function countAnswerWords(text, employee) {
   const body = employee ? stripEmployeeSignature(text, employee) : String(text || "");
   return body.split(/\s+/).filter(token => /[\p{L}\p{N}]/u.test(token)).length;
 }
+// Pisahkan badan jawaban dari penutup (Daftar Pustaka + Wallahu A'lam
+// sesudahnya). Judul Daftar Pustaka dikenali sebagai baris tersendiri
+// (heading markdown / tebal / berikon), bukan penyebutan di tengah kalimat.
+function splitAnswerClosing(text) {
+  const t = String(text || "");
+  const m = t.match(/(^|\n)[ \t]{0,3}(?:#{1,6}[ \t]*)?(?:📚[ \t]*)?(?:\*\*)?[ \t]*daftar pustaka\b[^\n]{0,60}(?:\n|$)/i);
+  if (!m) return { body: t, closing: "" };
+  const at = m.index + (m[1] ? m[1].length : 0);
+  return { body: t.slice(0, at), closing: t.slice(at) };
+}
+// Kata BADAN saja: di luar Daftar Pustaka, baris Wallahu A'lam penutup, dan
+// tanda tangan. Inilah angka yang ditegakkan terhadap target aman.
+function countBodyWords(text, employee) {
+  const stripped = employee ? stripEmployeeSignature(text, employee) : String(text || "");
+  const { body } = splitAnswerClosing(stripped);
+  const withoutClosingLine = body.replace(/^[ \t]*(?:wallahu a'?lam|والله أعلم)\.?[ \t]*$/gim, "");
+  return withoutClosingLine.split(/\s+/).filter(token => /[\p{L}\p{N}]/u.test(token)).length;
+}
 function missingAnswerClosing(text) {
   const t = String(text || "");
   return {
@@ -1672,8 +1696,8 @@ function missingAnswerClosing(text) {
     wallahuAlam: !/wallahu a'?lam/i.test(t),
   };
 }
-function buildExtensionInstruction(currentWords, currentText, requireClosing) {
-  const needed = Math.max(MIN_ANSWER_WORDS - currentWords, 0);
+function buildExtensionInstruction(currentBodyWords, currentText, requireClosing) {
+  const needed = Math.max(TARGET_BODY_WORDS - currentBodyWords, 0);
   const targetAdditional = needed > 0 ? needed + 150 : 180;
   const missing = requireClosing ? missingAnswerClosing(currentText) : { daftarPustaka: false, wallahuAlam: false };
   const closingInstruction = (missing.daftarPustaka || missing.wallahuAlam)
@@ -1681,10 +1705,13 @@ function buildExtensionInstruction(currentWords, currentText, requireClosing) {
       + (missing.daftarPustaka ? ": akhiri pembahasan dengan Kesimpulan singkat (bila belum ada), lalu bagian \"### 📚 Daftar Pustaka\" berisi hanya rujukan yang benar-benar sudah disitasi/disediakan dalam bahan jawaban (minimal 10 bila format mode ini mensyaratkannya; jangan mengarang judul, penulis, tahun, halaman, atau link)" : "")
       + (missing.wallahuAlam ? ", dan tutup seluruh jawaban dengan baris \"Wallahu A'lam\" setelah Daftar Pustaka" : "")
       + ". "
-    : "";
-  return `Jawaban Anda sebelumnya baru sekitar ${currentWords} kata, padahal wajib minimal 1.000 kata. Lanjutkan dan perdalam jawaban sebelumnya itu SEKARANG dengan tambahan sekitar ${targetAdditional} kata berisi substansi: penjelasan lebih mendalam, konteks, contoh konkret, dan penerapan/pelajaran praktis. `
+    : (requireClosing
+      ? "Daftar Pustaka dan Wallahu A'lam sudah ada di akhir jawaban sebelumnya dan tambahan Anda akan ditempatkan SEBELUM Daftar Pustaka itu; JANGAN menulis ulang Daftar Pustaka, Wallahu A'lam, atau kesimpulan penutup. "
+      : "");
+  return `Badan jawaban Anda sebelumnya baru sekitar ${currentBodyWords} kata (di luar Daftar Pustaka), padahal badan jawaban wajib minimal 1.000 kata dengan target aman ${TARGET_BODY_WORDS} kata. Lanjutkan dan perdalam jawaban sebelumnya itu SEKARANG dengan tambahan sekitar ${targetAdditional} kata badan berisi substansi: penjelasan lebih mendalam, konteks, contoh konkret, dan penerapan/pelajaran praktis. `
     + "JANGAN mengulang jawaban dari awal, jangan menyapa ulang, jangan mengulang pembuka/kesimpulan yang sudah ditulis, dan jangan menulis ulang poin yang sama dengan kata berbeda. "
     + "Mulai langsung dari pendalaman (boleh memakai judul bagian lanjutan yang selaras dengan format jawaban sebelumnya) sehingga tambahan ini menyambung mulus setelah teks sebelumnya. "
+    + "Bila teks sebelumnya berakhir di tengah kalimat atau di tengah kutipan Arab, JANGAN mengulang fragmen terpotong itu; mulai tambahan Anda dengan paragraf baru yang kalimat pertamanya utuh. Kutipan Arab apa pun dalam tambahan ini WAJIB utuh satu ayat penuh atau potongan berbatas jelas dengan elipsis, tanpa glif asing; bila tidak yakin redaksi Arabnya, tulis terjemahannya saja. "
     + closingInstruction
     + "ANGGARAN WAKTU SEMPIT: tambahan ini harus TUNTAS — jangan membuka seksi/studi kasus baru yang tidak bisa diselesaikan, prioritaskan menutup jawaban dengan rapi (kesimpulan singkat bila belum ada), dan akhiri dengan kalimat terakhir yang utuh, bukan di tengah kalimat/kata/entri Daftar Pustaka. "
     + "Tetap patuhi seluruh aturan format dan persona di system instruction. DILARANG mengarang dalil, kutipan, atau referensi demi panjang; perdalam penjelasan/konten yang sudah terverifikasi. "
@@ -1741,20 +1768,23 @@ function cleanAnswerTail(text) {
 // terakhir. Streaming tetap live (tertahan paling jauh satu kalimat), tetapi
 // kata terputus tidak pernah tampil. finish(truncated): jawaban utuh melepas
 // seluruh sisa buffer; jawaban terpotong hanya melepas bagian yang utuh.
+//
+// Penutup (Daftar Pustaka + Wallahu A'lam sesudahnya) DITAHAN seluruhnya
+// sampai finish: bila penegakan kata badan kemudian menambahkan pendalaman,
+// pendalaman itu tampil SEBELUM Daftar Pustaka (startExtension), bukan
+// menempel sesudah penutup. startExtension juga membuang fragmen pending
+// yang belum utuh (kalimat/ayat Arab terpotong di sambungan jawaban awal →
+// lanjutan) supaya paragraf tidak pernah berakhir di tengah kalimat/ayat.
 function createStreamTailGuard(onRelease) {
   let buffer = "";
   let lastModel = null;
-  let biblioMode = false;
+  let heldClosing = "";
+  let inClosing = false;
+  let extensionStarted = false;
   const release = (text) => { if (text) onRelease(text, lastModel); };
   function safeReleaseLength() {
     let cut = 0;
     const nl = buffer.lastIndexOf("\n");
-    if (biblioMode) {
-      // Di dalam Daftar Pustaka hanya baris utuh yang dilepas: titik di
-      // tengah entri ("Ibnu Katsir. (1999). ...") bukan batas aman.
-      if (nl >= 0) cut = nl + 1;
-      return cut;
-    }
     for (const m of buffer.matchAll(/[.!?…]["”'’)\]}*]*(?=\s)/g)) cut = Math.max(cut, m.index + m[0].length);
     if (nl >= 0) cut = Math.max(cut, nl + 1);
     // Judul seksi di ekor buffer ditahan sampai ada kalimat utuh sesudahnya,
@@ -1777,20 +1807,57 @@ function createStreamTailGuard(onRelease) {
   return {
     push(text, model) {
       if (model) lastModel = model;
+      if (inClosing) { heldClosing += text; return; }
       buffer += text;
-      if (!biblioMode && /(^|\n)[ \t]*#{0,6}[^\n]*daftar pustaka/i.test(buffer)) biblioMode = true;
+      if (!extensionStarted) {
+        const { body, closing } = splitAnswerClosing(buffer);
+        if (closing) {
+          // Badan sebelum judul Daftar Pustaka dilepas sampai batas utuh;
+          // penutup ditahan. Fragmen badan yang belum utuh tepat sebelum
+          // judul ikut ditahan di depan penutup dan dirapikan saat finish.
+          const bodyCut = (() => {
+            const keep = buffer;
+            buffer = body;
+            const cut = safeReleaseLength();
+            buffer = keep;
+            return cut;
+          })();
+          if (bodyCut > 0) release(body.slice(0, bodyCut));
+          heldClosing = body.slice(bodyCut) + closing;
+          buffer = "";
+          inClosing = true;
+          return;
+        }
+      }
       const cut = safeReleaseLength();
       if (cut > 0) { release(buffer.slice(0, cut)); buffer = buffer.slice(cut); }
     },
+    // Dipanggil tepat sebelum chunk lanjutan pertama: fragmen pending yang
+    // belum utuh (kalimat/ayat terpotong) dibuang, penutup yang ditahan
+    // tetap disimpan untuk dilepas paling akhir.
+    startExtension() {
+      extensionStarted = true;
+      if (inClosing) { inClosing = false; buffer = ""; return; }
+      if (buffer) {
+        const cleaned = cleanAnswerTail(buffer);
+        if (cleaned && endsWithCompleteTail(cleaned)) release(cleaned);
+        buffer = "";
+      }
+    },
     finish(truncated) {
-      if (!buffer) return;
-      // Buffer berisi fragmen setelah batas utuh terakhir. Jawaban utuh
-      // melepasnya apa adanya; jawaban terpotong hanya melepasnya bila
-      // fragmen itu sendiri berakhir utuh (mis. entri pustaka lengkap atau
-      // Wallahu A'lam), selebihnya fragmen dibuang — tidak ada kata/entri
-      // terputus yang tampil sebelum tanda tangan.
-      if (!truncated || endsWithCompleteTail(buffer)) release(buffer);
-      buffer = "";
+      if (buffer) {
+        // Buffer berisi fragmen setelah batas utuh terakhir. Jawaban utuh
+        // melepasnya apa adanya; jawaban terpotong hanya melepasnya bila
+        // fragmen itu sendiri berakhir utuh (mis. Wallahu A'lam), selebihnya
+        // fragmen dibuang — tidak ada kata/ayat terputus yang tampil.
+        if (!truncated || endsWithCompleteTail(buffer)) release(buffer);
+        buffer = "";
+      }
+      if (heldClosing) {
+        release(truncated ? cleanAnswerTail(heldClosing) : heldClosing);
+        heldClosing = "";
+      }
+      inClosing = false;
     },
   };
 }
@@ -1922,30 +1989,44 @@ async function runInitialAnswerChain(args) {
   }
 }
 
-// Penegakan minimal 1.000 kata + penutup wajib: LOOP sampai target tercapai,
-// bukan satu panggilan. Tiap ronde dihitung ulang; ronde berikutnya memakai
+// Penegakan kata BADAN (target aman TARGET_BODY_WORDS di luar Daftar
+// Pustaka/tanda tangan) + penutup wajib: LOOP sampai target tercapai, bukan
+// satu panggilan. Tiap ronde dihitung ulang; ronde berikutnya memakai
 // urutan provider yang digeser agar provider berikutnya menambal bila ronde
-// sebelumnya gagal di tengah stream atau hasilnya masih kurang. Chunk tiap
-// ronde dikirim live sebelum tanda tangan. Bila target tetap tidak tercapai,
-// alasan terakhir dicatat eksplisit di log dan jawaban yang sudah ada tetap
-// dikirim apa adanya — tidak pernah diganti pesan penahan.
-async function ensureMinimumWords({ reply, usedModel, partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk, deadlineAt, requireClosing = false }) {
+// sebelumnya gagal di tengah stream atau hasilnya masih kurang. Tambahan
+// disisipkan SEBELUM Daftar Pustaka bila penutup sudah ada, supaya badan
+// benar-benar bertambah dan urutan jawaban tetap rapi. Chunk tiap ronde
+// dikirim live sebelum tanda tangan (tail-guard menahan penutupnya). Bila
+// target tetap tidak tercapai, alasan terakhir dicatat eksplisit di log dan
+// jawaban yang sudah ada tetap dikirim apa adanya — tidak pernah diganti
+// pesan penahan.
+async function ensureMinimumWords({ reply, usedModel, partial, employee, messages, requestedModel, systemInstruction, slimInstruction, stream, makeExtensionOnChunk, onExtensionStart, deadlineAt, requireClosing = false }) {
   let current = stripEmployeeSignature(reply, employee);
   let currentUsedModel = usedModel;
   let currentPartial = !!partial;
   let extended = false;
   let roundsUsed = 0;
   let lastReason = "";
+  let extensionSignalled = false;
   const needsMore = () => {
-    const words = countAnswerWords(current, employee);
+    const bodyWords = countBodyWords(current, employee);
+    const totalWords = countAnswerWords(current, employee);
     const missing = requireClosing ? missingAnswerClosing(current) : { daftarPustaka: false, wallahuAlam: false };
-    return { words, missing, needed: words < MIN_ANSWER_WORDS || missing.daftarPustaka || missing.wallahuAlam };
+    return { bodyWords, totalWords, missing, needed: bodyWords < TARGET_BODY_WORDS || missing.daftarPustaka || missing.wallahuAlam };
   };
   let state = needsMore();
   if (!state.needed) {
-    return { reply: current, usedModel: currentUsedModel, extended: false, partial: currentPartial, wordCount: state.words, minWordsMet: true, rounds: 0 };
+    return { reply: current, usedModel: currentUsedModel, extended: false, partial: currentPartial, wordCount: state.bodyWords, totalWords: state.totalWords, minWordsMet: true, rounds: 0 };
   }
-  console.log(`[EnsureMinWords] Mulai penegakan: ${state.words} kata, kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms.`);
+  // Sambungan jawaban awal → lanjutan: fragmen kalimat/ayat Arab yang
+  // terpotong di ekor jawaban awal dibersihkan dari teks yang dilihat model
+  // lanjutan (tail-guard membuang fragmen yang sama dari tampilan), supaya
+  // paragraf tidak berakhir di tengah kalimat/ayat.
+  if (currentPartial || endsWithDanglingFragment(current)) {
+    const { body, closing } = splitAnswerClosing(current);
+    if (!closing) current = cleanAnswerTail(current);
+  }
+  console.log(`[EnsureMinWords] Mulai penegakan: badan=${state.bodyWords} kata (target ${TARGET_BODY_WORDS}), total=${state.totalWords}, kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms.`);
   for (let round = 0; round < AI_EXTENSION_MAX_ROUNDS; round++) {
     roundsUsed = round + 1;
     state = needsMore();
@@ -1957,7 +2038,7 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
     const extensionMessages = [
       ...messages,
       { role: "assistant", content: current },
-      { role: "user", content: buildExtensionInstruction(state.words, current, requireClosing) },
+      { role: "user", content: buildExtensionInstruction(state.bodyWords, current, requireClosing) },
     ];
     // Pemisah paragraf antar-ronde disisipkan pada chunk pertama ronde ini;
     // handler rute sendiri menambahkan pemisah sebelum ronde pertama.
@@ -1970,6 +2051,10 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
       };
     } : null;
     try {
+      if (!extensionSignalled) {
+        extensionSignalled = true;
+        if (onExtensionStart) onExtensionStart();
+      }
       const ext = await runChatProviderChain({
         requestedModel, systemInstruction, slimInstruction,
         messages: extensionMessages, stream: !!stream,
@@ -1983,15 +2068,20 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
         console.log(`[EnsureMinWords] ${lastReason}; coba ronde/provider berikutnya bila waktu cukup.`);
         continue;
       }
-      const beforeWords = state.words;
-      current = current + "\n\n" + extensionText;
+      const beforeWords = state.bodyWords;
+      // Sisipkan pendalaman sebelum penutup (Daftar Pustaka) bila sudah ada,
+      // supaya badan benar-benar bertambah dan penutup tetap paling akhir.
+      const split = splitAnswerClosing(current);
+      current = split.closing
+        ? split.body.replace(/\s+$/, "") + "\n\n" + extensionText + "\n\n" + split.closing.replace(/^\s+/, "")
+        : current + "\n\n" + extensionText;
       currentUsedModel = ext.usedModel || currentUsedModel;
       currentPartial = !!(currentPartial || ext.partial);
       extended = true;
       state = needsMore();
-      console.log(`[EnsureMinWords] Ronde ${round + 1} via ${ext.usedModel || "provider tidak diketahui"}: +${state.words - beforeWords} kata, total=${state.words}, kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms.`);
+      console.log(`[EnsureMinWords] Ronde ${round + 1} via ${ext.usedModel || "provider tidak diketahui"}: badan +${state.bodyWords - beforeWords} kata, badan=${state.bodyWords}, total=${state.totalWords}, kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms.`);
       if (!state.needed) break;
-      lastReason = `setelah ronde ${round + 1} total baru ${state.words} kata`;
+      lastReason = `setelah ronde ${round + 1} badan baru ${state.bodyWords} kata`;
     } catch (e) {
       lastReason = `ronde ${round + 1} gagal: ${(e && e.message) || e}`;
       console.log(`[EnsureMinWords] ${lastReason}; coba ronde/provider berikutnya bila waktu cukup.`);
@@ -1999,17 +2089,18 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
   }
   state = needsMore();
   if (state.needed) {
-    console.warn(`[EnsureMinWords] TARGET TIDAK TERCAPAI: ${state.words} kata (minimal ${MIN_ANSWER_WORDS}), kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms, alasan=${lastReason || "ronde lanjutan habis"}. Jawaban yang ada tetap dikirim.`);
+    console.warn(`[EnsureMinWords] TARGET TIDAK TERCAPAI: badan=${state.bodyWords} kata (minimal ${MIN_ANSWER_WORDS}, target aman ${TARGET_BODY_WORDS}), total=${state.totalWords}, kurangDaftarPustaka=${state.missing.daftarPustaka}, kurangWallahuAlam=${state.missing.wallahuAlam}, sisa=${remainingMs(deadlineAt)}ms, alasan=${lastReason || "ronde lanjutan habis"}. Jawaban yang ada tetap dikirim.`);
   } else if (extended) {
-    console.log(`[EnsureMinWords] Target tercapai: ${state.words} kata.`);
+    console.log(`[EnsureMinWords] Target tercapai: badan=${state.bodyWords} kata, total=${state.totalWords}.`);
   }
   return {
     reply: current,
     usedModel: currentUsedModel,
     extended,
     partial: currentPartial,
-    wordCount: state.words,
-    minWordsMet: state.words >= MIN_ANSWER_WORDS,
+    wordCount: state.bodyWords,
+    totalWords: state.totalWords,
+    minWordsMet: state.bodyWords >= MIN_ANSWER_WORDS,
     rounds: roundsUsed,
   };
 }
@@ -2203,7 +2294,8 @@ app.post("/api/chat/stream", async (req, res) => {
     });
     const final = await ensureMinimumWords({
       reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
-      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk, deadlineAt, requireClosing: true,
+      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk,
+      onExtensionStart: () => tailGuard.startExtension(), deadlineAt, requireClosing: true,
     });
     const finalText = final.extended ? final.reply : out.reply;
     // Lepas sisa buffer tail-guard: utuh dilepas apa adanya, terpotong
