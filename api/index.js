@@ -171,7 +171,7 @@ try {
 }
 
 // ===== HEALTH =====
-app.get("/api/health", (req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
+app.get("/api/health", (req, res) => res.json({ status: "ok", version: "final-text-20261218b", time: new Date().toISOString() }));
 // ===== E-COURSE: BATAS 3 DEVICE PER KODE AKSES =====
 // Halaman e-course (statis, domain lain) mengirim hash SHA-256 kode akses +
 // sidik device acak dari localStorage peramban pembeli. Server mencatat
@@ -2774,6 +2774,10 @@ app.post("/api/chat/stream", async (req, res) => {
   res.setHeader("X-Accel-Buffering", "no");
   if (typeof res.flushHeaders === "function") res.flushHeaders();
   const send = (obj) => { if (res.writableEnded) return; res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
+  // Heartbeat SSE: ronde pendalaman/provider bisa diam >10 dtk; tanpa
+  // heartbeat koneksi ditutup di tengah jalan sebelum event final.
+  const heartbeat = setInterval(() => { if (!res.writableEnded) res.write(": ping\n\n"); }, 5000);
+  res.on("close", () => clearInterval(heartbeat));
   const deadlineAt = aiDeadlineAt();
   let employee = resolveEmployee(null, "umum");
   let gatePassed = false;
