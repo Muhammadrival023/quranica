@@ -21,12 +21,12 @@ process.on("unhandledRejection", (e) => console.error("[unhandledRejection]", (e
 // 15 dtk, Gemini 30 dtk) memutus stream yang sedang sehat, lalu teks parsial
 // dibuang oleh reset/fallback dan pengguna akhirnya hanya menerima pesan
 // penahan.
-const AI_REQUEST_BUDGET_MS = 52000;
+const AI_REQUEST_BUDGET_MS = 14000; // batas efektif function terbukti ~15 dtk di live (18 Des 2026): stream mati tepat sesudah ensure-done sebelum final
 const AI_FIRST_TOKEN_TIMEOUT_MS = 10000;
 const AI_STREAM_IDLE_TIMEOUT_MS = 12000;
 const AI_NONSTREAM_TIMEOUT_MS = 18000;
-const AI_EXTENSION_MIN_REMAINING_MS = 5000;
-const AI_EXTENSION_RESERVE_MS = 20000;
+const AI_EXTENSION_MIN_REMAINING_MS = 3000;
+const AI_EXTENSION_RESERVE_MS = 6500;
 const AI_EXTENSION_MAX_ROUNDS = 5;
 function aiDeadlineAt() { return Date.now() + AI_REQUEST_BUDGET_MS; }
 function remainingMs(deadlineAt) {
@@ -171,7 +171,7 @@ try {
 }
 
 // ===== HEALTH =====
-app.get("/api/health", (req, res) => res.json({ status: "ok", version: "final-text-20261218c", time: new Date().toISOString() }));
+app.get("/api/health", (req, res) => res.json({ status: "ok", version: "final-text-20261218d", time: new Date().toISOString() }));
 // ===== E-COURSE: BATAS 3 DEVICE PER KODE AKSES =====
 // Halaman e-course (statis, domain lain) mengirim hash SHA-256 kode akses +
 // sidik device acak dari localStorage peramban pembeli. Server mencatat
@@ -2535,7 +2535,7 @@ async function runChatProviderChain({ requestedModel, systemInstruction, slimIns
 async function runInitialAnswerChain(args) {
   const deadline = Number.isFinite(args.deadlineAt) ? args.deadlineAt : aiDeadlineAt();
   const remaining = remainingMs(deadline);
-  const softDeadline = remaining > AI_EXTENSION_RESERVE_MS + 8000
+  const softDeadline = remaining > AI_EXTENSION_RESERVE_MS + 3000
     ? deadline - AI_EXTENSION_RESERVE_MS
     : deadline;
   try {
@@ -2685,7 +2685,7 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
 // dengan konteks lokal tanpa hasil pencarian live.
 async function collectChatSearchFields(lastMsg, deadlineAt) {
   const empty = { videos: [], webResults: [], archiveResults: [], turathResults: [], scholarResults: [], scopusResults: [] };
-  const budget = Math.min(8000, Math.max(0, remainingMs(deadlineAt) - 30000));
+  const budget = Math.min(2500, Math.max(0, remainingMs(deadlineAt) - 11000));
   if (budget <= 0) return empty;
   try {
     return await withTimeout((async () => {
@@ -2879,11 +2879,17 @@ app.post("/api/chat/stream", async (req, res) => {
       send({ done: true, model: out.usedModel, employee });
       return res.end();
     }
+    // Final sementara ternormalisasi dikirim SEBELUM pendalaman: bila
+    // function dibunuh batas durasi di tengah ronde, kartu pengguna sudah
+    // memuat penutup lengkap + tanda tangan + footer, bukan teks mentah.
+    // Chunk pendalaman tidak di-stream agar tidak menempel sesudah tanda
+    // tangan; teks final hasil pendalaman menggantikannya utuh.
+    send({ final: true, text: ensureSignedReply(out.reply, employee, true, true), employee, model: out.usedModel });
     let final;
     try {
       final = await ensureMinimumWords({
       reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
-      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk,
+      requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk: null,
       onExtensionStart: () => tailGuard.startExtension(), deadlineAt, requireClosing: true,
       });
     } catch (e) {
