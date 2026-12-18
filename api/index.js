@@ -4,6 +4,9 @@ const path = require("path");
 const app = express();
 const tafsirSpec = require("./tafsirOutputSpec.cjs"); // Sistem output Tab Tafsir (IMRAD + APA, Pedoman UIN SGD 2022)
 app.use(express.json({ limit: "50mb" }));
+// Satu ronde provider yang gagal tidak boleh membunuh function di tengah
+// stream (koneksi tertutup tanpa event final = kartu tanpa penutup).
+process.on("unhandledRejection", (e) => console.error("[unhandledRejection]", (e && e.message) || e));
 
 // Anggaran waktu AI: function Vercel dibatasi maxDuration 60 dtk. Seluruh
 // rantai provider (jawaban awal + lanjutan >=1.000 kata) berbagi satu
@@ -2571,7 +2574,14 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
     const bodyWords = countBodyWords(current, employee);
     const totalWords = countAnswerWords(current, employee);
     const missing = requireClosing ? missingAnswerClosing(current) : { daftarPustaka: false, wallahuAlam: false };
-    return { bodyWords, totalWords, missing, needed: bodyWords < TARGET_BODY_WORDS || missing.daftarPustaka || missing.wallahuAlam };
+    // Penutup yang hilang TIDAK memicu ronde pendalaman bila badan sudah
+    // mencapai target: penutup dipulihkan deterministik saat normalisasi
+    // final (Wallahu A'lam + Daftar Pustaka dari sitasi badan). Ronde
+    // pendalaman hanya untuk badan yang memang kurang — ronde ekstra demi
+    // penutup terbukti membuat stream mati sebelum event final terkirim
+    // (uji live 18 Des 2026: badan ±1.400 kata tanpa penutup, koneksi
+    // tertutup di tengah ronde pendalaman, kartu tanpa penutup/tanda tangan).
+    return { bodyWords, totalWords, missing, needed: bodyWords < TARGET_BODY_WORDS };
   };
   let state = needsMore();
   if (!state.needed) {
