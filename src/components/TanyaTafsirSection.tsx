@@ -327,7 +327,19 @@ export default function TanyaTafsirSection({
           receivedText = false;
           setStreamingText('');
         },
-        modeToUse
+        modeToUse,
+        (finalText, detectedModel) => {
+          // Teks final ternormalisasi mengganti gabungan chunk.
+          receivedText = true;
+          holdingReceived = false;
+          setIsHoldingAnswer(false);
+          accumulated = finalText;
+          setStreamingText(finalText);
+          if (modeToUse === 'deep_research') {
+            setResearchTask(rt => rt ? { ...rt, result: finalText } : null);
+          }
+          if (detectedModel) setActiveModel(detectedModel);
+        }
       );
       // Stream selesai tanpa teks jawaban: pesan penahan karyawan
       if (!receivedText && !holdingReceived && !errorHandled) {
@@ -433,7 +445,15 @@ export default function TanyaTafsirSection({
           accumulated = streamingText;
           setStreamingText(accumulated);
         },
-        qaMode
+        qaMode,
+        (finalText, detectedModel) => {
+          // Teks final lanjutan ternormalisasi mengganti chunk lanjutan;
+          // jawaban lama di depannya dipertahankan.
+          receivedText = true;
+          accumulated = streamingText + "\n\n" + finalText;
+          setStreamingText(accumulated);
+          if (detectedModel) setActiveModel(detectedModel);
+        }
       );
       // Stream selesai tanpa teks lanjutan: jawaban lama dipertahankan apa adanya
       if (!receivedText && !holdingReceived && !errorHandled) {

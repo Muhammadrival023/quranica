@@ -1683,6 +1683,13 @@ function App() {
           if (payload.error) {
             throw new Error(payload.error);
           }
+          if (payload.final && typeof payload.text === "string" && payload.text) {
+            // Teks final ternormalisasi mengganti gabungan chunk.
+            holdingReceived = false;
+            accumulated = payload.text;
+            setAiSearchResult(accumulated);
+            return;
+          }
           const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
           if (typeof chunkText === "string" && chunkText) {
             if (holdingReceived) {
@@ -1982,7 +1989,14 @@ function App() {
           receivedText = false;
           setResearchResult("");
         },
-        'deep_research'
+        'deep_research',
+        (finalText) => {
+          // Teks final ternormalisasi mengganti gabungan chunk.
+          receivedText = true;
+          holdingReceived = false;
+          accumulated = finalText;
+          setResearchResult(finalText);
+        }
       );
       // Stream selesai tanpa teks hasil: pesan penahan karyawan
       if (!receivedText && !holdingReceived && !errorHandled) {
@@ -2311,7 +2325,13 @@ function App() {
           if (streamHadContent) return; // teks substantif tidak dibuang
           updateLastModel({ content: '' });
         },
-        qaMode
+        qaMode,
+        (finalText) => {
+          // Teks final ternormalisasi mengganti gabungan chunk.
+          holdingReceived = false;
+          streamHadContent = true;
+          updateLastModel({ content: finalText });
+        }
       );
       // Stream selesai tanpa teks jawaban: pesan penahan karyawan
       if (!streamHadContent && !holdingReceived) {

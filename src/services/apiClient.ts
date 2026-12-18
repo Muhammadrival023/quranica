@@ -263,7 +263,8 @@ export class QuranicaApiClient {
     onEmployee?: (employee: QuranicaEmployee) => void,
     onHolding?: (holdingText: string, employee?: QuranicaEmployee) => void,
     onReset?: () => void,
-    feature?: EmployeeFeature
+    feature?: EmployeeFeature,
+    onReplace?: (finalText: string, activeModel?: string) => void
   ): Promise<string> {
     const res = await fetch(`${this.baseUrl}/api/chat/stream`, {
       method: "POST",
@@ -358,6 +359,14 @@ export class QuranicaApiClient {
       }
       if (Array.isArray(payload.scopusResults) && payload.scopusResults.length > 0) {
         onScopusResults?.(payload.scopusResults);
+      }
+      if (payload.final && typeof payload.text === "string" && payload.text) {
+        // Teks final ternormalisasi dari server adalah satu-satunya sumber
+        // kebenaran tampilan kartu: ganti gabungan chunk streaming.
+        accumulatedText = payload.text;
+        onReplace?.(payload.text, detectedModel);
+        if (payload.done) dispatchDone(detectedModel);
+        return;
       }
       const chunkText = payload.chunk !== undefined ? payload.chunk : payload.text;
       if (chunkText) {
