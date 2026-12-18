@@ -22,9 +22,9 @@ const AI_REQUEST_BUDGET_MS = 52000;
 const AI_FIRST_TOKEN_TIMEOUT_MS = 10000;
 const AI_STREAM_IDLE_TIMEOUT_MS = 12000;
 const AI_NONSTREAM_TIMEOUT_MS = 18000;
-const AI_EXTENSION_MIN_REMAINING_MS = 6000;
-const AI_EXTENSION_RESERVE_MS = 15000;
-const AI_EXTENSION_MAX_ROUNDS = 3;
+const AI_EXTENSION_MIN_REMAINING_MS = 5000;
+const AI_EXTENSION_RESERVE_MS = 20000;
+const AI_EXTENSION_MAX_ROUNDS = 5;
 function aiDeadlineAt() { return Date.now() + AI_REQUEST_BUDGET_MS; }
 function remainingMs(deadlineAt) {
   return Number.isFinite(deadlineAt) ? Math.max(0, deadlineAt - Date.now()) : AI_REQUEST_BUDGET_MS;
@@ -278,7 +278,6 @@ app.post("/api/ecourse/device/reset", ecourseCors, async (req, res) => {
 });
 
 
-// ===== USERS =====
 app.post("/api/users/profile", (req, res) => {
   const { uid, email, displayName, tier, billingCycle, pekerjaan, phone, password } = req.body;
   if (!uid || !email) return res.status(400).json({ error: "UID dan email wajib" });
@@ -696,7 +695,7 @@ app.post("/api/library/ai-search", async (req, res) => {
     tailGuard = createStreamTailGuard((text) => {
       streamedText += text;
       if (useStream) send({ chunk: text });
-    }, { employee });
+    }, { requireClosing: true, employee });
     let attempt = 0;
     const makeGuardedChunk = (transform) => {
       const mine = ++attempt;
@@ -742,29 +741,28 @@ app.post("/api/library/ai-search", async (req, res) => {
       reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
       requestedModel: undefined, systemInstruction, slimInstruction: systemInstruction,
       stream: useStream, makeExtensionOnChunk, onExtensionStart: () => tailGuard.startExtension(), deadlineAt,
+      requireClosing: true,
     });
 
     if (useStream) {
       const finalText = final.extended ? final.reply : out.reply;
-      tailGuard.finish(!!(final.partial || endsWithDanglingFragment(finalText)));
-      if (!streamedText.trim()) return sendHolding();
-      sendSignatureChunk(send, streamedText, employee);
+      if (!final.reply || !final.reply.trim()) return sendHolding();
+      // Teks final ternormalisasi mengganti gabungan chunk di klien.
+      send({ final: true, text: ensureSignedReply(final.reply, employee, !!(final.partial || endsWithDanglingFragment(finalText)), true), employee });
       send({ done: true, employee });
       return res.end();
     }
-    return res.json({ result: ensureSignedReply(final.reply, employee, !!(final.partial || endsWithDanglingFragment(final.reply))), employee, matchedCandidates });
+    return res.json({ result: ensureSignedReply(final.reply, employee, !!(final.partial || endsWithDanglingFragment(final.reply)), true), employee, matchedCandidates });
   } catch(e) {
     console.error("[Library] Gagal:", (e && e.message) || e);
     if (useStream && res.writableEnded) return;
     if (receivedText.trim() && tailGuard) {
       if (useStream) {
-        tailGuard.finish(true);
-        if (!streamedText.trim()) return sendHolding();
-        sendSignatureChunk(send, streamedText, employee);
+        send({ final: true, text: ensureSignedReply(receivedText, employee, true, true), employee });
         send({ done: true, employee });
         return res.end();
       }
-      return res.json({ result: ensureSignedReply(receivedText, employee, true), employee, matchedCandidates });
+      return res.json({ result: ensureSignedReply(receivedText, employee, true, true), employee, matchedCandidates });
     }
     return sendHolding();
   }
@@ -1770,6 +1768,7 @@ function withEmployeePersona(systemInstruction, employee) {
 function stripEmployeeSignature(text, employee) {
   const signature = employeeSignature(employee);
   return String(text || "")
+    .split(AI_TRANSPARENCY_FOOTER).join("")
     .split(signature).join("")
     .split("\n")
     .filter(line => line.trim() !== signature)
@@ -1822,6 +1821,54 @@ function fixSelfIntroName(text, employee) {
   }
   return fixed + rest;
 }
+// Perkenalan nama di pembuka WAJIB ada dan sama dengan header/tanda tangan
+// (kasus live B/C: pembuka tanpa perkenalan nama sama sekali). Bila model
+// tidak menulisnya, sisipkan deterministik; bila nama karyawan lain yang
+// disebut, fixSelfIntroName sudah memperbaikinya lebih dulu.
+function ensureSelfIntro(text, employee) {
+  const t = String(text || "");
+  if (!employee || !employee.name || !t.trim()) return t;
+  const head = t.slice(0, 1500);
+  const esc = employee.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const hasIntro = new RegExp(`\\b(saya|aku),?\\s+${esc}\\b|\\b(perkenalkan,?\\s+saya|nama saya|bersama saya|dengan saya)\\s+${esc}\\b|(^|[.!?]\\s+)${esc}\\s+di sini\\b`, "i").test(head);
+  if (hasIntro) return t;
+  const intro = `Perkenalkan, saya ${employee.name}, ${employee.role} (karyawan AI Quranica).`;
+  const greeting = t.match(/^Assalamu'alaikum[^.!?\n]*[.!?]\s*/i);
+  if (greeting) return greeting[0] + intro + "\n\n" + t.slice(greeting[0].length);
+  return `Assalamu'alaikum warahmatullahi wabarakatuh. ${intro}\n\n` + t;
+}
+// Sitasi terpotong di tengah URL/kurung (stream putus) dibersihkan dari
+// teks final: URL ekor baris yang jelas terpotong, tautan markdown tak
+// tertutup, dan fragmen kurung sitasi yang menggantung dibuang — entri/
+// kalimatnya dipertahankan tanpa fragmen rusak itu.
+function cleanTruncatedCitations(text) {
+  return String(text || "").split("\n").map((line) => {
+    let l = line;
+    // Tautan markdown belum tertutup di ekor baris.
+    l = l.replace(/\s*\[[^\]]*\]\([^)]*$/, "");
+    l = l.replace(/\s*\[[^\]]*$/, (m) => (m.includes("http") ? "" : m));
+    // URL di ekor baris yang terpotong: berakhiran karakter sambungan,
+    // kurung tak seimbang pada baris, atau mengandung elipsis di tengah URL.
+    const urlTail = l.match(/(https?:\/\/[^\s)\]}"']+)\s*$/);
+    if (urlTail) {
+      const url = urlTail[1];
+      const opens = (l.match(/\(/g) || []).length;
+      const closes = (l.match(/\)/g) || []).length;
+      // Paragraf prosa panjang yang berakhir URL telanjang tanpa tanda
+      // akhir kalimat adalah sambungan stream yang terpotong di tengah
+      // URL (entri pustaka pendek tidak disentuh).
+      const proseSeam = l.length > 160 && !/^([-*•·]|\d+\s*[.)])\s+/.test(l.trim());
+      if (/[-_~?&=%#]$/.test(url) || url.includes("...") || url.includes("…") || opens > closes || proseSeam) {
+        l = l.slice(0, urlTail.index).replace(/[\s(\[]+$/, "");
+      }
+    }
+    // Fragmen kurung sitasi menggantung di ekor baris (tanpa kurung tutup).
+    if (/\([^)]*$/.test(l) && (l.match(/\(/g) || []).length > (l.match(/\)/g) || []).length) {
+      l = l.replace(/\s*\([^)]*$/, "");
+    }
+    return l;
+  }).join("\n");
+}
 // Kutipan Arab parsial wajib ditandai elipsis di titik potongnya. Sistem
 // tidak bisa memverifikasi keutuhan ayat secara deterministik, jadi setiap
 // kutipan Arab berpenanda kutip/baris Arab mandiri yang tidak diakhiri
@@ -1837,6 +1884,24 @@ function markPartialArabicQuotes(text) {
     if (arabicWords(trimmed) < 3) return m;
     if (/(…|\.\.\.|۝|﴾)$/.test(trimmed)) return m;
     return open + trimmed + " …" + close;
+  });
+  // Kurung kurawal {…} dan kurung biasa (…) adalah penanda kutip ayat yang
+  // juga dipakai model di live; perlakukan sama seperti tanda kutip.
+  t = t.replace(/([{（])([^{}\n]{10,}?)([}）])/g, (m, open, inner, close) => {
+    const trimmed = inner.replace(/\s+$/, "");
+    if (arabicWords(trimmed) < 3) return m;
+    if (/(…|\.\.\.|۝|﴾)$/.test(trimmed)) return m;
+    return open + trimmed + " …" + close;
+  });
+  // Run Arab inline tanpa penanda kutip (≥3 kata Arab berurutan, mis.
+  // potongan hadis di tengah kalimat): tandai titik potongnya dengan
+  // elipsis bila tidak diakhiri ornamen akhir ayat/elipsis. Istilah Arab
+  // satu-dua kata tidak disentuh.
+  const arabicWord = "[\\u0621-\\u064A\\u066E-\\u06D3][\\u0621-\\u064A\\u064B-\\u065F\\u066E-\\u06D3\\u0670]*";
+  t = t.replace(new RegExp(`(${arabicWord}(?:[ \\t]+${arabicWord}){2,})(?![ \\t]*(?:…|\\.\\.\\.|۝|﴾|[\\u0621-\\u064A\\u064B-\\u065F\\u0670]))`, "g"), (m) => {
+    const trimmed = m.replace(/\s+$/, "");
+    if (/(…|\.\.\.|۝|﴾)$/.test(trimmed)) return m;
+    return trimmed + " …";
   });
   // Kutipan terbelah antar-segmen: run Arab yang berakhir tepat sebelum
   // tanda kutip penutup di ekor segmen tetap ditandai.
@@ -1956,21 +2021,18 @@ function isBibliographyBlock(block) {
   if (/^#{1,6}\s+/.test(b)) return false;
   const lines = b.split("\n").map(l => l.trim()).filter(Boolean);
   const listLines = lines.filter(l => /^([-*•·]|\d+\s*[.)])\s+/.test(l)).length;
-  // Paragraf prosa panjang bukan entri pustaka, walau memuat tahun/URL di
-  // dalamnya (kasus live: dua paragraf badan ±215 kata sesudah Daftar
-  // Pustaka terklasifikasi entri hanya karena memuat tahun sitasi).
-  const sentenceEnds = (b.match(/[.!?…]["”'’)\]}*]*(?=\s|$)/g) || []).length;
-  if (!listLines && b.length > 350 && sentenceEnds >= 2) return false;
   if (listLines && listLines >= Math.ceil(lines.length / 2)) return true;
-  const entryLines = lines.filter(l =>
-    /^([-*•·]|\d+\s*[.)])\s+/.test(l) || /\((1[5-9]|20)\d{2}\)/.test(l) || /\b(1[5-9]|20)\d{2}\b/.test(l) && l.length <= 240
-  ).length;
-  if (lines.length > 1 && entryLines >= Math.ceil(lines.length / 2)) return true;
-  if (entryLines >= 1 && b.length <= 400) return true;
-  if (/https?:\/\//.test(b) && b.length <= 400) return true;
-  // Entri APA tanpa penanda daftar tetap memuat pola penulis-tahun; paragraf
-  // prosa pendek TANPA pola itu adalah badan, bukan entri.
-  if (/\.\s*\((1[5-9]|20)\d{2}\)/.test(b) && b.length <= 400) return true;
+  // Entri pustaka tanpa penanda daftar dikenali dari AWAL bloknya: pola
+  // penulis-tahun APA "Penulis. (2020)." / "Penulis. 2020." di baris
+  // pertama. Paragraf prosa panjang yang hanya MEMUAT tahun/URL sitasi di
+  // tengahnya adalah badan yang nyasar sesudah Daftar Pustaka (kasus live
+  // B: tiga paragraf badan ±300 kata tampil sesudah Daftar Pustaka).
+  const first = lines[0] || "";
+  if (/^[^.!?]{2,80}?[.!]\s*\((1[5-9]|20)\d{2}\)/.test(first)) return true;
+  if (/^[^.!?]{2,60}[.!]\s*(1[5-9]|20)\d{2}\b/.test(first) && b.length <= 600) return true;
+  const sentenceEnds = (b.match(/[.!?…]["”'’)\]}*]*(?=\s|$)/g) || []).length;
+  if (b.length > 260 && sentenceEnds >= 2) return false;
+  if (b.length <= 260 && (/\b(1[5-9]|20)\d{2}\b/.test(b) || /https?:\/\//.test(b))) return true;
   return false;
 }
 // Susun ulang urutan final jawaban: badan lengkap (termasuk paragraf yang
@@ -1982,14 +2044,23 @@ function isBibliographyBlock(block) {
 function normalizeAnswerClosing(text, requireClosing, employee, synthesizeClosing = true) {
   let t = sanitizeArabicText(String(text || "")).replace(/\s+$/, "");
   if (!t) return t;
-  t = markPartialArabicQuotes(fixSelfIntroName(t, employee));
+  t = cleanTruncatedCitations(fixSelfIntroName(t, employee));
+  // Wallahu A'lam yang menempel pada teks/URL lain (kasus live C: menempel
+  // di URL entri pustaka tanpa spasi) bukan baris mandiri sehingga lolos
+  // deteksi; buang kemunculan menempel itu — satu baris mandiri yang benar
+  // disusun ulang di bawah.
+  t = t.replace(/(\S)wallahu a'lam\.?/gi, "$1");
+  t = t.replace(/(https?:\/\/\S+)[ \t]+wallahu a'lam\.?[ \t]*$/gim, "$1");
+  t = t.replace(/wallahu a'lam\.?(?=\S)/gi, "");
   const lines = t.split("\n");
   const dpAt = lines.findIndex(l => isDaftarPustakaHeadingLine(l));
   const hadWallahu = lines.some(l => isWallahuLine(l));
   const cleanBody = (raw) => {
     let body = stripBareHeadingTail(raw.replace(/\s+$/, ""));
     if (body && endsWithDanglingFragment(body)) body = stripBareHeadingTail(cleanAnswerTail(body));
-    return body.replace(/\n{3,}/g, "\n\n").replace(/\s+$/, "");
+    // Elipsis kutipan parsial hanya pada badan; judul Arab di Daftar
+    // Pustaka bukan kutipan ayat.
+    return markPartialArabicQuotes(body.replace(/\n{3,}/g, "\n\n").replace(/\s+$/, ""));
   };
   if (dpAt < 0) {
     const body = cleanBody(lines.filter(l => !isWallahuLine(l)).join("\n"));
@@ -2008,14 +2079,32 @@ function normalizeAnswerClosing(text, requireClosing, employee, synthesizeClosin
   const afterBlocks = lines.slice(dpAt + 1).join("\n").split(/\n\s*\n/);
   const entryBlocks = [];
   const strayBodyBlocks = [];
+  const seenEntries = new Set();
+  const seenEntryBlocks = new Set();
+  const entryKey = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   for (const block of afterBlocks) {
     const b = block.trim();
     if (!b || isWallahuLine(b) || isDaftarPustakaHeadingLine(b)) continue;
     // Judul Daftar Pustaka ganda di dalam blok entri dibuang barisnya.
-    const cleaned = b.split("\n").filter(l => !isDaftarPustakaHeadingLine(l) && !isWallahuLine(l)).join("\n").trim();
+    let cleaned = b.split("\n").filter(l => !isDaftarPustakaHeadingLine(l) && !isWallahuLine(l)).join("\n").trim();
     if (!cleaned) continue;
-    if (isBibliographyBlock(cleaned)) entryBlocks.push(cleaned);
-    else strayBodyBlocks.push(cleaned);
+    if (isBibliographyBlock(cleaned)) {
+      // Daftar Pustaka yang sama diulang utuh (kasus live B/C) atau entri
+      // yang sama berulang: tampilkan tepat satu kali.
+      const dedupedLines = cleaned.split("\n").filter((l) => {
+        if (!/^([-*•·]|\d+\s*[.)])\s+/.test(l.trim())) return true;
+        const k = entryKey(l);
+        if (seenEntries.has(k)) return false;
+        seenEntries.add(k);
+        return true;
+      });
+      cleaned = dedupedLines.join("\n").trim();
+      if (!cleaned) continue;
+      const blockKey = entryKey(cleaned);
+      if (seenEntryBlocks.has(blockKey)) continue;
+      seenEntryBlocks.add(blockKey);
+      entryBlocks.push(cleaned);
+    } else strayBodyBlocks.push(cleaned);
   }
   const body = cleanBody([bodyLines.join("\n").replace(/\s+$/, ""), ...strayBodyBlocks]
     .filter(Boolean).join("\n\n"));
@@ -2311,10 +2400,22 @@ function createStreamTailGuard(onRelease, options) {
     },
   };
 }
+// Teks kartu FINAL satu-satunya sumber kebenaran tampilan: normalisasi
+// urutan penutup + pemulihan penutup hilang + perkenalan nama wajib +
+// tanda tangan. Rute stream mengirim teks ini sebagai event {final} yang
+// MENGGANTI gabungan chunk di klien, karena chunk streaming apa adanya
+// terbukti menyimpang dari teks final (penutup hilang/ganda, Daftar
+// Pustaka di tengah, badan pendek tanpa sintesis penutup).
+// Footer transparansi (standar Tahbeer AI: pengungkapan penggunaan AI +
+// status verifikasi dinyatakan apa adanya, tanpa klaim berlebihan).
+const AI_TRANSPARENCY_FOOTER = "Catatan transparansi: jawaban ini disusun dengan bantuan kecerdasan buatan (AI) oleh karyawan AI Quranica dan belum melalui peninjauan manusia pada saat ditampilkan; dalil dan rujukan wajib diverifikasi kembali pada sumber aslinya sebelum dijadikan pegangan, dan jawaban ini bukan fatwa.";
 function ensureSignedReply(reply, employee, truncated, requireClosing) {
   let text = normalizeAnswerClosing(stripEmployeeSignature(reply, employee), !!requireClosing, employee);
   if (truncated) text = normalizeAnswerClosing(cleanAnswerTail(text), !!requireClosing, employee);
-  return text ? text + "\n\n" + employeeSignature(employee) : employeeSignature(employee);
+  text = ensureSelfIntro(text, employee);
+  if (!text) return employeeSignature(employee);
+  if (text.includes(AI_TRANSPARENCY_FOOTER)) return text + "\n\n" + employeeSignature(employee);
+  return text + "\n\n" + employeeSignature(employee) + "\n\n" + AI_TRANSPARENCY_FOOTER;
 }
 // Cadangan deteksi terpotong bila provider berhenti "normal" di tengah
 // kalimat: ekor menggantung pada koma/titik dua/kata sambung/kurung terbuka.
@@ -2438,8 +2539,12 @@ async function runInitialAnswerChain(args) {
     return await runChatProviderChain({ ...args, deadlineAt: softDeadline });
   } catch (e) {
     if (softDeadline >= deadline || remainingMs(deadline) <= 1000) throw e;
-    console.log(`[InitialAnswer] Soft-deadline tercapai tanpa teks (${(e && e.message) || e}); coba lagi sampai deadline penuh agar tidak langsung pesan penahan.`);
-    return runChatProviderChain({ ...args, deadlineAt: deadline });
+    // Tetap sisakan cadangan penegakan kata: percobaan ulang tidak boleh
+    // menghabiskan seluruh deadline lalu menyisakan jawaban pendek tanpa
+    // waktu pendalaman (kasus live badan ±650 kata lolos).
+    const retryDeadline = remainingMs(deadline) > 16000 ? deadline - 8000 : deadline;
+    console.log(`[InitialAnswer] Soft-deadline tercapai tanpa teks (${(e && e.message) || e}); coba lagi menyisakan cadangan lanjutan agar tidak langsung pesan penahan.`);
+    return runChatProviderChain({ ...args, deadlineAt: retryDeadline });
   }
 }
 
@@ -2570,7 +2675,7 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
 // dengan konteks lokal tanpa hasil pencarian live.
 async function collectChatSearchFields(lastMsg, deadlineAt) {
   const empty = { videos: [], webResults: [], archiveResults: [], turathResults: [], scholarResults: [], scopusResults: [] };
-  const budget = Math.min(12000, Math.max(0, remainingMs(deadlineAt) - 20000));
+  const budget = Math.min(8000, Math.max(0, remainingMs(deadlineAt) - 30000));
   if (budget <= 0) return empty;
   try {
     return await withTimeout((async () => {
@@ -2732,9 +2837,8 @@ app.post("/api/chat/stream", async (req, res) => {
     } catch (e) {
       if (receivedText.trim()) {
         console.log("[Chat Stream] Provider gagal setelah teks terkirim; pertahankan teks parsial + tanda tangan:", (e && e.message) || e);
-        tailGuard.finish(true);
-        if (!streamedText.trim()) { sendHoldingMessage(send, employee); return res.end(); }
-        sendSignatureChunk(send, streamedText, employee);
+        // Teks final ternormalisasi mengganti gabungan chunk di klien.
+        send({ final: true, text: ensureSignedReply(receivedText, employee, true, true), employee });
         send({ done: true, employee });
         return res.end();
       }
@@ -2755,11 +2859,14 @@ app.post("/api/chat/stream", async (req, res) => {
       onExtensionStart: () => tailGuard.startExtension(), deadlineAt, requireClosing: true,
     });
     const finalText = final.extended ? final.reply : out.reply;
-    // Lepas sisa buffer tail-guard: utuh dilepas apa adanya, terpotong
-    // (deadline/batas token/fragmen menggantung) fragmen ekornya dibuang.
-    tailGuard.finish(!!(final.partial || endsWithDanglingFragment(finalText)));
-    if (!streamedText.trim()) { sendHoldingMessage(send, employee); return res.end(); }
-    sendSignatureChunk(send, streamedText, employee);
+    if (!final.reply || !final.reply.trim()) { sendHoldingMessage(send, employee); return res.end(); }
+    // TEKS FINAL MENGGANTI TAMPILAN: gabungan chunk streaming hanya
+    // pratinjau live; kartu selesai wajib menampilkan teks final
+    // ternormalisasi (urutan penutup, dedupe, pemulihan penutup,
+    // perkenalan nama, elipsis) persis seperti yang dihitung server.
+    const finalSigned = ensureSignedReply(final.reply, employee, !!(final.partial || endsWithDanglingFragment(finalText)), true);
+    console.log(`[Chat Stream] Teks final: badan=${countBodyWords(finalSigned, employee)} kata, penutup=${JSON.stringify(missingAnswerClosing(finalSigned))}.`);
+    send({ final: true, text: finalSigned, employee, model: final.usedModel });
     send({ done: true, model: final.usedModel, employee });
     return res.end();
   } catch (error) {
@@ -2767,11 +2874,9 @@ app.post("/api/chat/stream", async (req, res) => {
     if (res.writableEnded) return;
     if (!gatePassed) { send({ error: error.message || "Internal Server Error" }); return res.end(); }
     if (receivedText.trim() && tailGuard) {
-      // Jawaban substantif sudah tampil: tutup dengan tanda tangan, jangan
-      // ganti dengan pesan penahan. Fragmen ekor yang belum utuh dibuang.
-      tailGuard.finish(true);
-      if (!streamedText.trim()) { sendHoldingMessage(send, employee); return res.end(); }
-      sendSignatureChunk(send, streamedText, employee);
+      // Jawaban substantif sudah tampil: tutup dengan teks final
+      // ternormalisasi, jangan ganti dengan pesan penahan.
+      send({ final: true, text: ensureSignedReply(receivedText, employee, true, true), employee });
       send({ done: true, employee });
       return res.end();
     }

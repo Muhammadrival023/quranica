@@ -195,6 +195,13 @@ export default function UlumulQuran({ onNavigateToTab }: { onNavigateToTab: (tab
           setAiResult('');
         },
         'ulumul',
+        (finalText) => {
+          // Teks final ternormalisasi mengganti gabungan chunk.
+          receivedText = true;
+          holdingReceived = false;
+          accumulated = finalText;
+          setAiResult(finalText);
+        },
       );
       // Stream selesai tanpa teks jawaban: pesan penahan karyawan
       if (!receivedText && !holdingReceived && !errorHandled) {
