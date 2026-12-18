@@ -171,7 +171,7 @@ try {
 }
 
 // ===== HEALTH =====
-app.get("/api/health", (req, res) => res.json({ status: "ok", version: "final-text-20261218b", time: new Date().toISOString() }));
+app.get("/api/health", (req, res) => res.json({ status: "ok", version: "final-text-20261218c", time: new Date().toISOString() }));
 // ===== E-COURSE: BATAS 3 DEVICE PER KODE AKSES =====
 // Halaman e-course (statis, domain lain) mengirim hash SHA-256 kode akses +
 // sidik device acak dari localStorage peramban pembeli. Server mencatat
@@ -2581,7 +2581,7 @@ async function ensureMinimumWords({ reply, usedModel, partial, employee, message
     // penutup terbukti membuat stream mati sebelum event final terkirim
     // (uji live 18 Des 2026: badan ±1.400 kata tanpa penutup, koneksi
     // tertutup di tengah ronde pendalaman, kartu tanpa penutup/tanda tangan).
-    return { bodyWords, totalWords, missing, needed: bodyWords < TARGET_BODY_WORDS };
+    return { bodyWords, totalWords, missing, needed: bodyWords < MIN_ANSWER_WORDS };
   };
   let state = needsMore();
   if (!state.needed) {
@@ -2776,7 +2776,7 @@ app.post("/api/chat/stream", async (req, res) => {
   const send = (obj) => { if (res.writableEnded) return; res.write(`data: ${JSON.stringify(obj)}\n\n`); if (typeof res.flush === "function") res.flush(); };
   // Heartbeat SSE: ronde pendalaman/provider bisa diam >10 dtk; tanpa
   // heartbeat koneksi ditutup di tengah jalan sebelum event final.
-  const heartbeat = setInterval(() => { if (!res.writableEnded) res.write(": ping\n\n"); }, 5000);
+  const heartbeat = setInterval(() => { if (!res.writableEnded) send({ ping: true }); }, 2000);
   res.on("close", () => clearInterval(heartbeat));
   const deadlineAt = aiDeadlineAt();
   let employee = resolveEmployee(null, "umum");
@@ -2867,11 +2867,33 @@ app.post("/api/chat/stream", async (req, res) => {
       if (!extensionStarted) { extensionStarted = true; return "\n\n" + t; }
       return t;
     });
-    const final = await ensureMinimumWords({
+    send({ debug: "initial-done", bodyWords: countBodyWords(out.reply || "", employee), partial: !!out.partial });
+    // Jaring pengaman Tahbeer: badan awal sudah >=1.000 kata = kirim final
+    // ternormalisasi SEKARANG dan tutup stream. Ronde pendalaman ekstra
+    // terbukti membuat function mati sebelum event final (uji live 18 Des:
+    // stream putus 12-27 dtk, kartu tanpa penutup). Penutup dipulihkan
+    // deterministik oleh ensureSignedReply/normalisasi.
+    if (countBodyWords(out.reply || "", employee) >= MIN_ANSWER_WORDS) {
+      const signed = ensureSignedReply(out.reply, employee, !!(out.partial || endsWithDanglingFragment(out.reply)), true);
+      send({ final: true, text: signed, employee, model: out.usedModel });
+      send({ done: true, model: out.usedModel, employee });
+      return res.end();
+    }
+    let final;
+    try {
+      final = await ensureMinimumWords({
       reply: out.reply, usedModel: out.usedModel, partial: out.partial, employee, messages,
       requestedModel, systemInstruction, slimInstruction, stream: true, makeExtensionOnChunk,
       onExtensionStart: () => tailGuard.startExtension(), deadlineAt, requireClosing: true,
-    });
+      });
+    } catch (e) {
+      console.error("[Chat Stream] ensureMinimumWords gagal; kirim final dari teks yang ada:", (e && e.message) || e);
+      const fallback = (receivedText && receivedText.trim()) ? receivedText : out.reply;
+      send({ final: true, text: ensureSignedReply(fallback, employee, true, true), employee });
+      send({ done: true, employee });
+      return res.end();
+    }
+    send({ debug: "ensure-done", bodyWords: final.wordCount, rounds: final.rounds });
     const finalText = final.extended ? final.reply : out.reply;
     if (!final.reply || !final.reply.trim()) { sendHoldingMessage(send, employee); return res.end(); }
     // TEKS FINAL MENGGANTI TAMPILAN: gabungan chunk streaming hanya
